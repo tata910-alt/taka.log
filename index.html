@@ -7,7 +7,7 @@
   <title>TAKA.LOG // PERSONAL SAILING ARCHIVE</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Barlow Condensed (Display), Inter (UI), JetBrains Mono (Technical Data), Noto Sans JP -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* North Sailsの3Diセイルを想起させる繊細な斜線テクニカルグリッド */
+    /* 3Diセイル風テクニカルグリッド */
     .sail-grid-bg {
       background-color: #080C12;
       background-image:
@@ -70,7 +70,7 @@
       color: #ffffff;
     }
 
-    /* 背景ドローン動画（縦長映像でも江の島とヨット群が中央付近に美しく収まるフレーミング） */
+    /* ログイン画面：背景ドローン動画 */
     .bg-video-layer {
       position: absolute;
       inset: 0;
@@ -81,17 +81,35 @@
       pointer-events: none;
     }
 
+    /* ホーム画面：写真スライドショー */
+    .hero-slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 1.4s ease-in-out, transform 7s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide-img.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     /* 深い紺色のスモークオーバーレイ */
     .navy-smoke-overlay {
       background:
-        radial-gradient(circle at 50% 45%, rgba(7, 22, 46, 0.35) 0%, rgba(5, 11, 22, 0.82) 100%),
-        linear-gradient(180deg, rgba(6, 14, 28, 0.80) 0%, rgba(9, 24, 48, 0.58) 50%, rgba(6, 11, 20, 0.90) 100%);
+        radial-gradient(circle at 50% 45%, rgba(7, 22, 46, 0.32) 0%, rgba(5, 11, 22, 0.84) 100%),
+        linear-gradient(180deg, rgba(6, 14, 28, 0.78) 0%, rgba(9, 24, 48, 0.56) 50%, rgba(6, 11, 20, 0.90) 100%);
     }
   </style>
 </head>
 <body class="bg-white text-obsidian font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== 認証前ロック画面 ==================== -->
+  <!-- ==================== 認証前ロック画面（ドローン動画ループ再生） ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
     <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline></video>
     <div class="fixed inset-0 navy-smoke-overlay pointer-events-none"></div>
@@ -103,15 +121,9 @@
         </svg>
         <span class="font-display text-xl tracking-[0.18em] uppercase font-bold">TAKA.LOG</span>
       </div>
-      <div class="flex items-center gap-2.5">
-        <label class="cursor-pointer font-mono text-[10px] tracking-[0.16em] uppercase text-white/75 hover:text-white border border-white/25 hover:border-white px-2.5 py-1 transition" title="手元のMP4動画を背景に流してプレビュー">
-          + BG VIDEO
-          <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
-        </label>
-        <span class="hidden sm:inline-block font-mono text-[11px] tracking-[0.2em] uppercase text-white/60 border border-white/20 px-2.5 py-1">
-          PRIVATE // ARCHIVE
-        </span>
-      </div>
+      <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/60 border border-white/20 px-2.5 py-1">
+        PRIVATE // ARCHIVE
+      </span>
     </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
@@ -147,7 +159,7 @@
                   type="password"
                   required
                   autocomplete="current-password"
-                  placeholder="Enter private passcode"
+                  placeholder="Enter passcode"
                   class="w-full pl-4 pr-12 py-3.5 bg-obsidian/90 border border-white/25 text-sm text-white placeholder-white/30 font-mono tracking-wider focus:outline-none focus:border-white transition rounded-none"
                 />
                 <button
@@ -188,9 +200,16 @@
             </button>
           </form>
 
-          <div class="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
-            <span>DEMO PASSCODE</span>
-            <code class="text-white/80 bg-white/10 px-2 py-0.5">taka2026</code>
+          <!-- 本番パスワード設定済みになると自動で非表示になるデモ案内 -->
+          <div id="demoPasscodeHint" class="pt-4 border-t border-white/10 space-y-1.5 text-[11px] font-mono text-white/45">
+            <div class="flex items-center justify-between">
+              <span>DEMO VIEWER</span>
+              <code class="text-white/80 bg-white/10 px-2 py-0.5">taka2026</code>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>DEMO ADMIN</span>
+              <code class="text-white/80 bg-white/10 px-2 py-0.5">taka-admin-2026</code>
+            </div>
           </div>
         </div>
       </div>
@@ -214,9 +233,12 @@
             <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
           </svg>
           <div class="flex flex-col">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
               <span class="font-display text-lg sm:text-xl font-bold tracking-[0.16em] uppercase leading-none">TAKA.LOG</span>
-              <span id="syncModeBadge" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
+              <span id="roleBadge" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
+                VIEWER
+              </span>
+              <span id="syncModeBadge" class="hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
                 LOCAL
               </span>
             </div>
@@ -235,7 +257,7 @@
             <input
               id="searchInput"
               type="text"
-              placeholder="SEARCH: #強風 #タック メモ タイムスタンプ..."
+              placeholder="SEARCH: #強風 #タック #通し練習 メモ..."
               oninput="handleSearchInput(this.value)"
               class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
             />
@@ -263,7 +285,12 @@
             </svg>
             <span class="hidden sm:inline">SYNC</span>
           </button>
-          <button onclick="openVideoModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-xs sm:text-sm tracking-[0.14em] uppercase font-bold transition rounded-none">
+          <!-- 管理者専用：動画追加ボタン -->
+          <button
+            data-admin-only
+            onclick="openVideoModal()"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-xs sm:text-sm tracking-[0.14em] uppercase font-bold transition rounded-none"
+          >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
             <span>ADD VIDEO</span>
           </button>
@@ -283,7 +310,7 @@
           <input
             id="searchInputMobile"
             type="text"
-            placeholder="SEARCH: #強風 #タック メモ..."
+            placeholder="SEARCH: #強風 #タック #通し練習..."
             oninput="handleSearchInput(this.value)"
             class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
           />
@@ -354,14 +381,15 @@
             <span class="font-display text-lg tracking-[0.16em] uppercase font-bold">TAKA.LOG // SAILING ARCHIVE</span>
           </div>
           <p id="footerDataDesc" class="text-xs text-white/50 max-w-xl leading-relaxed">
-            Googleスプレッドシート連携（SHEET_API_URL）を設定すると、PC・スマホ間で常に最新リストが自動同期されます。未設定時はブラウザ（localStorage）に保存されます。
+            TAKA // PERSONAL SAILING ARCHIVE — UNLISTED YOUTUBE COLLECTION.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition cursor-pointer rounded-none">
-            SET BG VIDEO
-            <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
+        <!-- 管理者専用コントロールバー（閲覧者ログイン時は完全に非表示） -->
+        <div data-admin-only class="hidden flex-wrap items-center gap-2">
+          <label class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition cursor-pointer rounded-none" title="トップページのスライドショー写真をプレビュー">
+            PREVIEW SLIDES
+            <input type="file" accept="image/*" multiple onchange="handleLocalHeroSlides(event)" class="hidden">
           </label>
           <button onclick="exportData()" class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition rounded-none">
             EXPORT JSON
@@ -380,7 +408,7 @@
       </div>
     </footer>
 
-    <!-- ==================== 動画追加・編集モーダル ==================== -->
+    <!-- ==================== 動画追加・編集モーダル（管理者専用） ==================== -->
     <div id="videoModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div class="bg-white border border-slate-300 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in rounded-none shadow-2xl">
         <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between shrink-0">
@@ -399,7 +427,7 @@
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
-              <input id="fTitle" type="text" required placeholder="例：下りパンピング＆波乗り動作チェック（スナイプ）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
+              <input id="fTitle" type="text" required placeholder="例：11/15 午後練習 通し撮影（江の島・中風）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
             </div>
 
             <div>
@@ -431,6 +459,7 @@
               <div>
                 <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DRILL CATEGORY <span class="text-signal">*</span></label>
                 <select id="fCategory" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                  <option value="session">1日通し・練習ログ（回しっぱなし）</option>
                   <option value="basic">基本動作（タック・ジャイブ等）</option>
                   <option value="handling">ボートハンドリング（サークリング等）</option>
                   <option value="race">レース実践（スタート・回航等）</option>
@@ -453,8 +482,8 @@
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TIMESTAMPS (1 PER LINE)</label>
-              <textarea id="fTimestamps" rows="3" placeholder="00:45 タック開始・ロールの入れ方&#10;01:20 ロール後の加速とバウの下げ方" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
-              <p class="text-[11px] text-slate-500 mt-1">行頭に「MM:SS」を書くと、クリックでその秒数から頭出し再生できます。</p>
+              <textarea id="fTimestamps" rows="3" placeholder="00:45 出艇・チューニング確認&#10;12:20 上りコース練習スタート" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
+              <p class="text-[11px] text-slate-500 mt-1">行頭に「MM:SS」または「HH:MM:SS」を書くと、クリックでその秒数から頭出し再生できます。</p>
             </div>
 
             <div>
@@ -464,7 +493,7 @@
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
-              <input id="fTags" type="text" placeholder="#スナイプ #タック #中風 #江の島" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+              <input id="fTags" type="text" placeholder="#スナイプ #通し練習 #中風 #江の島" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
             </div>
           </div>
 
@@ -480,7 +509,7 @@
       </div>
     </div>
 
-    <!-- ==================== 再生リスト登録・編集モーダル ==================== -->
+    <!-- ==================== 再生リスト登録・編集モーダル（管理者専用） ==================== -->
     <div id="playlistModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white border border-slate-300 w-full max-w-lg overflow-hidden fade-in rounded-none shadow-2xl">
         <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
@@ -544,40 +573,60 @@
 
         <div class="p-6 overflow-y-auto space-y-5 text-sm">
           <p class="text-xs text-slate-600 leading-relaxed">
-            新しい共通パスワードからSHA-256ハッシュを生成します。HTMLファイル内の <code class="font-mono bg-canvas px-1.5 py-0.5 border border-slate-200">const PASSWORD_HASH</code> 1行を差し替えることで、生パスワードをソースに残さず運用できます。
+            <strong>閲覧用（VIEWER）</strong>と<strong>管理者用（ADMIN）</strong>の2種類のパスコードを設定できます。生成された2行を <code class="font-mono bg-canvas px-1.5 py-0.5 border border-slate-200">index.html</code> に貼り付けて保存すると、デモパスワードは無効化されます。
           </p>
 
-          <form onsubmit="generatePasswordHash(event)" class="space-y-3">
+          <form onsubmit="generatePasswordHash(event)" class="space-y-4">
             <div>
-              <label for="newAdminPassword" class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">NEW PASSCODE</label>
+              <label for="newViewerPassword" class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">
+                VIEWER PASSCODE（閲覧専用・他の人に教える用）
+              </label>
+              <div class="relative">
+                <input
+                  id="newViewerPassword"
+                  type="password"
+                  required
+                  minlength="4"
+                  placeholder="例：enoshima-sail-2026"
+                  class="w-full pl-3.5 pr-11 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"
+                />
+                <button type="button" onclick="togglePasswordVisibility('newViewerPassword', 'viewerEyeIcon')" class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-obsidian">
+                  <svg id="viewerEyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="newAdminPassword" class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">
+                ADMIN PASSCODE（管理者用・自分専用・編集可能）
+              </label>
               <div class="relative">
                 <input
                   id="newAdminPassword"
                   type="password"
                   required
                   minlength="4"
-                  placeholder="例：taka-snipe-2027"
+                  placeholder="例：taka-master-9981"
                   class="w-full pl-3.5 pr-11 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"
                 />
-                <button
-                  type="button"
-                  onclick="togglePasswordVisibility('newAdminPassword', 'adminEyeIcon')"
-                  class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-obsidian"
-                >
+                <button type="button" onclick="togglePasswordVisibility('newAdminPassword', 'adminEyeIcon')" class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-obsidian">
                   <svg id="adminEyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <path stroke-linecap="square" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>
                   </svg>
                 </button>
               </div>
             </div>
+
             <button type="submit" class="w-full py-3 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-              GENERATE SHA-256 HASH
+              GENERATE SHA-256 HASHES
             </button>
           </form>
 
           <div id="hashResultBox" class="hidden space-y-3 pt-4 border-t border-slate-200 fade-in">
             <div class="flex items-center justify-between">
-              <label class="font-mono text-[11px] tracking-[0.14em] uppercase text-obsidian font-semibold">REPLACEMENT LINE</label>
+              <label class="font-mono text-[11px] tracking-[0.14em] uppercase text-obsidian font-semibold">REPLACEMENT LINES (2 LINES)</label>
               <button type="button" onclick="copyGeneratedHash()" class="px-3 py-1 bg-obsidian hover:bg-nsblue text-white font-mono text-[10px] tracking-[0.14em] uppercase transition rounded-none">
                 COPY CODE
               </button>
@@ -585,7 +634,7 @@
             <textarea
               id="generatedHashOutput"
               readonly
-              rows="3"
+              rows="5"
               class="w-full p-3.5 bg-obsidian text-emerald-400 font-mono text-[11px] leading-relaxed focus:outline-none rounded-none"
             ></textarea>
           </div>
@@ -605,21 +654,30 @@
     // ==========================================
 
     // ★ Googleスプレッドシート連携（GASのウェブアプリURLをここに貼る）
-    // 例: 'https://script.google.com/macros/s/AKfycbxxxx.../exec'
-    // 空欄（''）の場合はローカル保存モードで動作します。
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzy5kVme_afcMbWf7DAvdg5y__zoHWfTsV-Ijgz7iKddh_NunHi55bbsPqwz2rTly6d/exec';
+    const SHEET_API_URL = '';
 
-    // ★ 背景ドローン動画（同じフォルダに置いたファイル名を指定）
+    // ★ メディア設定
+    // lockVideoUrl : ログイン画面の背景でループ再生する動画
+    // heroSlides   : ログイン後のトップ（ホーム）でスライドショー表示する写真（何枚でもOK）
     const SITE_MEDIA = {
-      bgVideoUrl: './bg-drone.mp4', // 動画を使わない場合は ''
-      lockBg: '',
-      heroBg: ''
+      lockVideoUrl: './bg-drone.mp4',
+      heroSlides: [
+        './slide-1.jpg',
+        './slide-2.jpg',
+        './slide-3.jpg'
+      ],
+      slideIntervalMs: 6000
     };
 
-    // ★ パスコード設定（空欄の場合はデモ初期値「taka2026」）
-    const PASSWORD_HASH = '';
-    const DEMO_DEFAULT_PASSWORD = 'taka2026';
-    const AUTH_STORAGE_KEY = 'taka_log_archive_auth_v1';
+    // ★ パスコード設定（2段階権限：閲覧専用 VIEWER / 管理者専用 ADMIN）
+    // 管理者ログイン後、フッターの「ADMIN // PASSWORD HASH」で生成した2行をここに貼り付けてください。
+    // 空欄のままだとデモ初期値（閲覧用: taka2026 / 管理者用: taka-admin-2026）が使われます。
+    const VIEWER_PASSWORD_HASH = '';
+    const ADMIN_PASSWORD_HASH = '';
+
+    const DEMO_VIEWER_PASSWORD = 'taka2026';
+    const DEMO_ADMIN_PASSWORD = 'taka-admin-2026';
+    const AUTH_STORAGE_KEY = 'taka_log_archive_auth_v2';
 
     // ==========================================
     // 1. 定数・マスタ定義
@@ -628,10 +686,11 @@
     const STORAGE_KEY_PLAYLISTS = 'taka_log_archive_playlists_v1';
 
     const CATEGORY_META = {
-      basic:    { code: '01', en: 'BASIC MANEUVERS', label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
-      handling: { code: '02', en: 'BOAT HANDLING',   label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
-      race:     { code: '03', en: 'RACE PRACTICE',   label: 'レース実践', sub: 'スタート・マーク回航・下りパンピング' },
-      freshman: { code: '04', en: 'REFERENCE',       label: 'お手本・重点研究', sub: '何度も見返したいベストテイク＆研究用' }
+      session:  { code: '01', en: 'FULL SESSION',    label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
+      basic:    { code: '02', en: 'BASIC MANEUVERS', label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
+      handling: { code: '03', en: 'BOAT HANDLING',   label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
+      race:     { code: '04', en: 'RACE PRACTICE',   label: 'レース実践', sub: 'スタート・マーク回航・下りパンピング' },
+      freshman: { code: '05', en: 'REFERENCE',       label: 'お手本・重点研究', sub: '何度も見返したいベストテイク＆研究用' }
     };
 
     const WIND_META = {
@@ -646,6 +705,24 @@
     // 2. 初期サンプルデータ
     // ==========================================
     const DEFAULT_VIDEOS = [
+      {
+        id: 'v-sample-0',
+        title: '11/16 午前〜午後 練習通し撮影（江の島・中風）',
+        url: '',
+        date: '2026-11-16',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'session',
+        windRange: 'medium',
+        windDetail: '5.5 m/s S',
+        timestamps: [
+          '02:15 出艇〜セーリングチューニング確認',
+          '18:40 上りコース練習 1本目',
+          '42:10 マーク回航＆ダウンウィンド連続'
+        ],
+        memo: '1日カメラを回し続けた全体ログ。タイムスタンプから見たいメニューへ飛べるように整理。',
+        tags: ['#スナイプ', '#通し練習', '#中風', '#江の島']
+      },
       {
         id: 'v-sample-1',
         title: '中風ロールタック動作チェック（クローズホールド連続）',
@@ -709,9 +786,10 @@
     };
 
     // ==========================================
-    // 3. アプリケーション状態管理＆スプレッドシート同期
+    // 3. アプリケーション状態管理＆権限管理
     // ==========================================
     const state = {
+      role: null, // 'admin' | 'viewer' | null
       videos: [],
       playlists: {},
       activeTab: 'home',
@@ -721,9 +799,40 @@
       searchQuery: '',
       openAccordions: {},
       confirmCallback: null,
-      activeBgVideoSrc: SITE_MEDIA.bgVideoUrl || '',
+      activeLockVideoSrc: SITE_MEDIA.lockVideoUrl || '',
+      heroSlides: [...(SITE_MEDIA.heroSlides || [])],
+      currentSlideIndex: 0,
+      slideTimerId: null,
       isSyncing: false
     };
+
+    function isAdmin() {
+      return state.role === 'admin';
+    }
+
+    function applyRoleUI() {
+      const admin = isAdmin();
+      document.querySelectorAll('[data-admin-only]').forEach(el => {
+        if (admin) {
+          el.classList.remove('hidden');
+          if (el.tagName === 'DIV') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      const roleBadge = document.getElementById('roleBadge');
+      if (roleBadge) {
+        if (admin) {
+          roleBadge.textContent = 'ADMIN';
+          roleBadge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 bg-white text-obsidian font-bold';
+        } else {
+          roleBadge.textContent = 'VIEWER';
+          roleBadge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/70';
+        }
+      }
+    }
 
     function isSheetEnabled() {
       return !!(SHEET_API_URL && SHEET_API_URL.trim().startsWith('http'));
@@ -736,14 +845,14 @@
       if (isSheetEnabled()) {
         if (badge) {
           badge.textContent = 'SHEETS SYNC';
-          badge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
+          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
         }
         if (syncBtn) syncBtn.classList.remove('hidden');
-        if (footerDesc) footerDesc.textContent = 'Googleスプレッドシートとリアルタイム連携中。スプレッドシートへの追記も、サイトからの動画追加も双方向で同期されます。';
+        if (footerDesc) footerDesc.textContent = 'TAKA.LOG // GOOGLE SHEETS REALTIME ARCHIVE.';
       } else {
         if (badge) {
           badge.textContent = 'LOCAL';
-          badge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75';
+          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75';
         }
         if (syncBtn) syncBtn.classList.add('hidden');
       }
@@ -795,17 +904,17 @@
         }
       } catch (err) {
         console.error('Sheet fetch failed:', err);
-        showToast('スプレッドシートの読み込みに失敗しました（キャッシュ表示中）', 'error');
+        showToast('スプレッドシートの読み込みに失敗しました', 'error');
       } finally {
         setSyncProgress(false);
       }
     }
 
     async function pushToSheet(payload, progressText = 'SAVING TO GOOGLE SHEETS...') {
+      if (!isAdmin()) return false;
       if (!isSheetEnabled()) return true;
       setSyncProgress(true, progressText);
       try {
-        // text/plain を使うことでCORSのプリフライトリクエストを回避してGASへ確実に送信
         const res = await fetch(SHEET_API_URL.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -817,48 +926,117 @@
         return true;
       } catch (err) {
         console.error('Sheet push failed:', err);
-        showToast('スプレッドシートへの保存に失敗しました（GASの権限設定を確認してください）', 'error');
+        showToast('スプレッドシートへの保存に失敗しました', 'error');
         return false;
       } finally {
         setSyncProgress(false);
       }
     }
 
-    function handleLocalBgVideo(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (state.activeBgVideoSrc && state.activeBgVideoSrc.startsWith('blob:')) {
-        URL.revokeObjectURL(state.activeBgVideoSrc);
+    // ==========================================
+    // 4. 背景動画（ロック画面）＆スライドショー（ホーム画面）
+    // ==========================================
+    function applyLockBackgroundVideo() {
+      const videoEl = document.getElementById('lockBgVideo');
+      if (!videoEl) return;
+      const src = state.activeLockVideoSrc;
+      if (src) {
+        if (videoEl.getAttribute('src') !== src) {
+          videoEl.setAttribute('src', src);
+          videoEl.load();
+        }
+        videoEl.classList.remove('hidden');
+        const p = videoEl.play();
+        if (p !== undefined) p.catch(() => {});
+      } else {
+        videoEl.classList.add('hidden');
       }
-      state.activeBgVideoSrc = URL.createObjectURL(file);
-      applyBackgroundVideos();
-      showToast('BACKGROUND VIDEO APPLIED', 'success');
+    }
+
+    function handleLocalHeroSlides(event) {
+      if (!isAdmin()) return;
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      state.heroSlides.forEach(src => {
+        if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+      });
+      state.heroSlides = files.map(f => URL.createObjectURL(f));
+      state.currentSlideIndex = 0;
+
+      if (state.activeTab === 'home') {
+        render();
+      } else {
+        switchTab('home');
+      }
+      showToast(`SLIDESHOW PREVIEW (${files.length} PHOTOS)`, 'success');
       event.target.value = '';
     }
 
-    function applyBackgroundVideos() {
-      const src = state.activeBgVideoSrc;
-      ['lockBgVideo', 'heroBgVideo'].forEach(id => {
-        const videoEl = document.getElementById(id);
-        if (!videoEl) return;
-        if (src) {
-          if (videoEl.getAttribute('src') !== src) {
-            videoEl.setAttribute('src', src);
-            videoEl.load();
-          }
-          videoEl.classList.remove('hidden');
-          const playPromise = videoEl.play();
-          if (playPromise !== undefined) {
-            playPromise.catch(() => {});
-          }
+    function stopHeroSlideshow() {
+      if (state.slideTimerId) {
+        clearInterval(state.slideTimerId);
+        state.slideTimerId = null;
+      }
+    }
+
+    function startHeroSlideshow() {
+      stopHeroSlideshow();
+      const slides = document.querySelectorAll('#heroSlideContainer .hero-slide-img');
+      if (slides.length <= 1) return;
+
+      const interval = SITE_MEDIA.slideIntervalMs || 6000;
+      state.slideTimerId = setInterval(() => {
+        const imgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
+        if (imgs.length <= 1) return;
+        state.currentSlideIndex = (state.currentSlideIndex + 1) % imgs.length;
+        updateActiveSlideDom(imgs);
+      }, interval);
+    }
+
+    function goToSlide(index) {
+      const imgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
+      if (imgs.length === 0) return;
+      state.currentSlideIndex = index % imgs.length;
+      updateActiveSlideDom(imgs);
+      startHeroSlideshow();
+    }
+
+    function updateActiveSlideDom(imgs) {
+      imgs.forEach((img, idx) => {
+        if (idx === state.currentSlideIndex) {
+          img.classList.add('is-active');
         } else {
-          videoEl.classList.add('hidden');
+          img.classList.remove('is-active');
+        }
+      });
+      const dots = document.querySelectorAll('#heroSlideIndicators button');
+      dots.forEach((dot, idx) => {
+        if (idx === state.currentSlideIndex) {
+          dot.classList.add('bg-white', 'w-8');
+          dot.classList.remove('bg-white/30', 'w-4');
+        } else {
+          dot.classList.remove('bg-white', 'w-8');
+          dot.classList.add('bg-white/30', 'w-4');
         }
       });
     }
 
+    function handleSlideImageError(imgEl) {
+      imgEl.dataset.broken = 'true';
+      imgEl.style.display = 'none';
+      const validImgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
+      if (validImgs.length > 0) {
+        state.currentSlideIndex = 0;
+        updateActiveSlideDom(validImgs);
+      } else {
+        const ind = document.getElementById('heroSlideIndicators');
+        if (ind) ind.style.display = 'none';
+      }
+    }
+
     // ==========================================
-    // 4. 認証（Web Crypto API SHA-256＋フォールバック）＆初期化
+    // 5. 認証（2段階パスコード：VIEWER / ADMIN）
     // ==========================================
     function computeFallbackHash(text) {
       let h1 = 0xdeadbeef ^ text.length;
@@ -886,51 +1064,76 @@
       return null;
     }
 
-    async function getExpectedHashPair() {
-      const configured = (PASSWORD_HASH || '').trim();
+    async function parseHashConfig(configuredHash, demoPlain, rolePrefix) {
+      const configured = (configuredHash || '').trim();
       if (!configured) {
         return {
-          sha256: await computeSha256(DEMO_DEFAULT_PASSWORD),
-          fb: computeFallbackHash(DEMO_DEFAULT_PASSWORD),
-          token: 'demo-' + computeFallbackHash(DEMO_DEFAULT_PASSWORD)
+          isDemo: true,
+          sha256: await computeSha256(demoPlain),
+          fb: computeFallbackHash(demoPlain),
+          token: `${rolePrefix}-demo-${computeFallbackHash(demoPlain)}`
         };
       }
       if (configured.includes('|fb:')) {
         const parts = configured.split('|fb:');
         return {
+          isDemo: false,
           sha256: parts[0].replace(/^sha256:/, '').trim() || null,
           fb: parts[1].trim() || null,
-          token: configured.slice(0, 24)
+          token: `${rolePrefix}-${configured.slice(0, 24)}`
         };
       }
       return {
+        isDemo: false,
         sha256: configured.replace(/^sha256:/, '').trim(),
         fb: null,
-        token: configured.slice(0, 24)
+        token: `${rolePrefix}-${configured.slice(0, 24)}`
       };
     }
 
+    async function getAuthConfigs() {
+      const viewer = await parseHashConfig(VIEWER_PASSWORD_HASH, DEMO_VIEWER_PASSWORD, 'viewer');
+      const admin = await parseHashConfig(ADMIN_PASSWORD_HASH, DEMO_ADMIN_PASSWORD, 'admin');
+      return { viewer, admin };
+    }
+
+    function matchHash(inputSha, inputFb, config) {
+      if (inputSha && config.sha256) return inputSha === config.sha256;
+      if (config.fb) return inputFb === config.fb;
+      return false;
+    }
+
     async function checkAuth() {
-      const expected = await getExpectedHashPair();
-      const savedLocal = localStorage.getItem(AUTH_STORAGE_KEY);
-      const savedSession = sessionStorage.getItem(AUTH_STORAGE_KEY);
-      const isAuthenticated = (savedLocal === expected.token) || (savedSession === expected.token);
+      const configs = await getAuthConfigs();
+
+      // 本番ハッシュが1つでも設定されていればデモ表示を隠す
+      const demoHint = document.getElementById('demoPasscodeHint');
+      if (demoHint && (!configs.viewer.isDemo || !configs.admin.isDemo)) {
+        demoHint.style.display = 'none';
+      }
+
+      const savedToken = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
+      if (savedToken === configs.admin.token) {
+        state.role = 'admin';
+      } else if (savedToken === configs.viewer.token) {
+        state.role = 'viewer';
+      } else {
+        state.role = null;
+      }
 
       const lockScreen = document.getElementById('lockScreen');
       const appWrapper = document.getElementById('appWrapper');
+      applyLockBackgroundVideo();
 
-      if (SITE_MEDIA.lockBg) {
-        lockScreen.style.backgroundImage = `url('${SITE_MEDIA.lockBg}')`;
-      }
-      applyBackgroundVideos();
-
-      if (isAuthenticated) {
+      if (state.role) {
         lockScreen.style.display = 'none';
         appWrapper.style.display = 'flex';
+        applyRoleUI();
         return true;
       } else {
         appWrapper.style.display = 'none';
         lockScreen.style.display = 'flex';
+        stopHeroSlideshow();
         setTimeout(() => {
           const input = document.getElementById('lockPasswordInput');
           if (input) input.focus();
@@ -946,31 +1149,37 @@
       const rememberEl = document.getElementById('rememberLoginCheck');
       const password = inputEl.value;
 
-      const expected = await getExpectedHashPair();
+      const configs = await getAuthConfigs();
       const inputSha = await computeSha256(password);
       const inputFb = computeFallbackHash(password);
 
-      let isValid = false;
-      if (inputSha && expected.sha256) {
-        isValid = (inputSha === expected.sha256);
-      } else if (expected.fb) {
-        isValid = (inputFb === expected.fb);
+      let matchedRole = null;
+      let matchedToken = null;
+
+      if (matchHash(inputSha, inputFb, configs.admin)) {
+        matchedRole = 'admin';
+        matchedToken = configs.admin.token;
+      } else if (matchHash(inputSha, inputFb, configs.viewer)) {
+        matchedRole = 'viewer';
+        matchedToken = configs.viewer.token;
       }
 
-      if (isValid) {
+      if (matchedRole) {
+        state.role = matchedRole;
         errorEl.classList.add('hidden');
         inputEl.value = '';
         if (rememberEl.checked) {
-          localStorage.setItem(AUTH_STORAGE_KEY, expected.token);
+          localStorage.setItem(AUTH_STORAGE_KEY, matchedToken);
           sessionStorage.removeItem(AUTH_STORAGE_KEY);
         } else {
-          sessionStorage.setItem(AUTH_STORAGE_KEY, expected.token);
+          sessionStorage.setItem(AUTH_STORAGE_KEY, matchedToken);
           localStorage.removeItem(AUTH_STORAGE_KEY);
         }
         document.getElementById('lockScreen').style.display = 'none';
         document.getElementById('appWrapper').style.display = 'flex';
+        applyRoleUI();
         render();
-        showToast('ACCESS GRANTED', 'success');
+        showToast(matchedRole === 'admin' ? 'ADMIN ACCESS GRANTED' : 'ACCESS GRANTED', 'success');
         if (isSheetEnabled()) {
           fetchFromSheet(false);
         }
@@ -982,6 +1191,8 @@
     }
 
     function lockSite() {
+      state.role = null;
+      stopHeroSlideshow();
       localStorage.removeItem(AUTH_STORAGE_KEY);
       sessionStorage.removeItem(AUTH_STORAGE_KEY);
       document.getElementById('appWrapper').style.display = 'none';
@@ -1013,6 +1224,8 @@
     }
 
     function openHashGenModal() {
+      if (!isAdmin()) return;
+      document.getElementById('newViewerPassword').value = '';
       document.getElementById('newAdminPassword').value = '';
       document.getElementById('hashResultBox').classList.add('hidden');
       document.getElementById('hashGenModal').classList.remove('hidden');
@@ -1024,14 +1237,26 @@
 
     async function generatePasswordHash(event) {
       event.preventDefault();
-      const pw = document.getElementById('newAdminPassword').value;
-      if (!pw) return;
-      const sha = await computeSha256(pw);
-      const fb = computeFallbackHash(pw);
-      const combined = sha ? `sha256:${sha}|fb:${fb}` : `sha256:|fb:${fb}`;
-      document.getElementById('generatedHashOutput').value = `const PASSWORD_HASH = '${combined}';`;
+      if (!isAdmin()) return;
+      const vPw = document.getElementById('newViewerPassword').value;
+      const aPw = document.getElementById('newAdminPassword').value;
+      if (!vPw || !aPw) return;
+      if (vPw === aPw) {
+        showToast('閲覧用と管理者用は別のパスコードにしてください', 'error');
+        return;
+      }
+      const vSha = await computeSha256(vPw);
+      const vFb = computeFallbackHash(vPw);
+      const aSha = await computeSha256(aPw);
+      const aFb = computeFallbackHash(aPw);
+
+      const vCombined = vSha ? `sha256:${vSha}|fb:${vFb}` : `sha256:|fb:${vFb}`;
+      const aCombined = aSha ? `sha256:${aSha}|fb:${aFb}` : `sha256:|fb:${aFb}`;
+
+      document.getElementById('generatedHashOutput').value =
+        `const VIEWER_PASSWORD_HASH = '${vCombined}';\nconst ADMIN_PASSWORD_HASH = '${aCombined}';`;
       document.getElementById('hashResultBox').classList.remove('hidden');
-      showToast('HASH GENERATED', 'success');
+      showToast('HASHES GENERATED', 'success');
     }
 
     function copyGeneratedHash() {
@@ -1075,7 +1300,7 @@
     }
 
     // ==========================================
-    // 5. YouTube URL パーサー
+    // 6. YouTube URL パーサー
     // ==========================================
     function parseYouTubeUrl(url, startSeconds = null) {
       if (!url || typeof url !== 'string') return null;
@@ -1144,7 +1369,7 @@
       if (!video) return;
       const yt = parseYouTubeUrl(video.url, seconds);
       if (!yt || yt.type !== 'video') {
-        showToast('YouTube限定公開URLを登録すると頭出し再生できます', 'info');
+        showToast('YouTube限定公開URLが未登録です', 'info');
         return;
       }
       const iframe = document.getElementById(`iframe-${videoId}`);
@@ -1155,13 +1380,17 @@
     }
 
     function formatSeconds(sec) {
-      const m = Math.floor(sec / 60);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
       const s = sec % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     // ==========================================
-    // 6. ユーティリティ
+    // 7. ユーティリティ
     // ==========================================
     function escapeHtml(str) {
       if (!str) return '';
@@ -1196,7 +1425,7 @@
     }
 
     // ==========================================
-    // 7. ナビゲーション・検索
+    // 8. ナビゲーション・検索
     // ==========================================
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -1264,9 +1493,10 @@
     }
 
     // ==========================================
-    // 8. 動画カード HTML生成
+    // 9. 動画カード HTML生成（管理者のみ編集・削除表示）
     // ==========================================
     function renderVideoCard(v) {
+      const admin = isAdmin();
       const yt = parseYouTubeUrl(v.url);
       const cat = CATEGORY_META[v.category] || { en: 'ARCHIVE', label: 'その他' };
       const wind = WIND_META[v.windRange] || { short: 'N/A', accent: 'border-slate-400 text-slate-600' };
@@ -1284,33 +1514,49 @@
             ></iframe>
           </div>
         `
-        : `
-          <button
-            type="button"
-            onclick="openVideoModal('${escapeHtml(v.id)}')"
-            class="group relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 text-left overflow-hidden focus:outline-none border border-obsidian"
-          >
-            <div class="flex items-center justify-between w-full">
-              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">NO VIDEO LINKED</span>
-              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/70 border border-white/25 px-2 py-0.5 group-hover:bg-white group-hover:text-obsidian transition">
-                + LINK URL
-              </span>
-            </div>
-            <div class="my-auto flex items-center gap-4">
-              <div class="w-12 h-12 border border-white/40 flex items-center justify-center group-hover:bg-nsblue group-hover:border-nsblue transition">
-                <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        : (admin
+          ? `
+            <button
+              type="button"
+              onclick="openVideoModal('${escapeHtml(v.id)}')"
+              class="group relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 text-left overflow-hidden focus:outline-none border border-obsidian"
+            >
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">NO VIDEO LINKED</span>
+                <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/70 border border-white/25 px-2 py-0.5 group-hover:bg-white group-hover:text-obsidian transition">
+                  + LINK URL
+                </span>
               </div>
-              <div>
-                <p class="font-display text-lg tracking-[0.12em] uppercase font-bold leading-tight">ATTACH YOUTUBE URL</p>
-                <p class="text-[11px] text-white/60 mt-0.5">クリックして限定公開リンクを登録</p>
+              <div class="my-auto flex items-center gap-4">
+                <div class="w-12 h-12 border border-white/40 flex items-center justify-center group-hover:bg-nsblue group-hover:border-nsblue transition">
+                  <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div>
+                  <p class="font-display text-lg tracking-[0.12em] uppercase font-bold leading-tight">ATTACH YOUTUBE URL</p>
+                  <p class="text-[11px] text-white/60 mt-0.5">クリックして限定公開リンクを登録</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
+                <span>${formatDateTech(v.date)}</span>
+                <span>${escapeHtml(v.windDetail || wind.short)}</span>
+              </div>
+            </button>
+          `
+          : `
+            <div class="relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 border border-obsidian">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/45">VIDEO PENDING</span>
+              </div>
+              <div class="my-auto">
+                <p class="font-display text-lg tracking-[0.12em] uppercase font-bold text-white/75">COMING SOON</p>
+                <p class="text-[11px] text-white/45 mt-0.5">動画リンク準備中</p>
+              </div>
+              <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
+                <span>${formatDateTech(v.date)}</span>
+                <span>${escapeHtml(v.windDetail || wind.short)}</span>
               </div>
             </div>
-            <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
-              <span>${formatDateTech(v.date)}</span>
-              <span>${escapeHtml(v.windDetail || wind.short)}</span>
-            </div>
-          </button>
-        `;
+          `);
 
       const timestampsHtml = (v.timestamps && v.timestamps.length > 0)
         ? `
@@ -1380,10 +1626,12 @@
                     </span>
                   </div>
 
-                  <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
-                    <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
-                    <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
-                  </div>
+                  ${admin ? `
+                    <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
+                      <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
+                      <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
+                    </div>
+                  ` : ''}
                 </div>
 
                 <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
@@ -1408,19 +1656,46 @@
     }
 
     // ==========================================
-    // 9. 各タブビューのレンダリング
+    // 10. 各タブビューのレンダリング
     // ==========================================
     function renderHomeView() {
       const sorted = [...state.videos].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const latestVideos = sorted.slice(0, 3);
       const referenceVideos = sorted.filter(v => v.category === 'freshman' || (v.tags || []).includes('#お手本'));
-      const heroBgStyle = SITE_MEDIA.heroBg ? `style="background-image: url('${SITE_MEDIA.heroBg}');"` : '';
-      const hasVideo = !!state.activeBgVideoSrc;
+      const slides = state.heroSlides || [];
+
+      const slidesHtml = slides.map((src, idx) => `
+        <img
+          src="${escapeHtml(src)}"
+          alt="Sailing Archive Slide ${idx + 1}"
+          onerror="handleSlideImageError(this)"
+          class="hero-slide-img ${idx === state.currentSlideIndex ? 'is-active' : ''}"
+        />
+      `).join('');
+
+      const indicatorsHtml = slides.length > 1
+        ? `
+          <div id="heroSlideIndicators" class="flex items-center gap-2 pt-2">
+            ${slides.map((_, idx) => `
+              <button
+                type="button"
+                onclick="goToSlide(${idx})"
+                aria-label="Slide ${idx + 1}"
+                class="h-1 transition-all duration-300 ${idx === state.currentSlideIndex ? 'bg-white w-8' : 'bg-white/30 hover:bg-white/60 w-4'}"
+              ></button>
+            `).join('')}
+          </div>
+        `
+        : '';
 
       return `
-        <section class="relative sail-grid-bg text-white bg-cover bg-center border-b border-white/10 overflow-hidden" ${heroBgStyle}>
-          <video id="heroBgVideo" class="bg-video-layer ${hasVideo ? '' : 'hidden'}" ${hasVideo ? `src="${escapeHtml(state.activeBgVideoSrc)}"` : ''} autoplay loop muted playsinline></video>
+        <!-- ホーム：写真クロスフェード・スライドショーヒーロー -->
+        <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
+          <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
+            ${slidesHtml}
+          </div>
           <div class="absolute inset-0 navy-smoke-overlay pointer-events-none"></div>
+
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 space-y-4">
               <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
@@ -1431,7 +1706,7 @@
                 REVIEW EVERY SESSION.
               </h2>
               <p class="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed pt-1">
-                江の島・湘南港での練習・レース映像を、メニュー・シーズン・風域別に一元管理。タイムスタンプからの頭出し再生や、タグ横断検索で自分の走りを振り返るためのアーカイブ。
+                江の島・湘南港での練習・レース映像を、1日通しログ・メニュー・シーズン・風域別に一元管理。タイムスタンプからの頭出し再生や、タグ横断検索で自分の走りを振り返るためのアーカイブ。
               </p>
               <div class="pt-3 flex flex-wrap items-center gap-3">
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
@@ -1441,6 +1716,7 @@
                   BY WIND CONDITIONS
                 </button>
               </div>
+              ${indicatorsHtml}
             </div>
 
             <div class="lg:col-span-4 border-l border-white/15 pl-0 lg:pl-7 space-y-5">
@@ -1457,7 +1733,7 @@
               <div>
                 <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55 mb-2.5">QUICK TAG SEARCH</p>
                 <div class="flex flex-wrap gap-1.5">
-                  ${['#スナイプ', '#タック', '#強風', '#下りパンピング', '#サークリング', '#スタート', '#お手本'].map(tag => `
+                  ${['#通し練習', '#スナイプ', '#タック', '#強風', '#下りパンピング', '#スタート', '#お手本'].map(tag => `
                     <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 border border-white/25 hover:bg-white hover:text-obsidian text-white/90 font-mono text-[11px] transition rounded-none">
                       ${tag}
                     </button>
@@ -1511,11 +1787,12 @@
 
     function renderMenuView() {
       const filters = [
-        { id: 'all',      en: 'ALL DRILLS', label: 'すべて' },
-        { id: 'basic',    en: 'BASIC',      label: '基本動作' },
-        { id: 'handling', en: 'HANDLING',   label: 'ボートハンドリング' },
-        { id: 'race',     en: 'RACE',       label: 'レース実践' },
-        { id: 'freshman', en: 'REFERENCE',  label: 'お手本・重点研究' }
+        { id: 'all',      en: 'ALL',          label: 'すべて' },
+        { id: 'session',  en: 'FULL SESSION', label: '1日通し・練習ログ' },
+        { id: 'basic',    en: 'BASIC',        label: '基本動作' },
+        { id: 'handling', en: 'HANDLING',     label: 'ボートハンドリング' },
+        { id: 'race',     en: 'RACE',         label: 'レース実践' },
+        { id: 'freshman', en: 'REFERENCE',    label: 'お手本・重点研究' }
       ];
 
       const filtered = state.videos
@@ -1531,7 +1808,7 @@
             </h2>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-t border-l border-slate-200">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-l border-slate-200">
             ${filters.map(f => {
               const active = state.menuFilter === f.id;
               const count = f.id === 'all' ? state.videos.length : state.videos.filter(v => v.category === f.id).length;
@@ -1542,7 +1819,7 @@
                     active ? 'bg-obsidian text-white' : 'bg-white text-obsidian hover:bg-canvas'
                   }"
                 >
-                  <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">
+                  <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">
                     <span>${f.en}</span>
                     <span>${String(count).padStart(2, '0')}</span>
                   </div>
@@ -1560,6 +1837,7 @@
     }
 
     function renderYearView() {
+      const admin = isAdmin();
       const activeYear = state.yearFilter;
       const yearVideos = state.videos
         .filter(v => v.year === activeYear)
@@ -1576,19 +1854,21 @@
       const pl = state.playlists[activeYear] || { title: `${activeYear} 限定公開再生リスト`, url: '' };
       const plParsed = parseYouTubeUrl(pl.url);
 
-      const playlistBoxHtml = `
+      const playlistBoxHtml = (plParsed || admin) ? `
         <div class="bg-canvas border border-slate-200 p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">AUTO-SYNC PLAYLIST</p>
               <h3 class="text-sm sm:text-base font-bold text-obsidian mt-0.5">${escapeHtml(pl.title)}</h3>
             </div>
-            <button
-              onclick="openPlaylistModal('${escapeHtml(activeYear)}')"
-              class="px-4 py-2 border border-obsidian text-obsidian hover:bg-obsidian hover:text-white font-mono text-[11px] tracking-[0.14em] uppercase transition self-start sm:self-auto rounded-none"
-            >
-              ${plParsed ? 'CHANGE PLAYLIST' : '+ LINK PLAYLIST'}
-            </button>
+            ${admin ? `
+              <button
+                onclick="openPlaylistModal('${escapeHtml(activeYear)}')"
+                class="px-4 py-2 border border-obsidian text-obsidian hover:bg-obsidian hover:text-white font-mono text-[11px] tracking-[0.14em] uppercase transition self-start sm:self-auto rounded-none"
+              >
+                ${plParsed ? 'CHANGE PLAYLIST' : '+ LINK PLAYLIST'}
+              </button>
+            ` : ''}
           </div>
           ${plParsed
             ? `
@@ -1604,7 +1884,7 @@
             `
           }
         </div>
-      `;
+      ` : '';
 
       const accordionsHtml = monthKeys.length > 0
         ? monthKeys.map(ym => {
@@ -1720,14 +2000,18 @@
         <div class="border border-dashed border-slate-300 bg-canvas p-12 text-center space-y-4">
           <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO ENTRIES FOUND</p>
           <p class="text-sm text-slate-600">${escapeHtml(message)}</p>
-          <button onclick="openVideoModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-xs tracking-[0.18em] uppercase font-bold transition rounded-none">
-            + ADD NEW VIDEO
-          </button>
+          ${isAdmin() ? `
+            <button onclick="openVideoModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-xs tracking-[0.18em] uppercase font-bold transition rounded-none">
+              + ADD NEW VIDEO
+            </button>
+          ` : ''}
         </div>
       `;
     }
 
     function render() {
+      stopHeroSlideshow();
+
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = !state.searchQuery.trim() && btn.dataset.tab === state.activeTab;
         if (isActive) {
@@ -1762,7 +2046,7 @@
       bannerEl.classList.add('hidden');
       if (state.activeTab === 'home') {
         contentEl.innerHTML = renderHomeView();
-        applyBackgroundVideos();
+        startHeroSlideshow();
       } else if (state.activeTab === 'menu') {
         contentEl.innerHTML = renderMenuView();
       } else if (state.activeTab === 'year') {
@@ -1773,9 +2057,10 @@
     }
 
     // ==========================================
-    // 10. モーダル操作（スプレッドシート双方向同期対応）
+    // 11. モーダル操作（すべて管理者権限チェック付き）
     // ==========================================
     function openVideoModal(editId = null) {
+      if (!isAdmin()) return;
       const modal = document.getElementById('videoModal');
       const form = document.getElementById('videoForm');
       form.reset();
@@ -1790,7 +2075,7 @@
         document.getElementById('fDate').value = v.date || '';
         document.getElementById('fYear').value = v.year || '2026年度';
         document.getElementById('fLocation').value = v.location || '';
-        document.getElementById('fCategory').value = v.category || 'basic';
+        document.getElementById('fCategory').value = v.category || 'session';
         document.getElementById('fWindRange').value = v.windRange || 'medium';
         document.getElementById('fWindDetail').value = v.windDetail || '';
         document.getElementById('fTimestamps').value = (v.timestamps || []).join('\n');
@@ -1814,6 +2099,7 @@
 
     async function saveVideo(event) {
       event.preventDefault();
+      if (!isAdmin()) return;
       const id = document.getElementById('videoId').value;
       const rawTags = document.getElementById('fTags').value
         .split(/[\s,、]+/)
@@ -1862,6 +2148,7 @@
     }
 
     function openPlaylistModal(year) {
+      if (!isAdmin()) return;
       const pl = state.playlists[year] || { title: `${year} 限定公開再生リスト`, url: '' };
       document.getElementById('plYear').value = year;
       document.getElementById('plYearLabel').textContent = year;
@@ -1874,6 +2161,7 @@
 
     async function savePlaylist(event) {
       event.preventDefault();
+      if (!isAdmin()) return;
       const year = document.getElementById('plYear').value;
       const plObj = {
         title: document.getElementById('plTitle').value.trim(),
@@ -1893,6 +2181,7 @@
     }
 
     function openDeleteConfirmModal(videoId) {
+      if (!isAdmin()) return;
       const v = state.videos.find(item => item.id === videoId);
       if (!v) return;
       showConfirmModal(
@@ -1913,6 +2202,7 @@
     }
 
     function openResetConfirmModal() {
+      if (!isAdmin()) return;
       showConfirmModal(
         'サンプルデータに戻しますか？',
         'ブラウザ内のキャッシュを初期サンプルデータに戻します。（スプレッドシート連携中はSYNCで再取得できます）',
@@ -1944,9 +2234,10 @@
     });
 
     // ==========================================
-    // 11. JSONエクスポート / インポート
+    // 12. JSONエクスポート / インポート（管理者専用）
     // ==========================================
     function exportData() {
+      if (!isAdmin()) return;
       try {
         const payload = {
           app: 'TAKA_LOG_Sailing_Archive',
@@ -1970,6 +2261,7 @@
     }
 
     function importData(event) {
+      if (!isAdmin()) return;
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1992,7 +2284,7 @@
     }
 
     // ==========================================
-    // 12. トースト通知
+    // 13. トースト通知
     // ==========================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
