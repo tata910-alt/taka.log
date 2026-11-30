@@ -40,7 +40,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* 3Diセイル風テクニカルグリッド */
+    /* テクニカルグリッド（メディア未読み込み時のベース） */
     .sail-grid-bg {
       background-color: #080C12;
       background-image:
@@ -99,11 +99,25 @@
       transform: scale(1);
     }
 
-    /* 深い紺色のスモークオーバーレイ */
-    .navy-smoke-overlay {
+    /* ログイン画面用：ネイビー・スモーク（動画が見える適度な濃さ） */
+    .lock-smoke-overlay {
       background:
-        radial-gradient(circle at 50% 45%, rgba(7, 22, 46, 0.32) 0%, rgba(5, 11, 22, 0.84) 100%),
-        linear-gradient(180deg, rgba(6, 14, 28, 0.78) 0%, rgba(9, 24, 48, 0.56) 50%, rgba(6, 11, 20, 0.90) 100%);
+        radial-gradient(circle at 38% 45%, rgba(7, 22, 46, 0.22) 0%, rgba(5, 11, 22, 0.68) 100%),
+        linear-gradient(180deg, rgba(6, 14, 28, 0.52) 0%, rgba(9, 24, 48, 0.32) 50%, rgba(6, 11, 20, 0.72) 100%);
+    }
+
+    /* ホーム画面用：スライドショー写真をくっきり見せる薄めのシェード */
+    .hero-photo-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 12, 18, 0.24) 0%,
+        rgba(8, 12, 18, 0.14) 42%,
+        rgba(8, 12, 18, 0.58) 100%
+      );
+    }
+
+    .hero-text-shadow {
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
     }
   </style>
 </head>
@@ -111,13 +125,16 @@
 
   <!-- ==================== 認証前ロック画面（ドローン動画ループ再生） ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
-    <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline></video>
-    <div class="fixed inset-0 navy-smoke-overlay pointer-events-none"></div>
+    <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline preload="auto"></video>
+    <div class="fixed inset-0 lock-smoke-overlay pointer-events-none"></div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between border-b border-white/10">
       <div class="flex items-center gap-3">
-        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+        <!-- ミニマル・ジオメトリックロゴマーク -->
+        <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="1.5" y="1.5" width="21" height="21" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="2" y1="22" x2="22" y2="2" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="15" y="15" width="3.5" height="3.5" fill="currentColor"/>
         </svg>
         <span class="font-display text-xl tracking-[0.18em] uppercase font-bold">TAKA.LOG</span>
       </div>
@@ -129,13 +146,13 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          TAKA YOUTUBE // ENOSHIMA SAILING LOG
+          ENOSHIMA SAILING LOG
         </p>
-        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white">
+        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
           ON THE WATER.<br>
           PRIVATE ARCHIVE.
         </h1>
-        <p class="text-sm sm:text-base text-white/75 max-w-lg leading-relaxed font-normal">
+        <p class="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed font-normal hero-text-shadow">
           Taka専用の練習・レース映像アーカイブ。<br>
           YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、いつでも振り返れるプライベートログです。
         </p>
@@ -229,8 +246,10 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <!-- 左：ブランド -->
         <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
-          <svg class="w-6 h-6 text-white group-hover:text-nsblue transition" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+          <svg class="w-5 h-5 text-white group-hover:text-nsblue transition shrink-0" viewBox="0 0 24 24" fill="none">
+            <rect x="1.5" y="1.5" width="21" height="21" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="2" y1="22" x2="22" y2="2" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="15" y="15" width="3.5" height="3.5" fill="currentColor"/>
           </svg>
           <div class="flex flex-col">
             <div class="flex items-center gap-2">
@@ -243,7 +262,7 @@
               </span>
             </div>
             <span class="text-[10px] font-mono tracking-[0.12em] text-white/45 hidden sm:block mt-0.5">
-              SAILING VIDEO ARCHIVE // ENOSHIMA
+              SAILING VIDEO ARCHIVE
             </span>
           </div>
         </button>
@@ -375,8 +394,10 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div class="space-y-2">
           <div class="flex items-center gap-2.5">
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+            <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none">
+              <rect x="1.5" y="1.5" width="21" height="21" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="2" y1="22" x2="22" y2="2" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="15" y="15" width="3.5" height="3.5" fill="currentColor"/>
             </svg>
             <span class="font-display text-lg tracking-[0.16em] uppercase font-bold">TAKA.LOG // SAILING ARCHIVE</span>
           </div>
@@ -462,16 +483,16 @@
                   <option value="session">1日通し・練習ログ（回しっぱなし）</option>
                   <option value="basic">基本動作（タック・ジャイブ等）</option>
                   <option value="handling">ボートハンドリング（サークリング等）</option>
-                  <option value="race">レース実践（スタート・回航等）</option>
-                  <option value="freshman">お手本・重点研究（リファレンス）</option>
+                  <option value="race">レース・コース練習（スタート・回航等）</option>
+                  <option value="freshman">コーチング等・参考</option>
                 </select>
               </div>
               <div>
                 <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND RANGE <span class="text-signal">*</span></label>
                 <select id="fWindRange" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
-                  <option value="light">微風〜軽風（〜4m/s）</option>
-                  <option value="medium">中風（5〜7m/s）</option>
-                  <option value="strong">強風（8m/s〜）</option>
+                  <option value="light">Light Wind（微風〜軽風 〜4m/s）</option>
+                  <option value="medium">Medium Wind（中風 5〜7m/s）</option>
+                  <option value="strong">Strong Wind（強風 8m/s〜）</option>
                 </select>
               </div>
               <div>
@@ -649,16 +670,18 @@
 
   <!-- ==================== JavaScript アプリケーションロジック ==================== -->
   <script>
-    // ==========================================
-    // 0. サイト設定（ここを書き換えて自分専用にカスタマイズ）
-    // ==========================================
+    // =========================================================================
+    // ★★★ 個人設定エリア（コードを新しく貼り替えたら、下の3か所だけ戻してください） ★★★
+    // =========================================================================
 
-    // ★ Googleスプレッドシート連携（GASのウェブアプリURLをここに貼る）
-    const SHEET_API_URL = '';
+    // 1. Googleスプレッドシート連携（GASのウェブアプリURL https://script.google.com/macros/s/.../exec）
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyX2LRxy9rCjSeN6Js26RtoJP4Wbyqjh2vuV8R3fqIMXUa7DeMOwR8K3HwJ7LthKVZp/exec';
 
-    // ★ メディア設定
-    // lockVideoUrl : ログイン画面の背景でループ再生する動画
-    // heroSlides   : ログイン後のトップ（ホーム）でスライドショー表示する写真（何枚でもOK）
+    // 2. パスコード設定（ADMINログイン後、フッターの「ADMIN // PASSWORD HASH」で生成した2行）
+    const VIEWER_PASSWORD_HASH = '';
+    const ADMIN_PASSWORD_HASH = '';
+
+    // 3. メディア設定（GitHubにアップしたファイル名と完全一致させること・大文字小文字も区別）
     const SITE_MEDIA = {
       lockVideoUrl: './bg-drone.mp4',
       heroSlides: [
@@ -669,11 +692,7 @@
       slideIntervalMs: 6000
     };
 
-    // ★ パスコード設定（2段階権限：閲覧専用 VIEWER / 管理者専用 ADMIN）
-    // 管理者ログイン後、フッターの「ADMIN // PASSWORD HASH」で生成した2行をここに貼り付けてください。
-    // 空欄のままだとデモ初期値（閲覧用: taka2026 / 管理者用: taka-admin-2026）が使われます。
-    const VIEWER_PASSWORD_HASH = 'sha256:63eb81fb0ab0621c3171ec54bcc9a07abb4c9b63e9f7f94dc769b72f79efb22b|fb:16886ed16224ef';
-    const ADMIN_PASSWORD_HASH = 'sha256:f2993c70100a47666d6897ef58178b45dc45d9f93fb16acdafaf24eb4ce70623|fb:029af93ded26ce';
+    // =========================================================================
 
     const DEMO_VIEWER_PASSWORD = 'taka2026';
     const DEMO_ADMIN_PASSWORD = 'taka-admin-2026';
@@ -686,17 +705,17 @@
     const STORAGE_KEY_PLAYLISTS = 'taka_log_archive_playlists_v1';
 
     const CATEGORY_META = {
-      session:  { code: '01', en: 'FULL SESSION',    label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
-      basic:    { code: '02', en: 'BASIC MANEUVERS', label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
-      handling: { code: '03', en: 'BOAT HANDLING',   label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
-      race:     { code: '04', en: 'RACE PRACTICE',   label: 'レース実践', sub: 'スタート・マーク回航・下りパンピング' },
-      freshman: { code: '05', en: 'REFERENCE',       label: 'お手本・重点研究', sub: '何度も見返したいベストテイク＆研究用' }
+      session:  { code: '01', en: 'FULL SESSION',      label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
+      basic:    { code: '02', en: 'BASIC MANEUVERS',   label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
+      handling: { code: '03', en: 'BOAT HANDLING',     label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
+      race:     { code: '04', en: 'RACE & COURSE',     label: 'レース・コース練習', sub: 'スタート・マーク回航・コース練習' },
+      freshman: { code: '05', en: 'COACHING & REF',    label: 'コーチング等・参考', sub: 'コーチング・お手本・見返したい参考映像' }
     };
 
     const WIND_META = {
-      light:  { code: 'LIGHT',  range: '0 - 4 M/S', label: '微風〜軽風（〜4m/s）', short: 'LIGHT',  accent: 'border-slate-400 text-slate-700' },
-      medium: { code: 'MEDIUM', range: '5 - 7 M/S', label: '中風（5〜7m/s）',      short: 'MEDIUM', accent: 'border-nsblue text-nsblue' },
-      strong: { code: 'HEAVY',  range: '8+ M/S',    label: '強風（8m/s〜）',       short: 'HEAVY',  accent: 'border-signal text-signal' }
+      light:  { code: 'LIGHT WIND',  range: '0 - 4 M/S', label: '微風〜軽風（〜4m/s）', short: 'LIGHT WIND',  accent: 'border-slate-400 text-slate-700' },
+      medium: { code: 'MEDIUM WIND', range: '5 - 7 M/S', label: '中風（5〜7m/s）',      short: 'MEDIUM WIND', accent: 'border-nsblue text-nsblue' },
+      strong: { code: 'STRONG WIND', range: '8+ M/S',    label: '強風（8m/s〜）',       short: 'STRONG WIND', accent: 'border-signal text-signal' }
     };
 
     const YEARS = ['2026年度', '2025年度', '2024年度以前'];
@@ -743,7 +762,7 @@
       },
       {
         id: 'v-sample-2',
-        title: '強風下りパンピング＆波乗りコントロール（レース実践）',
+        title: '強風下りパンピング＆波乗りコントロール（レース・コース練習）',
         url: '',
         date: '2026-11-08',
         year: '2026年度',
@@ -761,7 +780,7 @@
       },
       {
         id: 'v-sample-3',
-        title: '【お手本】基本のタック・ジャイブ＆ポジショニング確認',
+        title: '【コーチング参考】基本のタック・ジャイブ＆ポジショニング確認',
         url: '',
         date: '2026-10-25',
         year: '2026年度',
@@ -775,7 +794,7 @@
           '03:15 反省点：体の移動が遅れてアンヒールしたシーン'
         ],
         memo: '動作の速さよりも「船を揺らさずにスムーズに移動すること」を意識した日の記録。自分のベースラインとして見返す用。',
-        tags: ['#お手本', '#スナイプ', '#タック', '#ジャイブ', '#基礎']
+        tags: ['#コーチング', '#スナイプ', '#タック', '#ジャイブ', '#参考']
       }
     ];
 
@@ -941,13 +960,27 @@
       if (!videoEl) return;
       const src = state.activeLockVideoSrc;
       if (src) {
+        videoEl.muted = true;
+        videoEl.defaultMuted = true;
+        videoEl.playsInline = true;
+        videoEl.loop = true;
+
+        videoEl.onerror = () => {
+          console.warn('Lock background video failed to load or unsupported codec:', src);
+          videoEl.classList.add('hidden');
+        };
+
         if (videoEl.getAttribute('src') !== src) {
           videoEl.setAttribute('src', src);
           videoEl.load();
         }
         videoEl.classList.remove('hidden');
         const p = videoEl.play();
-        if (p !== undefined) p.catch(() => {});
+        if (p !== undefined) {
+          p.catch((err) => {
+            console.warn('Autoplay blocked or video decode error:', err);
+          });
+        }
       } else {
         videoEl.classList.add('hidden');
       }
@@ -1106,7 +1139,6 @@
     async function checkAuth() {
       const configs = await getAuthConfigs();
 
-      // 本番ハッシュが1つでも設定されていればデモ表示を隠す
       const demoHint = document.getElementById('demoPasscodeHint');
       if (demoHint && (!configs.viewer.isDemo || !configs.admin.isDemo)) {
         demoHint.style.display = 'none';
@@ -1198,6 +1230,7 @@
       document.getElementById('appWrapper').style.display = 'none';
       document.getElementById('lockScreen').style.display = 'flex';
       document.getElementById('lockErrorMsg').classList.add('hidden');
+      applyLockBackgroundVideo();
       const input = document.getElementById('lockPasswordInput');
       input.value = '';
       setTimeout(() => input.focus(), 80);
@@ -1402,6 +1435,22 @@
         .replace(/'/g, '&#39;');
     }
 
+    // スプレッドシートの日付自動変換で混入する「00:00:00 GMT+0900 (日本標準時)」を自動で綺麗に整形
+    function cleanTitle(rawTitle) {
+      if (!rawTitle) return '';
+      let s = String(rawTitle).trim();
+      const jsDateMatch = s.match(/^[A-Z][a-z]{2}\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{4})\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}.*$/);
+      if (jsDateMatch) {
+        const months = { Jan:'01', Feb:'02', Mar:'03', Apr:'04', May:'05', Jun:'06', Jul:'07', Aug:'08', Sep:'09', Oct:'10', Nov:'11', Dec:'12' };
+        const m = months[jsDateMatch[1]] || '01';
+        const d = String(jsDateMatch[2]).padStart(2, '0');
+        const y = jsDateMatch[3];
+        return `${y}/${m}/${d}`;
+      }
+      s = s.replace(/\s*\d{2}:\d{2}:\d{2}\s*GMT[+-]\d{4}\s*(\([^)]*\))?/g, '').trim();
+      return s;
+    }
+
     function formatDateTech(dateStr) {
       if (!dateStr) return '----.--.--';
       return dateStr.replace(/-/g, '.');
@@ -1479,7 +1528,7 @@
       return state.videos
         .filter(v => {
           const haystack = [
-            v.title, v.memo, v.location, v.windDetail, v.year,
+            cleanTitle(v.title), v.memo, v.location, v.windDetail, v.year,
             CATEGORY_META[v.category]?.label || '',
             CATEGORY_META[v.category]?.en || '',
             WIND_META[v.windRange]?.label || '',
@@ -1497,6 +1546,7 @@
     // ==========================================
     function renderVideoCard(v) {
       const admin = isAdmin();
+      const displayTitle = cleanTitle(v.title);
       const yt = parseYouTubeUrl(v.url);
       const cat = CATEGORY_META[v.category] || { en: 'ARCHIVE', label: 'その他' };
       const wind = WIND_META[v.windRange] || { short: 'N/A', accent: 'border-slate-400 text-slate-600' };
@@ -1507,7 +1557,7 @@
             <iframe
               id="iframe-${escapeHtml(v.id)}"
               src="${escapeHtml(yt.embedUrl)}"
-              title="${escapeHtml(v.title)}"
+              title="${escapeHtml(displayTitle)}"
               class="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowfullscreen
@@ -1635,7 +1685,7 @@
                 </div>
 
                 <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
-                  ${escapeHtml(v.title)}
+                  ${escapeHtml(displayTitle)}
                 </h3>
 
                 ${timestampsHtml}
@@ -1661,7 +1711,7 @@
     function renderHomeView() {
       const sorted = [...state.videos].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const latestVideos = sorted.slice(0, 3);
-      const referenceVideos = sorted.filter(v => v.category === 'freshman' || (v.tags || []).includes('#お手本'));
+      const referenceVideos = sorted.filter(v => v.category === 'freshman' || (v.tags || []).includes('#コーチング') || (v.tags || []).includes('#参考'));
       const slides = state.heroSlides || [];
 
       const slidesHtml = slides.map((src, idx) => `
@@ -1681,7 +1731,7 @@
                 type="button"
                 onclick="goToSlide(${idx})"
                 aria-label="Slide ${idx + 1}"
-                class="h-1 transition-all duration-300 ${idx === state.currentSlideIndex ? 'bg-white w-8' : 'bg-white/30 hover:bg-white/60 w-4'}"
+                class="h-1 transition-all duration-300 ${idx === state.currentSlideIndex ? 'bg-white w-8' : 'bg-white/40 hover:bg-white/75 w-4'}"
               ></button>
             `).join('')}
           </div>
@@ -1689,52 +1739,52 @@
         : '';
 
       return `
-        <!-- ホーム：写真クロスフェード・スライドショーヒーロー -->
+        <!-- ホーム：写真クロスフェード・スライドショーヒーロー（薄めのシェード） -->
         <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
           <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
             ${slidesHtml}
           </div>
-          <div class="absolute inset-0 navy-smoke-overlay pointer-events-none"></div>
+          <div class="absolute inset-0 hero-photo-overlay pointer-events-none"></div>
 
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 space-y-4">
-              <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-                TAKA // PERSONAL SAILING LOG — ENOSHIMA
+              <p class="font-mono text-xs tracking-[0.25em] uppercase text-white/90 hero-text-shadow">
+                TAKA // PERSONAL SAILING LOG
               </p>
-              <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98]">
+              <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98] hero-text-shadow">
                 PRECISION ON THE WATER.<br>
                 REVIEW EVERY SESSION.
               </h2>
-              <p class="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed pt-1">
+              <p class="text-xs sm:text-sm text-white/95 max-w-xl leading-relaxed pt-1 hero-text-shadow">
                 江の島・湘南港での練習・レース映像を、1日通しログ・メニュー・シーズン・風域別に一元管理。タイムスタンプからの頭出し再生や、タグ横断検索で自分の走りを振り返るためのアーカイブ。
               </p>
               <div class="pt-3 flex flex-wrap items-center gap-3">
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   EXPLORE DRILLS
                 </button>
-                <button onclick="switchTab('wind')" class="px-6 py-3 border border-white/30 text-white hover:border-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+                <button onclick="switchTab('wind')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   BY WIND CONDITIONS
                 </button>
               </div>
               ${indicatorsHtml}
             </div>
 
-            <div class="lg:col-span-4 border-l border-white/15 pl-0 lg:pl-7 space-y-5">
-              <div class="grid grid-cols-2 gap-4 border-b border-white/15 pb-4">
+            <div class="lg:col-span-4 border-l border-white/25 pl-0 lg:pl-7 space-y-5 bg-obsidian/30 backdrop-blur-[2px] p-5 lg:p-6">
+              <div class="grid grid-cols-2 gap-4 border-b border-white/20 pb-4">
                 <div>
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55">TOTAL VIDEOS</p>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">TOTAL VIDEOS</p>
                   <p class="font-display text-3xl font-bold mt-0.5">${String(state.videos.length).padStart(2, '0')}</p>
                 </div>
                 <div>
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55">HOME WATER</p>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">HOME BASE</p>
                   <p class="font-display text-3xl font-bold mt-0.5">ENOSHIMA</p>
                 </div>
               </div>
               <div>
-                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55 mb-2.5">QUICK TAG SEARCH</p>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75 mb-2.5">QUICK TAG SEARCH</p>
                 <div class="flex flex-wrap gap-1.5">
-                  ${['#通し練習', '#スナイプ', '#タック', '#強風', '#下りパンピング', '#スタート', '#お手本'].map(tag => `
-                    <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 border border-white/25 hover:bg-white hover:text-obsidian text-white/90 font-mono text-[11px] transition rounded-none">
+                  ${['#通し練習', '#スナイプ', '#タック', '#強風', '#下りパンピング', '#スタート', '#コーチング'].map(tag => `
+                    <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 bg-obsidian/40 border border-white/35 hover:bg-white hover:text-obsidian text-white font-mono text-[11px] transition rounded-none">
                       ${tag}
                     </button>
                   `).join('')}
@@ -1765,9 +1815,9 @@
           <section class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
               <div>
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // REFERENCE ARCHIVE</p>
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // COACHING & REFERENCE</p>
                 <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  お手本・重点研究リスト
+                  コーチング等・参考リスト
                 </h2>
               </div>
               <button onclick="state.menuFilter='freshman'; switchTab('menu');" class="font-mono text-xs tracking-[0.14em] uppercase text-obsidian hover:text-nsblue transition self-start sm:self-auto">
@@ -1777,7 +1827,7 @@
             <div class="space-y-6">
               ${referenceVideos.length > 0
                 ? referenceVideos.map(renderVideoCard).join('')
-                : renderEmptyState('「お手本・重点研究」カテゴリの動画がまだ登録されていません。')
+                : renderEmptyState('「コーチング等・参考」カテゴリの動画がまだ登録されていません。')
               }
             </div>
           </section>
@@ -1787,12 +1837,12 @@
 
     function renderMenuView() {
       const filters = [
-        { id: 'all',      en: 'ALL',          label: 'すべて' },
-        { id: 'session',  en: 'FULL SESSION', label: '1日通し・練習ログ' },
-        { id: 'basic',    en: 'BASIC',        label: '基本動作' },
-        { id: 'handling', en: 'HANDLING',     label: 'ボートハンドリング' },
-        { id: 'race',     en: 'RACE',         label: 'レース実践' },
-        { id: 'freshman', en: 'REFERENCE',    label: 'お手本・重点研究' }
+        { id: 'all',      en: 'ALL',            label: 'すべて' },
+        { id: 'session',  en: 'FULL SESSION',   label: '1日通し・練習ログ' },
+        { id: 'basic',    en: 'BASIC',          label: '基本動作' },
+        { id: 'handling', en: 'HANDLING',       label: 'ボートハンドリング' },
+        { id: 'race',     en: 'RACE & COURSE',  label: 'レース・コース練習' },
+        { id: 'freshman', en: 'COACHING & REF', label: 'コーチング等・参考' }
       ];
 
       const filtered = state.videos
@@ -1977,7 +2027,7 @@
                 >
                   <div>
                     <p class="font-mono text-[11px] tracking-[0.18em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">${meta.range}</p>
-                    <p class="font-display text-2xl font-bold tracking-[0.08em] uppercase mt-1">${meta.code} AIR</p>
+                    <p class="font-display text-2xl font-bold tracking-[0.08em] uppercase mt-1">${meta.code}</p>
                     <p class="text-xs mt-1 ${active ? 'text-white/70' : 'text-slate-500'}">${meta.label}</p>
                   </div>
                   <span class="font-display text-3xl font-bold ${active ? 'text-white' : 'text-slate-300'}">
@@ -2070,7 +2120,7 @@
         if (!v) return;
         document.getElementById('videoModalTitle').textContent = 'EDIT VIDEO ENTRY';
         document.getElementById('videoId').value = v.id;
-        document.getElementById('fTitle').value = v.title || '';
+        document.getElementById('fTitle').value = cleanTitle(v.title) || '';
         document.getElementById('fUrl').value = v.url || '';
         document.getElementById('fDate').value = v.date || '';
         document.getElementById('fYear').value = v.year || '2026年度';
@@ -2186,7 +2236,7 @@
       if (!v) return;
       showConfirmModal(
         '動画を削除しますか？',
-        `「${v.title}」をアーカイブから削除します。${isSheetEnabled() ? 'Googleスプレッドシートからも削除されます。' : ''}この操作は取り消せません。`,
+        `「${cleanTitle(v.title)}」をアーカイブから削除します。${isSheetEnabled() ? 'Googleスプレッドシートからも削除されます。' : ''}この操作は取り消せません。`,
         async () => {
           state.videos = state.videos.filter(item => item.id !== videoId);
           persistData();
