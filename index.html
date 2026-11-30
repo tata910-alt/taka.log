@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>TAKA.LOG // PERSONAL SAILING ARCHIVE</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Barlow Condensed (Display), Inter (UI), JetBrains Mono (Technical Data), Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#080C12',
+            carbon: '#101722',
+            slateline: '#1F2937',
+            nsblue: {
+              DEFAULT: '#0066CC',
+              hover: '#0052A3',
+            },
+            signal: '#D92B2B',
+            canvas: '#F5F6F8',
+          },
+          fontFamily: {
+            display: ['"Barlow Condensed"', '"Noto Sans JP"', 'sans-serif'],
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* North Sailsの3Diセイルを想起させる繊細な斜線テクニカルグリッド */
+    .sail-grid-bg {
+      background-color: #080C12;
+      background-image:
+        linear-gradient(118deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(28deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        radial-gradient(circle at 82% 20%, rgba(0, 102, 204, 0.22), transparent 48%);
+      background-size: 64px 64px, 64px 64px, 100% 100%;
+    }
+
+    .fade-in { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* パスワード誤入力時のシェイクアニメーション */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* 選択ハイライト */
+    ::selection {
+      background: #0066CC;
+      color: #ffffff;
+    }
+
+    /* 背景ドローン動画（縦長映像でも江の島とヨット群が中央付近に美しく収まるフレーミング） */
+    .bg-video-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 58%;
+      pointer-events: none;
+    }
+
+    /* 深い紺色のスモークオーバーレイ（映像の青みとコントラストを保ちつつ文字の視認性を確保） */
+    .navy-smoke-overlay {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(7, 22, 46, 0.35) 0%, rgba(5, 11, 22, 0.82) 100%),
+        linear-gradient(180deg, rgba(6, 14, 28, 0.80) 0%, rgba(9, 24, 48, 0.58) 50%, rgba(6, 11, 20, 0.90) 100%);
+    }
+  </style>
+</head>
+<body class="bg-white text-obsidian font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== 認証前ロック画面（フルスクリーン・背景動画＆紺色スモーク仕様） ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
+    <!-- 背景ループ動画レイヤー -->
+    <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline></video>
+    <!-- 紺色スモークオーバーレイ -->
+    <div class="fixed inset-0 navy-smoke-overlay pointer-events-none"></div>
+
+    <!-- トップバー -->
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <!-- シャープなセイルマークSVG -->
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+        </svg>
+        <span class="font-display text-xl tracking-[0.18em] uppercase font-bold">TAKA.LOG</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <label class="cursor-pointer font-mono text-[10px] tracking-[0.16em] uppercase text-white/75 hover:text-white border border-white/25 hover:border-white px-2.5 py-1 transition" title="手元のMP4動画を背景に流してプレビュー">
+          + BG VIDEO
+          <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
+        </label>
+        <span class="hidden sm:inline-block font-mono text-[11px] tracking-[0.2em] uppercase text-white/60 border border-white/20 px-2.5 py-1">
+          PRIVATE // ARCHIVE
+        </span>
+      </div>
+    </div>
+
+    <!-- 中央スプリットレイアウト -->
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
+      <!-- 左：大見出し -->
+      <div class="lg:col-span-7 space-y-5">
+        <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
+          TAKA YOUTUBE // ENOSHIMA SAILING LOG
+        </p>
+        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white">
+          ON THE WATER.<br>
+          PRIVATE ARCHIVE.
+        </h1>
+        <p class="text-sm sm:text-base text-white/75 max-w-lg leading-relaxed font-normal">
+          Taka専用の練習・レース映像アーカイブ。<br>
+          YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、いつでも振り返れるプライベートログです。
+        </p>
+      </div>
+
+      <!-- 右：シャープな認証パネル -->
+      <div class="lg:col-span-5">
+        <div class="bg-carbon/85 backdrop-blur-md border border-white/15 p-7 sm:p-9 space-y-6">
+          <div class="border-b border-white/10 pb-4">
+            <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-white/50">AUTHENTICATION REQUIRED</p>
+            <h2 class="text-lg font-bold tracking-wide mt-1">パスコード認証</h2>
+          </div>
+
+          <form id="unlockForm" onsubmit="handleUnlock(event)" class="space-y-5">
+            <div>
+              <label for="lockPasswordInput" class="block font-mono text-[11px] tracking-[0.15em] uppercase text-white/70 mb-2">
+                PASSCODE
+              </label>
+              <div id="lockInputWrapper" class="relative">
+                <input
+                  id="lockPasswordInput"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Enter private passcode"
+                  class="w-full pl-4 pr-12 py-3.5 bg-obsidian/90 border border-white/25 text-sm text-white placeholder-white/30 font-mono tracking-wider focus:outline-none focus:border-white transition rounded-none"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('lockPasswordInput', 'lockEyeIcon')"
+                  class="absolute right-0 top-0 h-full px-3.5 text-white/50 hover:text-white transition"
+                  aria-label="パスワードの表示切り替え"
+                >
+                  <svg id="lockEyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" stroke-linejoin="miter" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="lockErrorMsg" class="hidden mt-2.5 text-xs font-mono text-signal tracking-wide">
+                [ERROR] パスワードが正しくありません。再入力してください。
+              </p>
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                id="rememberLoginCheck"
+                type="checkbox"
+                checked
+                class="w-4 h-4 accent-nsblue bg-obsidian border-white/30 rounded-none"
+              />
+              <span class="text-xs text-white/70">このブラウザで認証状態を保持する</span>
+            </label>
+
+            <button
+              type="submit"
+              class="w-full py-4 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-base tracking-[0.2em] uppercase font-bold transition flex items-center justify-center gap-2 rounded-none"
+            >
+              ENTER ARCHIVE
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="square" d="M5 12h14m-6-6l6 6-6 6"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
+            <span>DEMO PASSCODE</span>
+            <code class="text-white/80 bg-white/10 px-2 py-0.5">taka2026</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ボトムライン -->
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
+      <span>TAKA // PERSONAL SAILING ARCHIVE</span>
+      <span>UNLISTED COLLECTION</span>
+    </div>
+  </div>
+
+  <!-- ==================== 認証後メインコンテンツラッパー ==================== -->
+  <div id="appWrapper" style="display: none;" class="min-h-screen flex flex-col bg-white">
+
+    <!-- ==================== ヘッダー（フラット＆ハイコントラスト） ==================== -->
+    <header class="sticky top-0 z-40 bg-obsidian text-white border-b border-white/10">
+      <!-- 上段：ブランド＆ユーティリティ -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- 左：ブランド -->
+        <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
+          <svg class="w-6 h-6 text-white group-hover:text-nsblue transition" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+          </svg>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2.5">
+              <span class="font-display text-lg sm:text-xl font-bold tracking-[0.16em] uppercase leading-none">TAKA.LOG</span>
+              <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
+                PRIVATE
+              </span>
+            </div>
+            <span class="text-[10px] font-mono tracking-[0.12em] text-white/45 hidden sm:block mt-0.5">
+              SAILING VIDEO ARCHIVE // ENOSHIMA
+            </span>
+          </div>
+        </button>
+
+        <!-- 中央：PC検索バー -->
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="SEARCH: #強風 #タック メモ タイムスタンプ..."
+              oninput="handleSearchInput(this.value)"
+              class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
+            />
+            <button
+              id="clearSearchBtn"
+              onclick="clearSearch()"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-white/50 hover:text-white p-1"
+              title="検索をクリア"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右：アクションボタン -->
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 text-white/75 hover:border-white hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase transition cursor-pointer rounded-none" title="手元のMP4動画を背景に設定">
+            <span>BG VIDEO</span>
+            <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
+          </label>
+          <button onclick="openVideoModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-xs sm:text-sm tracking-[0.14em] uppercase font-bold transition rounded-none">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
+            <span>ADD VIDEO</span>
+          </button>
+          <button onclick="lockSite()" class="inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 text-white/80 hover:border-white hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase transition rounded-none" title="認証を解除してロック画面に戻る">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            <span class="hidden sm:inline">LOCK</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- スマホ用検索バー -->
+      <div class="md:hidden px-4 pb-3">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            id="searchInputMobile"
+            type="text"
+            placeholder="SEARCH: #強風 #タック メモ..."
+            oninput="handleSearchInput(this.value)"
+            class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
+          />
+        </div>
+      </div>
+
+      <!-- 下段：ナビゲーションバー（シャープな下線インジケータ） -->
+      <nav class="bg-carbon border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>HOME</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">ホーム</span>
+          </button>
+          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>DRILLS</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">練習メニュー別</span>
+          </button>
+          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>SEASONS</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">年代・月別</span>
+          </button>
+          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>CONDITIONS</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">風域別</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ==================== メインコンテンツ ==================== -->
+    <main class="flex-1 w-full">
+      <!-- 検索結果バナー（検索中のみ表示） -->
+      <div id="searchBanner" class="hidden bg-canvas border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-[11px] uppercase tracking-[0.18em] bg-obsidian text-white px-2.5 py-1">SEARCH</span>
+            <p class="text-sm font-bold text-obsidian">
+              「<span id="searchQueryDisplay" class="text-nsblue"></span>」— <span id="searchCountDisplay" class="font-mono">0</span> RESULTS
+            </p>
+          </div>
+          <button onclick="clearSearch()" class="px-4 py-1.5 border border-obsidian text-xs font-mono uppercase tracking-[0.12em] text-obsidian hover:bg-obsidian hover:text-white transition self-start sm:self-auto rounded-none">
+            CLEAR FILTER
+          </button>
+        </div>
+      </div>
+
+      <!-- 動的コンテンツ描画エリア -->
+      <div id="mainContent"></div>
+    </main>
+
+    <!-- ==================== フッター（ミニマル＆ソリッド） ==================== -->
+    <footer class="bg-obsidian text-white border-t border-white/10 mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
+            </svg>
+            <span class="font-display text-lg tracking-[0.16em] uppercase font-bold">TAKA.LOG // SAILING ARCHIVE</span>
+          </div>
+          <p class="text-xs text-white/50 max-w-xl leading-relaxed">
+            登録データはブラウザ（localStorage）に自動保存されます。PC・スマホ間でデータを移行・バックアップする際は、JSONエクスポート／インポートをご利用ください。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition cursor-pointer rounded-none">
+            SET BG VIDEO
+            <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
+          </label>
+          <button onclick="exportData()" class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition rounded-none">
+            EXPORT JSON
+          </button>
+          <label class="px-3.5 py-2 border border-white/20 hover:border-white text-white text-[11px] font-mono tracking-[0.12em] uppercase transition cursor-pointer rounded-none">
+            IMPORT JSON
+            <input type="file" id="importFileInput" accept=".json" onchange="importData(event)" class="hidden">
+          </label>
+          <button onclick="openResetConfirmModal()" class="px-3.5 py-2 border border-white/10 hover:border-signal hover:text-signal text-white/50 text-[11px] font-mono tracking-[0.12em] uppercase transition rounded-none">
+            RESET DEMO
+          </button>
+          <button onclick="openHashGenModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white hover:text-obsidian text-white text-[11px] font-mono tracking-[0.12em] uppercase transition rounded-none">
+            ADMIN // PASSWORD HASH
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ==================== 動画追加・編集モーダル ==================== -->
+    <div id="videoModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white border border-slate-300 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in rounded-none shadow-2xl">
+        <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between shrink-0">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">ARCHIVE ENTRY</p>
+            <h2 id="videoModalTitle" class="font-display text-lg tracking-[0.12em] uppercase font-bold mt-0.5">ADD NEW VIDEO</h2>
+          </div>
+          <button onclick="closeVideoModal()" class="p-1.5 text-white/60 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <form id="videoForm" onsubmit="saveVideo(event)" class="p-6 overflow-y-auto space-y-5 text-sm">
+          <input type="hidden" id="videoId">
+
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
+            <input id="fTitle" type="text" required placeholder="例：下りパンピング＆波乗り動作チェック（スナイプ）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE UNLISTED URL</label>
+            <input id="fUrl" type="url" placeholder="https://youtu.be/xxxxxxxxxxx または https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+            <p class="text-[11px] text-slate-500 mt-1">通常URL・youtu.be・Shorts・再生リストURLを自動変換します。</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DATE <span class="text-signal">*</span></label>
+              <input id="fDate" type="date" required class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">SEASON <span class="text-signal">*</span></label>
+              <select id="fYear" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                <option value="2026年度">2026年度</option>
+                <option value="2025年度">2025年度</option>
+                <option value="2024年度以前">2024年度以前</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">LOCATION</label>
+              <input id="fLocation" type="text" placeholder="江の島・湘南港" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DRILL CATEGORY <span class="text-signal">*</span></label>
+              <select id="fCategory" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                <option value="basic">基本動作（タック・ジャイブ等）</option>
+                <option value="handling">ボートハンドリング（サークリング等）</option>
+                <option value="race">レース実践（スタート・回航等）</option>
+                <option value="freshman">お手本・重点研究（リファレンス）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND RANGE <span class="text-signal">*</span></label>
+              <select id="fWindRange" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                <option value="light">微風〜軽風（〜4m/s）</option>
+                <option value="medium">中風（5〜7m/s）</option>
+                <option value="strong">強風（8m/s〜）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND LOG</label>
+              <input id="fWindDetail" type="text" placeholder="例：6.0 m/s SW" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TIMESTAMPS (1 PER LINE)</label>
+            <textarea id="fTimestamps" rows="3" placeholder="00:45 タック開始・ロールの入れ方&#10;01:20 ロール後の加速とバウの下げ方" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">行頭に「MM:SS」を書くと、クリックでその秒数から頭出し再生できます。</p>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DEBRIEF / NOTES</label>
+            <textarea id="fMemo" rows="3" placeholder="改善点、艇速の変化、次回への課題など" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
+            <input id="fTags" type="text" placeholder="#スナイプ #タック #中風 #江の島" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeVideoModal()" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-mono text-xs uppercase tracking-[0.12em] hover:border-obsidian hover:text-obsidian transition rounded-none">
+              CANCEL
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none">
+              SAVE ENTRY
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 再生リスト登録・編集モーダル ==================== -->
+    <div id="playlistModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-300 w-full max-w-lg overflow-hidden fade-in rounded-none shadow-2xl">
+        <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">YOUTUBE PLAYLIST</p>
+            <h2 class="font-display text-lg tracking-[0.12em] uppercase font-bold mt-0.5">LINK SEASON PLAYLIST</h2>
+          </div>
+          <button onclick="closePlaylistModal()" class="p-1 text-white/60 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <form onsubmit="savePlaylist(event)" class="p-6 space-y-4 text-sm">
+          <input type="hidden" id="plYear">
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-500 mb-1">TARGET SEASON</label>
+            <p id="plYearLabel" class="font-bold text-obsidian text-base"></p>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">PLAYLIST TITLE</label>
+            <input id="plTitle" type="text" required class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">PLAYLIST URL (list=...)</label>
+            <input id="plUrl" type="url" placeholder="https://www.youtube.com/playlist?list=PLxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+          </div>
+          <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+            <button type="button" onclick="closePlaylistModal()" class="px-5 py-2 border border-slate-300 text-slate-700 font-mono text-xs uppercase tracking-[0.12em] hover:border-obsidian transition rounded-none">CANCEL</button>
+            <button type="submit" class="px-6 py-2 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none">SAVE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 確認ダイアログ ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-300 w-full max-w-sm p-6 space-y-5 fade-in rounded-none shadow-2xl">
+        <div>
+          <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-signal">CONFIRMATION</p>
+          <h3 id="confirmTitle" class="text-base font-bold text-obsidian mt-1">確認</h3>
+          <p id="confirmMessage" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button onclick="closeConfirmModal()" class="px-4 py-2 border border-slate-300 font-mono text-xs uppercase tracking-[0.12em] text-slate-700 hover:border-obsidian transition rounded-none">CANCEL</button>
+          <button id="confirmOkBtn" class="px-5 py-2 bg-signal hover:bg-red-700 text-white font-mono text-xs uppercase tracking-[0.12em] font-semibold transition rounded-none">EXECUTE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 管理者用：パスワード変更用ハッシュ生成モーダル ==================== -->
+    <div id="hashGenModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-300 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in rounded-none shadow-2xl">
+        <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between shrink-0">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">ADMINISTRATION</p>
+            <h2 class="font-display text-lg tracking-[0.12em] uppercase font-bold mt-0.5">PASSCODE HASH GENERATOR</h2>
+          </div>
+          <button onclick="closeHashGenModal()" class="p-1.5 text-white/60 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-5 text-sm">
+          <p class="text-xs text-slate-600 leading-relaxed">
+            新しい共通パスワードからSHA-256ハッシュを生成します。HTMLファイル内の <code class="font-mono bg-canvas px-1.5 py-0.5 border border-slate-200">const PASSWORD_HASH</code> 1行を差し替えることで、生パスワードをソースに残さず運用できます。
+          </p>
+
+          <form onsubmit="generatePasswordHash(event)" class="space-y-3">
+            <div>
+              <label for="newAdminPassword" class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">NEW PASSCODE</label>
+              <div class="relative">
+                <input
+                  id="newAdminPassword"
+                  type="password"
+                  required
+                  minlength="4"
+                  placeholder="例：taka-snipe-2027"
+                  class="w-full pl-3.5 pr-11 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('newAdminPassword', 'adminEyeIcon')"
+                  class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-obsidian"
+                >
+                  <svg id="adminEyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+              GENERATE SHA-256 HASH
+            </button>
+          </form>
+
+          <div id="hashResultBox" class="hidden space-y-3 pt-4 border-t border-slate-200 fade-in">
+            <div class="flex items-center justify-between">
+              <label class="font-mono text-[11px] tracking-[0.14em] uppercase text-obsidian font-semibold">REPLACEMENT LINE</label>
+              <button type="button" onclick="copyGeneratedHash()" class="px-3 py-1 bg-obsidian hover:bg-nsblue text-white font-mono text-[10px] tracking-[0.14em] uppercase transition rounded-none">
+                COPY CODE
+              </button>
+            </div>
+            <textarea
+              id="generatedHashOutput"
+              readonly
+              rows="3"
+              class="w-full p-3.5 bg-obsidian text-emerald-400 font-mono text-[11px] leading-relaxed focus:outline-none rounded-none"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /#appWrapper -->
+
+  <!-- ==================== トースト通知 ==================== -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JavaScript アプリケーションロジック ==================== -->
+  <script>
+    // ==========================================
+    // 0. サイト背景動画＆パスワード設定（ここを差し替えてカスタマイズ）
+    // ==========================================
+    // 同じフォルダにドローン動画（例: bg-drone.mp4）を置いてパスを指定すると、
+    // ロック画面とホームのヒーロー背景に深い紺色スモーク越しで常時ループ再生されます。
+    const SITE_MEDIA = {
+      bgVideoUrl: './bg-drone.mp4', // 例: './bg-drone.mp4'
+      lockBg: '',     // 動画未設定時のフォールバック静止画
+      heroBg: ''
+    };
+
+    // 空欄（''）の場合はデモ用初期パスワード「taka2026」と照合します。
+    const PASSWORD_HASH = 'sha256:ce0fc7ba4b7bff76a77eac0b60515e43f3d8404696a9541c622797660a1ae189|fb:008fb8ad0ea0ca';
+    const DEMO_DEFAULT_PASSWORD = 'taka2026';
+    const AUTH_STORAGE_KEY = 'taka_log_archive_auth_v1';
+
+    // ==========================================
+    // 1. 定数・マスタ定義
+    // ==========================================
+    const STORAGE_KEY_VIDEOS = 'taka_log_archive_videos_v1';
+    const STORAGE_KEY_PLAYLISTS = 'taka_log_archive_playlists_v1';
+
+    const CATEGORY_META = {
+      basic:    { code: '01', en: 'BASIC MANEUVERS', label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
+      handling: { code: '02', en: 'BOAT HANDLING',   label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
+      race:     { code: '03', en: 'RACE PRACTICE',   label: 'レース実践', sub: 'スタート・マーク回航・下りパンピング' },
+      freshman: { code: '04', en: 'REFERENCE',       label: 'お手本・重点研究', sub: '何度も見返したいベストテイク＆研究用' }
+    };
+
+    const WIND_META = {
+      light:  { code: 'LIGHT',  range: '0 - 4 M/S', label: '微風〜軽風（〜4m/s）', short: 'LIGHT',  accent: 'border-slate-400 text-slate-700' },
+      medium: { code: 'MEDIUM', range: '5 - 7 M/S', label: '中風（5〜7m/s）',      short: 'MEDIUM', accent: 'border-nsblue text-nsblue' },
+      strong: { code: 'HEAVY',  range: '8+ M/S',    label: '強風（8m/s〜）',       short: 'HEAVY',  accent: 'border-signal text-signal' }
+    };
+
+    const YEARS = ['2026年度', '2025年度', '2024年度以前'];
+
+    // ==========================================
+    // 2. 初期サンプルデータ（7件）＆再生リスト枠
+    // ==========================================
+    const DEFAULT_VIDEOS = [
+      {
+        id: 'v-sample-1',
+        title: '中風ロールタック動作チェック（クローズホールド連続）',
+        url: '',
+        date: '2026-11-15',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'basic',
+        windRange: 'medium',
+        windDetail: '6.0 m/s SW',
+        timestamps: [
+          '00:35 タック開始・スキッパーのティラーワーク',
+          '01:20 ロール後の起こしタイミングと加速',
+          '02:40 クルーのジブトリム連携（良いお手本）'
+        ],
+        memo: 'ロールを入れた後の起こしがワンテンポ早くなると失速が減る。02:40のタックはバウの落ち方が理想的なので次回もこのリズムを意識する。',
+        tags: ['#スナイプ', '#タック', '#中風', '#動作チェック', '#江の島']
+      },
+      {
+        id: 'v-sample-2',
+        title: '強風下りパンピング＆波乗りコントロール（レース実践）',
+        url: '',
+        date: '2026-11-08',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'race',
+        windRange: 'strong',
+        windDetail: '9.0 m/s SSW',
+        timestamps: [
+          '00:50 ブローに合わせた1パンピング＋波乗り開始',
+          '02:10 下マークアプローチのポール回収タイミング',
+          '03:30 強風ジャイブ時のメインシート引き込み'
+        ],
+        memo: '波の斜面に合わせた重心移動ができているときは一気に艇速が伸びている。ジャイブ直前のバング調整を忘れないように。',
+        tags: ['#スナイプ', '#強風', '#下りパンピング', '#マーク回航', '#ジャイブ']
+      },
+      {
+        id: 'v-sample-3',
+        title: '【お手本】基本のタック・ジャイブ＆ポジショニング確認',
+        url: '',
+        date: '2026-10-25',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'freshman',
+        windRange: 'light',
+        windDetail: '3.5 m/s NE',
+        timestamps: [
+          '00:20 クルー・スキッパーの基本着座位置（微風〜軽風）',
+          '01:45 声掛けからシートリリースまでの手順',
+          '03:15 反省点：体の移動が遅れてアンヒールしたシーン'
+        ],
+        memo: '動作の速さよりも「船を揺らさずにスムーズに移動すること」を意識した日の記録。自分のベースラインとして見返す用。',
+        tags: ['#お手本', '#スナイプ', '#タック', '#ジャイブ', '#基礎']
+      },
+      {
+        id: 'v-sample-4',
+        title: 'スタート5分前〜ライン維持＆加速練習（複数艇）',
+        url: '',
+        date: '2026-10-12',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'race',
+        windRange: 'medium',
+        windDetail: '5.5 m/s S',
+        timestamps: [
+          '01:00 残り1分での下スペース確保（ウェイティング）',
+          '01:55 残り15秒からのシート引き込みと加速',
+          '02:30 スタート直後の上り角度とスピード両立'
+        ],
+        memo: '残り30秒でバウが落ちすぎた場面あり。ヘッドアップ時のメインの当て方をもう少し細かくコントロールしてラインをキープする。',
+        tags: ['#スタート', '#レース実践', '#中風', '#ウェイティング']
+      },
+      {
+        id: 'v-sample-5',
+        title: 'サークリング＆ノーラダー練習（ヒールバランス習得）',
+        url: '',
+        date: '2026-09-20',
+        year: '2026年度',
+        location: '江の島・湘南港',
+        category: 'handling',
+        windRange: 'light',
+        windDetail: '3.0 m/s ESE',
+        timestamps: [
+          '00:40 ノーラダーでのラフ＆ベア（ヒール角とメイン調整）',
+          '02:05 狭い半径でのサークリング（360度ターン）'
+        ],
+        memo: '舵に頼らず、ヒールとセールの前後バランスで船を曲げる感覚を養うメニュー。微風域でのスピード維持に直結する。',
+        tags: ['#サークリング', '#ノーラダー', '#ボートハンドリング', '#微風']
+      },
+      {
+        id: 'v-sample-6',
+        title: '秋インカレ予選 第3レース 上マーク回航〜フリーレグ',
+        url: '',
+        date: '2025-10-18',
+        year: '2025年度',
+        location: '葉山・森戸沖',
+        category: 'race',
+        windRange: 'strong',
+        windDetail: '8.5 m/s NNE',
+        timestamps: [
+          '00:45 レイラインアプローチとオーバーセール回避',
+          '01:30 上マーク回航直後のポールセット',
+          '03:10 ブロー帯へのジャイブ判断'
+        ],
+        memo: '上マーク回航でのポールセットがスムーズに決まり2艇抜き。強風下でも周囲の風面を見る余裕を持てた好レース。',
+        tags: ['#秋インカレ', '#マーク回航', '#強風', '#スナイプ']
+      },
+      {
+        id: 'v-sample-7',
+        title: '春合宿 微風フラット海面での帆走フォーム＆トリム確認',
+        url: '',
+        date: '2024-03-14',
+        year: '2024年度以前',
+        location: '江の島・湘南港',
+        category: 'basic',
+        windRange: 'light',
+        windDetail: '2.5 m/s SE',
+        timestamps: [
+          '00:30 微風時のアンヒール角とバウの沈み具合',
+          '01:50 ジブリーダー位置とテルテールの流れ'
+        ],
+        memo: '微風時はクルーの前後位置が数センチ変わるだけでトランサムの引きずり方が大きく変わる。定点撮影でフォームを確認。',
+        tags: ['#微風', '#帆走フォーム', '#トリム', '#春合宿']
+      }
+    ];
+
+    const DEFAULT_PLAYLISTS = {
+      '2026年度': { title: '2026年度 練習・レースログ（限定公開再生リスト）', url: '' },
+      '2025年度': { title: '2025年度 練習・レースログ（限定公開再生リスト）', url: '' },
+      '2024年度以前': { title: '2024年度以前 過去アーカイブ再生リスト', url: '' }
+    };
+
+    // ==========================================
+    // 3. アプリケーション状態管理＆永続化
+    // ==========================================
+    const state = {
+      videos: [],
+      playlists: {},
+      activeTab: 'home',
+      menuFilter: 'all',
+      yearFilter: '2026年度',
+      windFilter: 'medium',
+      searchQuery: '',
+      openAccordions: {},
+      confirmCallback: null,
+      activeBgVideoSrc: SITE_MEDIA.bgVideoUrl || ''
+    };
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_VIDEOS, JSON.stringify(state.videos));
+        localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(state.playlists));
+      } catch (err) {
+        console.warn('localStorage save failed:', err);
+      }
+    }
+
+    // ローカルMP4ファイルを選択して、その場で背景動画（紺色スモーク付き）を適用する
+    function handleLocalBgVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (state.activeBgVideoSrc && state.activeBgVideoSrc.startsWith('blob:')) {
+        URL.revokeObjectURL(state.activeBgVideoSrc);
+      }
+      state.activeBgVideoSrc = URL.createObjectURL(file);
+      applyBackgroundVideos();
+      showToast('BACKGROUND VIDEO APPLIED', 'success');
+      event.target.value = '';
+    }
+
+    function applyBackgroundVideos() {
+      const src = state.activeBgVideoSrc;
+      ['lockBgVideo', 'heroBgVideo'].forEach(id => {
+        const videoEl = document.getElementById(id);
+        if (!videoEl) return;
+        if (src) {
+          if (videoEl.getAttribute('src') !== src) {
+            videoEl.setAttribute('src', src);
+            videoEl.load();
+          }
+          videoEl.classList.remove('hidden');
+          const playPromise = videoEl.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {});
+          }
+        } else {
+          videoEl.classList.add('hidden');
+        }
+      });
+    }
+
+    // ==========================================
+    // 4. 認証（Web Crypto API SHA-256＋フォールバック）＆初期化
+    // ==========================================
+    function computeFallbackHash(text) {
+      let h1 = 0xdeadbeef ^ text.length;
+      let h2 = 0x41c6ce57 ^ text.length;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+    }
+
+    async function computeSha256(text) {
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const encoder = new TextEncoder();
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoder.encode(text));
+          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (err) {
+        console.warn('Web Crypto API fallback:', err);
+      }
+      return null;
+    }
+
+    async function getExpectedHashPair() {
+      const configured = (PASSWORD_HASH || '').trim();
+      if (!configured) {
+        return {
+          sha256: await computeSha256(DEMO_DEFAULT_PASSWORD),
+          fb: computeFallbackHash(DEMO_DEFAULT_PASSWORD),
+          token: 'demo-' + computeFallbackHash(DEMO_DEFAULT_PASSWORD)
+        };
+      }
+      if (configured.includes('|fb:')) {
+        const parts = configured.split('|fb:');
+        return {
+          sha256: parts[0].replace(/^sha256:/, '').trim() || null,
+          fb: parts[1].trim() || null,
+          token: configured.slice(0, 24)
+        };
+      }
+      return {
+        sha256: configured.replace(/^sha256:/, '').trim(),
+        fb: null,
+        token: configured.slice(0, 24)
+      };
+    }
+
+    async function checkAuth() {
+      const expected = await getExpectedHashPair();
+      const savedLocal = localStorage.getItem(AUTH_STORAGE_KEY);
+      const savedSession = sessionStorage.getItem(AUTH_STORAGE_KEY);
+      const isAuthenticated = (savedLocal === expected.token) || (savedSession === expected.token);
+
+      const lockScreen = document.getElementById('lockScreen');
+      const appWrapper = document.getElementById('appWrapper');
+
+      if (SITE_MEDIA.lockBg) {
+        lockScreen.style.backgroundImage = `url('${SITE_MEDIA.lockBg}')`;
+      }
+      applyBackgroundVideos();
+
+      if (isAuthenticated) {
+        lockScreen.style.display = 'none';
+        appWrapper.style.display = 'flex';
+        return true;
+      } else {
+        appWrapper.style.display = 'none';
+        lockScreen.style.display = 'flex';
+        setTimeout(() => {
+          const input = document.getElementById('lockPasswordInput');
+          if (input) input.focus();
+        }, 80);
+        return false;
+      }
+    }
+
+    async function handleUnlock(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('lockPasswordInput');
+      const errorEl = document.getElementById('lockErrorMsg');
+      const rememberEl = document.getElementById('rememberLoginCheck');
+      const password = inputEl.value;
+
+      const expected = await getExpectedHashPair();
+      const inputSha = await computeSha256(password);
+      const inputFb = computeFallbackHash(password);
+
+      let isValid = false;
+      if (inputSha && expected.sha256) {
+        isValid = (inputSha === expected.sha256);
+      } else if (expected.fb) {
+        isValid = (inputFb === expected.fb);
+      }
+
+      if (isValid) {
+        errorEl.classList.add('hidden');
+        inputEl.value = '';
+        if (rememberEl.checked) {
+          localStorage.setItem(AUTH_STORAGE_KEY, expected.token);
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(AUTH_STORAGE_KEY, expected.token);
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('appWrapper').style.display = 'flex';
+        render();
+        showToast('ACCESS GRANTED', 'success');
+      } else {
+        errorEl.classList.remove('hidden');
+        triggerShake('lockInputWrapper');
+        inputEl.select();
+      }
+    }
+
+    function lockSite() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      document.getElementById('appWrapper').style.display = 'none';
+      document.getElementById('lockScreen').style.display = 'flex';
+      document.getElementById('lockErrorMsg').classList.add('hidden');
+      const input = document.getElementById('lockPasswordInput');
+      input.value = '';
+      setTimeout(() => input.focus(), 80);
+      showToast('ARCHIVE LOCKED', 'info');
+    }
+
+    function triggerShake(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      icon.innerHTML = isHidden
+        ? '<path stroke-linecap="square" d="M3 3l18 18M10.58 10.58a2 2 0 102.84 2.84M9.88 5.09A9.9 9.9 0 0112 5c6.5 0 10 7 10 7a18.2 18.2 0 01-2.64 3.63M6.1 6.1A18.3 18.3 0 002 12s3.5 7 10 7c1.66 0 3.16-.4 4.48-1.08"/>'
+        : '<path stroke-linecap="square" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
+    }
+
+    function openHashGenModal() {
+      document.getElementById('newAdminPassword').value = '';
+      document.getElementById('hashResultBox').classList.add('hidden');
+      document.getElementById('hashGenModal').classList.remove('hidden');
+    }
+
+    function closeHashGenModal() {
+      document.getElementById('hashGenModal').classList.add('hidden');
+    }
+
+    async function generatePasswordHash(event) {
+      event.preventDefault();
+      const pw = document.getElementById('newAdminPassword').value;
+      if (!pw) return;
+      const sha = await computeSha256(pw);
+      const fb = computeFallbackHash(pw);
+      const combined = sha ? `sha256:${sha}|fb:${fb}` : `sha256:|fb:${fb}`;
+      document.getElementById('generatedHashOutput').value = `const PASSWORD_HASH = '${combined}';`;
+      document.getElementById('hashResultBox').classList.remove('hidden');
+      showToast('HASH GENERATED', 'success');
+    }
+
+    function copyGeneratedHash() {
+      const textarea = document.getElementById('generatedHashOutput');
+      if (!textarea || !textarea.value) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('COPIED TO CLIPBOARD', 'success');
+      } catch (err) {
+        showToast('コピーに失敗しました', 'error');
+      }
+    }
+
+    async function initApp() {
+      try {
+        const savedVideos = localStorage.getItem(STORAGE_KEY_VIDEOS);
+        state.videos = savedVideos ? JSON.parse(savedVideos) : JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
+
+        const savedPlaylists = localStorage.getItem(STORAGE_KEY_PLAYLISTS);
+        state.playlists = savedPlaylists ? JSON.parse(savedPlaylists) : JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
+      } catch (err) {
+        state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
+        state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
+      }
+
+      const months = getUniqueMonthsForYear(state.yearFilter);
+      if (months.length > 0) {
+        state.openAccordions[months[0]] = true;
+      }
+
+      const authed = await checkAuth();
+      if (authed) {
+        render();
+      }
+    }
+
+    // ==========================================
+    // 5. YouTube URL パーサー
+    // ==========================================
+    function parseYouTubeUrl(url, startSeconds = null) {
+      if (!url || typeof url !== 'string') return null;
+      const trimmed = url.trim();
+      if (!trimmed) return null;
+
+      try {
+        const parsed = new URL(trimmed);
+        const host = parsed.hostname.replace(/^www\./, '');
+        const listId = parsed.searchParams.get('list');
+        let videoId = null;
+
+        if (host === 'youtu.be') {
+          videoId = parsed.pathname.slice(1).split('/')[0];
+        } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+          if (parsed.pathname === '/watch') {
+            videoId = parsed.searchParams.get('v');
+          } else if (parsed.pathname.startsWith('/embed/')) {
+            videoId = parsed.pathname.split('/embed/')[1].split('/')[0];
+            if (videoId === 'videoseries') videoId = null;
+          } else if (parsed.pathname.startsWith('/shorts/')) {
+            videoId = parsed.pathname.split('/shorts/')[1].split('/')[0];
+          } else if (parsed.pathname.startsWith('/live/')) {
+            videoId = parsed.pathname.split('/live/')[1].split('/')[0];
+          }
+        }
+
+        if (!videoId && listId) {
+          return {
+            type: 'playlist',
+            embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}`
+          };
+        }
+
+        if (videoId) {
+          const params = new URLSearchParams();
+          if (listId) params.set('list', listId);
+          if (startSeconds !== null && !isNaN(startSeconds)) {
+            params.set('start', String(startSeconds));
+            params.set('autoplay', '1');
+          }
+          const query = params.toString() ? `?${params.toString()}` : '';
+          return {
+            type: 'video',
+            videoId,
+            embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}${query}`
+          };
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function extractTimestampSeconds(line) {
+      const match = line.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!match) return null;
+      if (match[3] !== undefined) {
+        return parseInt(match[1], 10) * 3600 + parseInt(match[2], 10) * 60 + parseInt(match[3], 10);
+      }
+      return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+    }
+
+    function seekVideo(videoId, seconds) {
+      const video = state.videos.find(v => v.id === videoId);
+      if (!video) return;
+      const yt = parseYouTubeUrl(video.url, seconds);
+      if (!yt || yt.type !== 'video') {
+        showToast('YouTube限定公開URLを登録すると頭出し再生できます', 'info');
+        return;
+      }
+      const iframe = document.getElementById(`iframe-${videoId}`);
+      if (iframe) {
+        iframe.src = yt.embedUrl;
+        showToast(`SEEK TO ${formatSeconds(seconds)}`, 'success');
+      }
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ==========================================
+    // 6. ユーティリティ
+    // ==========================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateTech(dateStr) {
+      if (!dateStr) return '----.--.--';
+      return dateStr.replace(/-/g, '.');
+    }
+
+    function getYearMonthKey(dateStr) {
+      if (!dateStr || dateStr.length < 7) return '未分類';
+      return dateStr.slice(0, 7);
+    }
+
+    function formatYearMonthTech(ym) {
+      if (ym === '未分類') return 'UNCLASSIFIED';
+      const [y, m] = ym.split('-');
+      return `${y}.${m}`;
+    }
+
+    function getUniqueMonthsForYear(year) {
+      const filtered = state.videos.filter(v => v.year === year);
+      const set = new Set(filtered.map(v => getYearMonthKey(v.date)));
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    // ==========================================
+    // 7. ナビゲーション・検索
+    // ==========================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      if (tabName === 'year') {
+        const months = getUniqueMonthsForYear(state.yearFilter);
+        if (months.length > 0 && !Object.keys(state.openAccordions).some(k => months.includes(k) && state.openAccordions[k])) {
+          state.openAccordions[months[0]] = true;
+        }
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMenuFilter(cat) { state.menuFilter = cat; render(); }
+    function setYearFilter(year) {
+      state.yearFilter = year;
+      const months = getUniqueMonthsForYear(year);
+      if (months.length > 0) state.openAccordions[months[0]] = true;
+      render();
+    }
+    function setWindFilter(wind) { state.windFilter = wind; render(); }
+    function toggleAccordion(ymKey) { state.openAccordions[ymKey] = !state.openAccordions[ymKey]; render(); }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      const pc = document.getElementById('searchInput');
+      const sp = document.getElementById('searchInputMobile');
+      if (pc && pc.value !== val) pc.value = val;
+      if (sp && sp.value !== val) sp.value = val;
+
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        val.trim() ? clearBtn.classList.remove('hidden') : clearBtn.classList.add('hidden');
+      }
+      render();
+    }
+
+    function searchByTag(tag) {
+      handleSearchInput(tag);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearSearch() {
+      handleSearchInput('');
+    }
+
+    function getFilteredSearchVideos() {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return [];
+      const terms = q.split(/\s+/).filter(Boolean);
+      return state.videos
+        .filter(v => {
+          const haystack = [
+            v.title, v.memo, v.location, v.windDetail, v.year,
+            CATEGORY_META[v.category]?.label || '',
+            CATEGORY_META[v.category]?.en || '',
+            WIND_META[v.windRange]?.label || '',
+            WIND_META[v.windRange]?.code || '',
+            (v.timestamps || []).join(' '),
+            (v.tags || []).join(' ')
+          ].join(' ').toLowerCase();
+          return terms.every(t => haystack.includes(t));
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    // ==========================================
+    // 8. 動画カード HTML生成（シャープ・エディトリアル設計）
+    // ==========================================
+    function renderVideoCard(v) {
+      const yt = parseYouTubeUrl(v.url);
+      const cat = CATEGORY_META[v.category] || { en: 'ARCHIVE', label: 'その他' };
+      const wind = WIND_META[v.windRange] || { short: 'N/A', accent: 'border-slate-400 text-slate-600' };
+
+      const mediaHtml = yt
+        ? `
+          <div class="relative w-full aspect-video bg-obsidian overflow-hidden">
+            <iframe
+              id="iframe-${escapeHtml(v.id)}"
+              src="${escapeHtml(yt.embedUrl)}"
+              title="${escapeHtml(v.title)}"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        `
+        : `
+          <button
+            type="button"
+            onclick="openVideoModal('${escapeHtml(v.id)}')"
+            class="group relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 text-left overflow-hidden focus:outline-none border border-obsidian"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">NO VIDEO LINKED</span>
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/70 border border-white/25 px-2 py-0.5 group-hover:bg-white group-hover:text-obsidian transition">
+                + LINK URL
+              </span>
+            </div>
+            <div class="my-auto flex items-center gap-4">
+              <div class="w-12 h-12 border border-white/40 flex items-center justify-center group-hover:bg-nsblue group-hover:border-nsblue transition">
+                <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <div>
+                <p class="font-display text-lg tracking-[0.12em] uppercase font-bold leading-tight">ATTACH YOUTUBE URL</p>
+                <p class="text-[11px] text-white/60 mt-0.5">クリックして限定公開リンクを登録</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
+              <span>${formatDateTech(v.date)}</span>
+              <span>${escapeHtml(v.windDetail || wind.short)}</span>
+            </div>
+          </button>
+        `;
+
+      const timestampsHtml = (v.timestamps && v.timestamps.length > 0)
+        ? `
+          <div class="mt-4 border-t border-slate-200 pt-3.5">
+            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400 mb-2">KEY TIMESTAMPS</p>
+            <ul class="space-y-1.5">
+              ${v.timestamps.map(line => {
+                const sec = extractTimestampSeconds(line);
+                if (sec !== null) {
+                  const timeToken = line.trim().split(/\s+/)[0];
+                  const restText = line.trim().slice(timeToken.length).trim();
+                  return `
+                    <li class="text-xs flex items-baseline gap-3">
+                      <button
+                        type="button"
+                        onclick="seekVideo('${escapeHtml(v.id)}', ${sec})"
+                        class="font-mono text-[11px] font-semibold text-nsblue hover:bg-obsidian hover:text-white px-1.5 py-0.5 border border-nsblue/30 hover:border-obsidian transition shrink-0"
+                        title="この時間から再生"
+                      >${escapeHtml(timeToken)}</button>
+                      <span class="text-slate-700 leading-relaxed">${escapeHtml(restText)}</span>
+                    </li>
+                  `;
+                }
+                return `<li class="text-xs text-slate-700 leading-relaxed">— ${escapeHtml(line)}</li>`;
+              }).join('')}
+            </ul>
+          </div>
+        `
+        : '';
+
+      const tagsHtml = (v.tags && v.tags.length > 0)
+        ? `
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap gap-1.5">
+            ${v.tags.map(tag => `
+              <button
+                type="button"
+                onclick="searchByTag('${escapeHtml(tag)}')"
+                class="px-2 py-0.5 bg-canvas hover:bg-obsidian hover:text-white text-slate-600 font-mono text-[11px] transition rounded-none"
+              >${escapeHtml(tag)}</button>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      return `
+        <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition-colors fade-in rounded-none">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- 左：動画エリア -->
+            <div class="lg:col-span-5 bg-obsidian flex flex-col justify-between">
+              ${mediaHtml}
+              <div class="px-4 py-2.5 bg-carbon text-white/60 font-mono text-[10px] tracking-[0.14em] uppercase flex items-center justify-between border-t border-white/10">
+                <span>LOC // ${escapeHtml(v.location || 'ENOSHIMA')}</span>
+                <span>${escapeHtml(v.year)}</span>
+              </div>
+            </div>
+
+            <!-- 右：データ＆ノートエリア -->
+            <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <!-- メタデータ行 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-semibold text-obsidian">${formatDateTech(v.date)}</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 border ${wind.accent}">
+                      ${escapeHtml(wind.short)}${v.windDetail ? ' · ' + escapeHtml(v.windDetail) : ''}
+                    </span>
+                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 bg-obsidian text-white">
+                      ${escapeHtml(cat.label)}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
+                    <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
+                    <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
+                  </div>
+                </div>
+
+                <!-- タイトル -->
+                <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
+                  ${escapeHtml(v.title)}
+                </h3>
+
+                <!-- タイムスタンプ -->
+                ${timestampsHtml}
+
+                <!-- メモ -->
+                ${v.memo ? `
+                  <div class="mt-4">
+                    <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400 mb-1">DEBRIEF NOTES</p>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(v.memo)}</p>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${tagsHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==========================================
+    // 9. 各タブビューのレンダリング
+    // ==========================================
+    function renderHomeView() {
+      const sorted = [...state.videos].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const latestVideos = sorted.slice(0, 3);
+      const referenceVideos = sorted.filter(v => v.category === 'freshman' || (v.tags || []).includes('#お手本'));
+      const heroBgStyle = SITE_MEDIA.heroBg ? `style="background-image: url('${SITE_MEDIA.heroBg}');"` : '';
+      const hasVideo = !!state.activeBgVideoSrc;
+
+      return `
+        <!-- フルブリード・シネマティックヒーロー（背景ドローン動画＋紺色スモーク） -->
+        <section class="relative sail-grid-bg text-white bg-cover bg-center border-b border-white/10 overflow-hidden" ${heroBgStyle}>
+          <video id="heroBgVideo" class="bg-video-layer ${hasVideo ? '' : 'hidden'}" ${hasVideo ? `src="${escapeHtml(state.activeBgVideoSrc)}"` : ''} autoplay loop muted playsinline></video>
+          <div class="absolute inset-0 navy-smoke-overlay pointer-events-none"></div>
+          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+            <div class="lg:col-span-8 space-y-4">
+              <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
+                TAKA // PERSONAL SAILING LOG — ENOSHIMA
+              </p>
+              <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98]">
+                PRECISION ON THE WATER.<br>
+                REVIEW EVERY SESSION.
+              </h2>
+              <p class="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed pt-1">
+                江の島・湘南港での練習・レース映像を、メニュー・シーズン・風域別に一元管理。タイムスタンプからの頭出し再生や、タグ横断検索で自分の走りを振り返るためのアーカイブ。
+              </p>
+              <div class="pt-3 flex flex-wrap items-center gap-3">
+                <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+                  EXPLORE DRILLS
+                </button>
+                <button onclick="switchTab('wind')" class="px-6 py-3 border border-white/30 text-white hover:border-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+                  BY WIND CONDITIONS
+                </button>
+              </div>
+            </div>
+
+            <!-- 右：クイックフィルタタグ＆統計 -->
+            <div class="lg:col-span-4 border-l border-white/15 pl-0 lg:pl-7 space-y-5">
+              <div class="grid grid-cols-2 gap-4 border-b border-white/15 pb-4">
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55">TOTAL VIDEOS</p>
+                  <p class="font-display text-3xl font-bold mt-0.5">${String(state.videos.length).padStart(2, '0')}</p>
+                </div>
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55">HOME WATER</p>
+                  <p class="font-display text-3xl font-bold mt-0.5">ENOSHIMA</p>
+                </div>
+              </div>
+              <div>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/55 mb-2.5">QUICK TAG SEARCH</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${['#スナイプ', '#タック', '#強風', '#下りパンピング', '#サークリング', '#スタート', '#お手本'].map(tag => `
+                    <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 border border-white/25 hover:bg-white hover:text-obsidian text-white/90 font-mono text-[11px] transition rounded-none">
+                      ${tag}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- コンテンツコンテナ -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-16">
+          <!-- 01 / 最新動画ピックアップ -->
+          <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
+              <div>
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // LATEST SESSIONS</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  最新動画ピックアップ
+                </h2>
+              </div>
+              <button onclick="switchTab('year')" class="font-mono text-xs tracking-[0.14em] uppercase text-obsidian hover:text-nsblue transition flex items-center gap-1 self-start sm:self-auto">
+                VIEW ALL SEASONS →
+              </button>
+            </div>
+            <div class="space-y-6">
+              ${latestVideos.length > 0 ? latestVideos.map(renderVideoCard).join('') : renderEmptyState()}
+            </div>
+          </section>
+
+          <!-- 02 / お手本・重点研究 -->
+          <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
+              <div>
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // REFERENCE ARCHIVE</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  お手本・重点研究リスト
+                </h2>
+              </div>
+              <button onclick="state.menuFilter='freshman'; switchTab('menu');" class="font-mono text-xs tracking-[0.14em] uppercase text-obsidian hover:text-nsblue transition self-start sm:self-auto">
+                ALL REFERENCES →
+              </button>
+            </div>
+            <div class="space-y-6">
+              ${referenceVideos.length > 0
+                ? referenceVideos.map(renderVideoCard).join('')
+                : renderEmptyState('「お手本・重点研究」カテゴリの動画がまだ登録されていません。')
+              }
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderMenuView() {
+      const filters = [
+        { id: 'all',      en: 'ALL DRILLS', label: 'すべて' },
+        { id: 'basic',    en: 'BASIC',      label: '基本動作' },
+        { id: 'handling', en: 'HANDLING',   label: 'ボートハンドリング' },
+        { id: 'race',     en: 'RACE',       label: 'レース実践' },
+        { id: 'freshman', en: 'REFERENCE',  label: 'お手本・重点研究' }
+      ];
+
+      const filtered = state.videos
+        .filter(v => state.menuFilter === 'all' || v.category === state.menuFilter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+          <div class="border-b-2 border-obsidian pb-4">
+            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">TECHNICAL LIBRARY</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
+              DRILLS // 練習メニュー別
+            </h2>
+          </div>
+
+          <!-- シャープなセグメントフィルタ -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-t border-l border-slate-200">
+            ${filters.map(f => {
+              const active = state.menuFilter === f.id;
+              const count = f.id === 'all' ? state.videos.length : state.videos.filter(v => v.category === f.id).length;
+              return `
+                <button
+                  onclick="setMenuFilter('${f.id}')"
+                  class="p-4 border-r border-b border-slate-200 text-left transition rounded-none ${
+                    active
+                      ? 'bg-obsidian text-white'
+                      : 'bg-white text-obsidian hover:bg-canvas'
+                  }"
+                >
+                  <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">
+                    <span>${f.en}</span>
+                    <span>${String(count).padStart(2, '0')}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold mt-1">${escapeHtml(f.label)}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-6">
+            ${filtered.length > 0 ? filtered.map(renderVideoCard).join('') : renderEmptyState('このメニューカテゴリの動画はまだ登録されていません。')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderYearView() {
+      const activeYear = state.yearFilter;
+      const yearVideos = state.videos
+        .filter(v => v.year === activeYear)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const grouped = {};
+      yearVideos.forEach(v => {
+        const ym = getYearMonthKey(v.date);
+        if (!grouped[ym]) grouped[ym] = [];
+        grouped[ym].push(v);
+      });
+      const monthKeys = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+      const pl = state.playlists[activeYear] || { title: `${activeYear} 限定公開再生リスト`, url: '' };
+      const plParsed = parseYouTubeUrl(pl.url);
+
+      const playlistBoxHtml = `
+        <div class="bg-canvas border border-slate-200 p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">AUTO-SYNC PLAYLIST</p>
+              <h3 class="text-sm sm:text-base font-bold text-obsidian mt-0.5">${escapeHtml(pl.title)}</h3>
+            </div>
+            <button
+              onclick="openPlaylistModal('${escapeHtml(activeYear)}')"
+              class="px-4 py-2 border border-obsidian text-obsidian hover:bg-obsidian hover:text-white font-mono text-[11px] tracking-[0.14em] uppercase transition self-start sm:self-auto rounded-none"
+            >
+              ${plParsed ? 'CHANGE PLAYLIST' : '+ LINK PLAYLIST'}
+            </button>
+          </div>
+          ${plParsed
+            ? `
+              <div class="w-full max-w-2xl aspect-video bg-obsidian">
+                <iframe src="${escapeHtml(plParsed.embedUrl)}" class="w-full h-full border-0" allowfullscreen></iframe>
+              </div>
+            `
+            : `
+              <div class="border border-dashed border-slate-300 bg-white p-5">
+                <p class="text-xs font-semibold text-obsidian">YouTubeの「限定公開再生リスト」を登録すると、以降はYouTube側への追加だけで自動更新されます。</p>
+                <p class="font-mono text-[11px] text-slate-500 mt-1">URL FORMAT: https://www.youtube.com/playlist?list=...</p>
+              </div>
+            `
+          }
+        </div>
+      `;
+
+      const accordionsHtml = monthKeys.length > 0
+        ? monthKeys.map(ym => {
+            const list = grouped[ym];
+            const isOpen = !!state.openAccordions[ym];
+            return `
+              <div class="border border-slate-200 bg-white">
+                <button
+                  type="button"
+                  onclick="toggleAccordion('${escapeHtml(ym)}')"
+                  class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-canvas transition focus:outline-none"
+                >
+                  <div class="flex items-baseline gap-4">
+                    <span class="font-display text-2xl font-bold tracking-[0.08em] text-obsidian">${formatYearMonthTech(ym)}</span>
+                    <span class="font-mono text-xs text-slate-500">${String(list.length).padStart(2, '0')} VIDEOS</span>
+                  </div>
+                  <span class="font-mono text-lg text-obsidian">${isOpen ? '−' : '+'}</span>
+                </button>
+                ${isOpen ? `
+                  <div class="p-4 sm:p-6 border-t border-slate-200 bg-canvas space-y-6">
+                    ${list.map(renderVideoCard).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')
+        : renderEmptyState(`${activeYear}の動画はまだ登録されていません。`);
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+          <div class="border-b-2 border-obsidian pb-4">
+            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">CHRONOLOGICAL LOG</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
+              SEASONS // 年代・シーズン別
+            </h2>
+          </div>
+
+          <!-- 年度タブ -->
+          <div class="flex flex-wrap border-b border-slate-200">
+            ${YEARS.map(y => {
+              const active = activeYear === y;
+              const count = state.videos.filter(v => v.year === y).length;
+              return `
+                <button
+                  onclick="setYearFilter('${y}')"
+                  class="px-6 py-3 font-display text-base tracking-[0.12em] uppercase font-bold border-b-2 -mb-px transition ${
+                    active
+                      ? 'border-obsidian text-obsidian'
+                      : 'border-transparent text-slate-400 hover:text-obsidian'
+                  }"
+                >
+                  ${y} <span class="font-mono text-xs ml-1 opacity-70">(${count})</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${playlistBoxHtml}
+
+          <div class="space-y-4">
+            ${accordionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWindView() {
+      const winds = ['light', 'medium', 'strong'];
+      const filtered = state.videos
+        .filter(v => v.windRange === state.windFilter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+          <div class="border-b-2 border-obsidian pb-4">
+            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">WEATHER & SEA STATE</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
+              CONDITIONS // 風域別アーカイブ
+            </h2>
+          </div>
+
+          <!-- 風域セレクタ -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-slate-200">
+            ${winds.map(w => {
+              const meta = WIND_META[w];
+              const active = state.windFilter === w;
+              const count = state.videos.filter(v => v.windRange === w).length;
+              return `
+                <button
+                  onclick="setWindFilter('${w}')"
+                  class="p-6 border-r border-b border-slate-200 text-left transition rounded-none flex items-end justify-between ${
+                    active ? 'bg-obsidian text-white' : 'bg-white text-obsidian hover:bg-canvas'
+                  }"
+                >
+                  <div>
+                    <p class="font-mono text-[11px] tracking-[0.18em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">${meta.range}</p>
+                    <p class="font-display text-2xl font-bold tracking-[0.08em] uppercase mt-1">${meta.code} AIR</p>
+                    <p class="text-xs mt-1 ${active ? 'text-white/70' : 'text-slate-500'}">${meta.label}</p>
+                  </div>
+                  <span class="font-display text-3xl font-bold ${active ? 'text-white' : 'text-slate-300'}">
+                    ${String(count).padStart(2, '0')}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-6">
+            ${filtered.length > 0 ? filtered.map(renderVideoCard).join('') : renderEmptyState('この風域の動画はまだ登録されていません。')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmptyState(message = '条件に一致する動画がありません。') {
+      return `
+        <div class="border border-dashed border-slate-300 bg-canvas p-12 text-center space-y-4">
+          <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO ENTRIES FOUND</p>
+          <p class="text-sm text-slate-600">${escapeHtml(message)}</p>
+          <button onclick="openVideoModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-xs tracking-[0.18em] uppercase font-bold transition rounded-none">
+            + ADD NEW VIDEO
+          </button>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = !state.searchQuery.trim() && btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.classList.add('text-white', 'border-white');
+          btn.classList.remove('text-white/50', 'border-transparent', 'hover:text-white');
+        } else {
+          btn.classList.remove('text-white', 'border-white');
+          btn.classList.add('text-white/50', 'border-transparent', 'hover:text-white');
+        }
+      });
+
+      const contentEl = document.getElementById('mainContent');
+      const bannerEl = document.getElementById('searchBanner');
+
+      if (state.searchQuery.trim()) {
+        const results = getFilteredSearchVideos();
+        bannerEl.classList.remove('hidden');
+        document.getElementById('searchQueryDisplay').textContent = state.searchQuery.trim();
+        document.getElementById('searchCountDisplay').textContent = results.length;
+
+        contentEl.innerHTML = `
+          <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-6">
+            ${results.length > 0
+              ? results.map(renderVideoCard).join('')
+              : renderEmptyState(`「${state.searchQuery.trim()}」に一致する動画は見つかりませんでした。`)
+            }
+          </div>
+        `;
+        return;
+      }
+
+      bannerEl.classList.add('hidden');
+      if (state.activeTab === 'home') {
+        contentEl.innerHTML = renderHomeView();
+        applyBackgroundVideos();
+      } else if (state.activeTab === 'menu') {
+        contentEl.innerHTML = renderMenuView();
+      } else if (state.activeTab === 'year') {
+        contentEl.innerHTML = renderYearView();
+      } else if (state.activeTab === 'wind') {
+        contentEl.innerHTML = renderWindView();
+      }
+    }
+
+    // ==========================================
+    // 10. モーダル操作
+    // ==========================================
+    function openVideoModal(editId = null) {
+      const modal = document.getElementById('videoModal');
+      const form = document.getElementById('videoForm');
+      form.reset();
+
+      if (editId) {
+        const v = state.videos.find(item => item.id === editId);
+        if (!v) return;
+        document.getElementById('videoModalTitle').textContent = 'EDIT VIDEO ENTRY';
+        document.getElementById('videoId').value = v.id;
+        document.getElementById('fTitle').value = v.title || '';
+        document.getElementById('fUrl').value = v.url || '';
+        document.getElementById('fDate').value = v.date || '';
+        document.getElementById('fYear').value = v.year || '2026年度';
+        document.getElementById('fLocation').value = v.location || '';
+        document.getElementById('fCategory').value = v.category || 'basic';
+        document.getElementById('fWindRange').value = v.windRange || 'medium';
+        document.getElementById('fWindDetail').value = v.windDetail || '';
+        document.getElementById('fTimestamps').value = (v.timestamps || []).join('\n');
+        document.getElementById('fMemo').value = v.memo || '';
+        document.getElementById('fTags').value = (v.tags || []).join(' ');
+      } else {
+        document.getElementById('videoModalTitle').textContent = 'ADD NEW VIDEO';
+        document.getElementById('videoId').value = '';
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('fDate').value = `${yyyy}-${mm}-${dd}`;
+        document.getElementById('fLocation').value = '江の島・湘南港';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeVideoModal() { document.getElementById('videoModal').classList.add('hidden'); }
+
+    function saveVideo(event) {
+      event.preventDefault();
+      const id = document.getElementById('videoId').value;
+      const rawTags = document.getElementById('fTags').value
+        .split(/[\s,、]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t : `#${t}`));
+
+      const rawTimestamps = document.getElementById('fTimestamps').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const record = {
+        id: id || `v-${Date.now()}`,
+        title: document.getElementById('fTitle').value.trim(),
+        url: document.getElementById('fUrl').value.trim(),
+        date: document.getElementById('fDate').value,
+        year: document.getElementById('fYear').value,
+        location: document.getElementById('fLocation').value.trim() || '江の島・湘南港',
+        category: document.getElementById('fCategory').value,
+        windRange: document.getElementById('fWindRange').value,
+        windDetail: document.getElementById('fWindDetail').value.trim(),
+        timestamps: rawTimestamps,
+        memo: document.getElementById('fMemo').value.trim(),
+        tags: Array.from(new Set(rawTags))
+      };
+
+      if (id) {
+        const idx = state.videos.findIndex(v => v.id === id);
+        if (idx !== -1) state.videos[idx] = record;
+        showToast('ENTRY UPDATED', 'success');
+      } else {
+        state.videos.unshift(record);
+        state.openAccordions[getYearMonthKey(record.date)] = true;
+        showToast('NEW ENTRY ADDED', 'success');
+      }
+
+      persistData();
+      closeVideoModal();
+      render();
+    }
+
+    function openPlaylistModal(year) {
+      const pl = state.playlists[year] || { title: `${year} 限定公開再生リスト`, url: '' };
+      document.getElementById('plYear').value = year;
+      document.getElementById('plYearLabel').textContent = year;
+      document.getElementById('plTitle').value = pl.title || '';
+      document.getElementById('plUrl').value = pl.url || '';
+      document.getElementById('playlistModal').classList.remove('hidden');
+    }
+
+    function closePlaylistModal() { document.getElementById('playlistModal').classList.add('hidden'); }
+
+    function savePlaylist(event) {
+      event.preventDefault();
+      const year = document.getElementById('plYear').value;
+      state.playlists[year] = {
+        title: document.getElementById('plTitle').value.trim(),
+        url: document.getElementById('plUrl').value.trim()
+      };
+      persistData();
+      closePlaylistModal();
+      render();
+      showToast('PLAYLIST SAVED', 'success');
+    }
+
+    function openDeleteConfirmModal(videoId) {
+      const v = state.videos.find(item => item.id === videoId);
+      if (!v) return;
+      showConfirmModal(
+        '動画を削除しますか？',
+        `「${v.title}」をアーカイブから削除します。この操作は取り消せません。`,
+        () => {
+          state.videos = state.videos.filter(item => item.id !== videoId);
+          persistData();
+          render();
+          showToast('ENTRY DELETED', 'info');
+        }
+      );
+    }
+
+    function openResetConfirmModal() {
+      showConfirmModal(
+        'サンプルデータに戻しますか？',
+        '現在保存されている動画リストを上書きし、初期サンプルデータ（7件）に戻します。',
+        () => {
+          state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
+          state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
+          persistData();
+          render();
+          showToast('DEMO DATA RESTORED', 'info');
+        }
+      );
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof state.confirmCallback === 'function') state.confirmCallback();
+      closeConfirmModal();
+    });
+
+    // ==========================================
+    // 11. JSONエクスポート / インポート
+    // ==========================================
+    function exportData() {
+      try {
+        const payload = {
+          app: 'TAKA_LOG_Sailing_Archive',
+          exportedAt: new Date().toISOString(),
+          videos: state.videos,
+          playlists: state.playlists
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `taka_log_videos_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('EXPORTED JSON', 'success');
+      } catch (err) {
+        showToast('エクスポートに失敗しました', 'error');
+      }
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.videos)) throw new Error('Invalid JSON');
+          state.videos = data.videos;
+          if (data.playlists && typeof data.playlists === 'object') state.playlists = data.playlists;
+          persistData();
+          render();
+          showToast(`IMPORTED ${state.videos.length} VIDEOS`, 'success');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // 12. トースト通知
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const border = type === 'success' ? 'border-l-nsblue' : type === 'error' ? 'border-l-signal' : 'border-l-white';
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 bg-obsidian text-white border border-white/15 border-l-4 ${border} font-mono text-[11px] tracking-[0.14em] uppercase shadow-2xl fade-in pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
