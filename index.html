@@ -56,7 +56,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* パスワード誤入力時のシェイクアニメーション */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
@@ -66,7 +65,6 @@
       animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
     }
 
-    /* 選択ハイライト */
     ::selection {
       background: #0066CC;
       color: #ffffff;
@@ -83,7 +81,7 @@
       pointer-events: none;
     }
 
-    /* 深い紺色のスモークオーバーレイ（映像の青みとコントラストを保ちつつ文字の視認性を確保） */
+    /* 深い紺色のスモークオーバーレイ */
     .navy-smoke-overlay {
       background:
         radial-gradient(circle at 50% 45%, rgba(7, 22, 46, 0.35) 0%, rgba(5, 11, 22, 0.82) 100%),
@@ -93,17 +91,13 @@
 </head>
 <body class="bg-white text-obsidian font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== 認証前ロック画面（フルスクリーン・背景動画＆紺色スモーク仕様） ==================== -->
+  <!-- ==================== 認証前ロック画面 ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
-    <!-- 背景ループ動画レイヤー -->
     <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline></video>
-    <!-- 紺色スモークオーバーレイ -->
     <div class="fixed inset-0 navy-smoke-overlay pointer-events-none"></div>
 
-    <!-- トップバー -->
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between border-b border-white/10">
       <div class="flex items-center gap-3">
-        <!-- シャープなセイルマークSVG -->
         <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
           <path d="M13 2L3 20h10V2zm2 6v12h6L15 8z"/>
         </svg>
@@ -120,9 +114,7 @@
       </div>
     </div>
 
-    <!-- 中央スプリットレイアウト -->
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
-      <!-- 左：大見出し -->
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
           TAKA YOUTUBE // ENOSHIMA SAILING LOG
@@ -137,7 +129,6 @@
         </p>
       </div>
 
-      <!-- 右：シャープな認証パネル -->
       <div class="lg:col-span-5">
         <div class="bg-carbon/85 backdrop-blur-md border border-white/15 p-7 sm:p-9 space-y-6">
           <div class="border-b border-white/10 pb-4">
@@ -205,7 +196,6 @@
       </div>
     </div>
 
-    <!-- ボトムライン -->
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
       <span>TAKA // PERSONAL SAILING ARCHIVE</span>
       <span>UNLISTED COLLECTION</span>
@@ -215,9 +205,8 @@
   <!-- ==================== 認証後メインコンテンツラッパー ==================== -->
   <div id="appWrapper" style="display: none;" class="min-h-screen flex flex-col bg-white">
 
-    <!-- ==================== ヘッダー（フラット＆ハイコントラスト） ==================== -->
+    <!-- ==================== ヘッダー ==================== -->
     <header class="sticky top-0 z-40 bg-obsidian text-white border-b border-white/10">
-      <!-- 上段：ブランド＆ユーティリティ -->
       <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <!-- 左：ブランド -->
         <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
@@ -227,8 +216,8 @@
           <div class="flex flex-col">
             <div class="flex items-center gap-2.5">
               <span class="font-display text-lg sm:text-xl font-bold tracking-[0.16em] uppercase leading-none">TAKA.LOG</span>
-              <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
-                PRIVATE
+              <span id="syncModeBadge" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
+                LOCAL
               </span>
             </div>
             <span class="text-[10px] font-mono tracking-[0.12em] text-white/45 hidden sm:block mt-0.5">
@@ -263,10 +252,17 @@
 
         <!-- 右：アクションボタン -->
         <div class="flex items-center gap-2 shrink-0">
-          <label class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 text-white/75 hover:border-white hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase transition cursor-pointer rounded-none" title="手元のMP4動画を背景に設定">
-            <span>BG VIDEO</span>
-            <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleLocalBgVideo(event)" class="hidden">
-          </label>
+          <button
+            id="syncSheetBtn"
+            onclick="fetchFromSheet(true)"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 border border-nsblue/60 text-white/90 hover:bg-nsblue hover:border-nsblue font-mono text-[11px] tracking-[0.12em] uppercase transition rounded-none"
+            title="Googleスプレッドシートから最新データを再取得"
+          >
+            <svg id="syncBtnIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0019 13M18.4 9A7 7 0 005 11"/>
+            </svg>
+            <span class="hidden sm:inline">SYNC</span>
+          </button>
           <button onclick="openVideoModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-xs sm:text-sm tracking-[0.14em] uppercase font-bold transition rounded-none">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
             <span>ADD VIDEO</span>
@@ -294,7 +290,7 @@
         </div>
       </div>
 
-      <!-- 下段：ナビゲーションバー（シャープな下線インジケータ） -->
+      <!-- 下段：ナビゲーションバー -->
       <nav class="bg-carbon border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar">
           <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
@@ -317,9 +313,19 @@
       </nav>
     </header>
 
+    <!-- ==================== 同期中ステータスバー ==================== -->
+    <div id="syncProgressBar" class="hidden bg-nsblue text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.16em] uppercase">
+        <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+        <span id="syncProgressText">SYNCING WITH GOOGLE SHEETS...</span>
+      </div>
+    </div>
+
     <!-- ==================== メインコンテンツ ==================== -->
     <main class="flex-1 w-full">
-      <!-- 検索結果バナー（検索中のみ表示） -->
       <div id="searchBanner" class="hidden bg-canvas border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
           <div class="flex items-center gap-3">
@@ -334,11 +340,10 @@
         </div>
       </div>
 
-      <!-- 動的コンテンツ描画エリア -->
       <div id="mainContent"></div>
     </main>
 
-    <!-- ==================== フッター（ミニマル＆ソリッド） ==================== -->
+    <!-- ==================== フッター ==================== -->
     <footer class="bg-obsidian text-white border-t border-white/10 mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div class="space-y-2">
@@ -348,8 +353,8 @@
             </svg>
             <span class="font-display text-lg tracking-[0.16em] uppercase font-bold">TAKA.LOG // SAILING ARCHIVE</span>
           </div>
-          <p class="text-xs text-white/50 max-w-xl leading-relaxed">
-            登録データはブラウザ（localStorage）に自動保存されます。PC・スマホ間でデータを移行・バックアップする際は、JSONエクスポート／インポートをご利用ください。
+          <p id="footerDataDesc" class="text-xs text-white/50 max-w-xl leading-relaxed">
+            Googleスプレッドシート連携（SHEET_API_URL）を設定すると、PC・スマホ間で常に最新リストが自動同期されます。未設定時はブラウザ（localStorage）に保存されます。
           </p>
         </div>
 
@@ -388,85 +393,87 @@
           </button>
         </div>
 
-        <form id="videoForm" onsubmit="saveVideo(event)" class="p-6 overflow-y-auto space-y-5 text-sm">
-          <input type="hidden" id="videoId">
+        <form id="videoForm" onsubmit="saveVideo(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden text-sm">
+          <div class="p-6 overflow-y-auto space-y-5 flex-1">
+            <input type="hidden" id="videoId">
 
-          <div>
-            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
-            <input id="fTitle" type="text" required placeholder="例：下りパンピング＆波乗り動作チェック（スナイプ）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE UNLISTED URL</label>
-            <input id="fUrl" type="url" placeholder="https://youtu.be/xxxxxxxxxxx または https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
-            <p class="text-[11px] text-slate-500 mt-1">通常URL・youtu.be・Shorts・再生リストURLを自動変換します。</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DATE <span class="text-signal">*</span></label>
-              <input id="fDate" type="date" required class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
+              <input id="fTitle" type="text" required placeholder="例：下りパンピング＆波乗り動作チェック（スナイプ）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
             </div>
+
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">SEASON <span class="text-signal">*</span></label>
-              <select id="fYear" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
-                <option value="2026年度">2026年度</option>
-                <option value="2025年度">2025年度</option>
-                <option value="2024年度以前">2024年度以前</option>
-              </select>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE UNLISTED URL</label>
+              <input id="fUrl" type="url" placeholder="https://youtu.be/xxxxxxxxxxx または https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+              <p class="text-[11px] text-slate-500 mt-1">通常URL・youtu.be・Shorts・再生リストURLを自動変換します。</p>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DATE <span class="text-signal">*</span></label>
+                <input id="fDate" type="date" required class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">SEASON <span class="text-signal">*</span></label>
+                <select id="fYear" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                  <option value="2026年度">2026年度</option>
+                  <option value="2025年度">2025年度</option>
+                  <option value="2024年度以前">2024年度以前</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">LOCATION</label>
+                <input id="fLocation" type="text" placeholder="江の島・湘南港" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DRILL CATEGORY <span class="text-signal">*</span></label>
+                <select id="fCategory" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                  <option value="basic">基本動作（タック・ジャイブ等）</option>
+                  <option value="handling">ボートハンドリング（サークリング等）</option>
+                  <option value="race">レース実践（スタート・回航等）</option>
+                  <option value="freshman">お手本・重点研究（リファレンス）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND RANGE <span class="text-signal">*</span></label>
+                <select id="fWindRange" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                  <option value="light">微風〜軽風（〜4m/s）</option>
+                  <option value="medium">中風（5〜7m/s）</option>
+                  <option value="strong">強風（8m/s〜）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND LOG</label>
+                <input id="fWindDetail" type="text" placeholder="例：6.0 m/s SW" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+              </div>
+            </div>
+
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">LOCATION</label>
-              <input id="fLocation" type="text" placeholder="江の島・湘南港" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TIMESTAMPS (1 PER LINE)</label>
+              <textarea id="fTimestamps" rows="3" placeholder="00:45 タック開始・ロールの入れ方&#10;01:20 ロール後の加速とバウの下げ方" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
+              <p class="text-[11px] text-slate-500 mt-1">行頭に「MM:SS」を書くと、クリックでその秒数から頭出し再生できます。</p>
+            </div>
+
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DEBRIEF NOTES</label>
+              <textarea id="fMemo" rows="3" placeholder="改善点、気づき、次回の課題など..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs"></textarea>
+            </div>
+
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
+              <input id="fTags" type="text" placeholder="#スナイプ #タック #中風 #江の島" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DRILL CATEGORY <span class="text-signal">*</span></label>
-              <select id="fCategory" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
-                <option value="basic">基本動作（タック・ジャイブ等）</option>
-                <option value="handling">ボートハンドリング（サークリング等）</option>
-                <option value="race">レース実践（スタート・回航等）</option>
-                <option value="freshman">お手本・重点研究（リファレンス）</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND RANGE <span class="text-signal">*</span></label>
-              <select id="fWindRange" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
-                <option value="light">微風〜軽風（〜4m/s）</option>
-                <option value="medium">中風（5〜7m/s）</option>
-                <option value="strong">強風（8m/s〜）</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">WIND LOG</label>
-              <input id="fWindDetail" type="text" placeholder="例：6.0 m/s SW" class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TIMESTAMPS (1 PER LINE)</label>
-            <textarea id="fTimestamps" rows="3" placeholder="00:45 タック開始・ロールの入れ方&#10;01:20 ロール後の加速とバウの下げ方" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
-            <p class="text-[11px] text-slate-500 mt-1">行頭に「MM:SS」を書くと、クリックでその秒数から頭出し再生できます。</p>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DEBRIEF / NOTES</label>
-            <textarea id="fMemo" rows="3" placeholder="改善点、艇速の変化、次回への課題など" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
-            <input id="fTags" type="text" placeholder="#スナイプ #タック #中風 #江の島" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
-          </div>
-
-          <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
-            <button type="button" onclick="closeVideoModal()" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-mono text-xs uppercase tracking-[0.12em] hover:border-obsidian hover:text-obsidian transition rounded-none">
+          <div class="px-6 py-4 bg-canvas border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+            <button type="button" onclick="closeVideoModal()" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-mono text-xs uppercase tracking-[0.12em] hover:border-obsidian hover:text-obsidian transition rounded-none">
               CANCEL
             </button>
             <button type="submit" class="px-6 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none">
-              SAVE ENTRY
+              SAVE ENTRY（保存）
             </button>
           </div>
         </form>
@@ -594,18 +601,23 @@
   <!-- ==================== JavaScript アプリケーションロジック ==================== -->
   <script>
     // ==========================================
-    // 0. サイト背景動画＆パスワード設定（ここを差し替えてカスタマイズ）
+    // 0. サイト設定（ここを書き換えて自分専用にカスタマイズ）
     // ==========================================
-    // 同じフォルダにドローン動画（例: bg-drone.mp4）を置いてパスを指定すると、
-    // ロック画面とホームのヒーロー背景に深い紺色スモーク越しで常時ループ再生されます。
+
+    // ★ Googleスプレッドシート連携（GASのウェブアプリURLをここに貼る）
+    // 例: 'https://script.google.com/macros/s/AKfycbxxxx.../exec'
+    // 空欄（''）の場合はローカル保存モードで動作します。
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzy5kVme_afcMbWf7DAvdg5y__zoHWfTsV-Ijgz7iKddh_NunHi55bbsPqwz2rTly6d/exec';
+
+    // ★ 背景ドローン動画（同じフォルダに置いたファイル名を指定）
     const SITE_MEDIA = {
-      bgVideoUrl: './bg-drone.mp4', // 例: './bg-drone.mp4'
-      lockBg: '',     // 動画未設定時のフォールバック静止画
+      bgVideoUrl: './bg-drone.mp4', // 動画を使わない場合は ''
+      lockBg: '',
       heroBg: ''
     };
 
-    // 空欄（''）の場合はデモ用初期パスワード「taka2026」と照合します。
-    const PASSWORD_HASH = 'sha256:ce0fc7ba4b7bff76a77eac0b60515e43f3d8404696a9541c622797660a1ae189|fb:008fb8ad0ea0ca';
+    // ★ パスコード設定（空欄の場合はデモ初期値「taka2026」）
+    const PASSWORD_HASH = '';
     const DEMO_DEFAULT_PASSWORD = 'taka2026';
     const AUTH_STORAGE_KEY = 'taka_log_archive_auth_v1';
 
@@ -631,7 +643,7 @@
     const YEARS = ['2026年度', '2025年度', '2024年度以前'];
 
     // ==========================================
-    // 2. 初期サンプルデータ（7件）＆再生リスト枠
+    // 2. 初期サンプルデータ
     // ==========================================
     const DEFAULT_VIDEOS = [
       {
@@ -687,76 +699,6 @@
         ],
         memo: '動作の速さよりも「船を揺らさずにスムーズに移動すること」を意識した日の記録。自分のベースラインとして見返す用。',
         tags: ['#お手本', '#スナイプ', '#タック', '#ジャイブ', '#基礎']
-      },
-      {
-        id: 'v-sample-4',
-        title: 'スタート5分前〜ライン維持＆加速練習（複数艇）',
-        url: '',
-        date: '2026-10-12',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'race',
-        windRange: 'medium',
-        windDetail: '5.5 m/s S',
-        timestamps: [
-          '01:00 残り1分での下スペース確保（ウェイティング）',
-          '01:55 残り15秒からのシート引き込みと加速',
-          '02:30 スタート直後の上り角度とスピード両立'
-        ],
-        memo: '残り30秒でバウが落ちすぎた場面あり。ヘッドアップ時のメインの当て方をもう少し細かくコントロールしてラインをキープする。',
-        tags: ['#スタート', '#レース実践', '#中風', '#ウェイティング']
-      },
-      {
-        id: 'v-sample-5',
-        title: 'サークリング＆ノーラダー練習（ヒールバランス習得）',
-        url: '',
-        date: '2026-09-20',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'handling',
-        windRange: 'light',
-        windDetail: '3.0 m/s ESE',
-        timestamps: [
-          '00:40 ノーラダーでのラフ＆ベア（ヒール角とメイン調整）',
-          '02:05 狭い半径でのサークリング（360度ターン）'
-        ],
-        memo: '舵に頼らず、ヒールとセールの前後バランスで船を曲げる感覚を養うメニュー。微風域でのスピード維持に直結する。',
-        tags: ['#サークリング', '#ノーラダー', '#ボートハンドリング', '#微風']
-      },
-      {
-        id: 'v-sample-6',
-        title: '秋インカレ予選 第3レース 上マーク回航〜フリーレグ',
-        url: '',
-        date: '2025-10-18',
-        year: '2025年度',
-        location: '葉山・森戸沖',
-        category: 'race',
-        windRange: 'strong',
-        windDetail: '8.5 m/s NNE',
-        timestamps: [
-          '00:45 レイラインアプローチとオーバーセール回避',
-          '01:30 上マーク回航直後のポールセット',
-          '03:10 ブロー帯へのジャイブ判断'
-        ],
-        memo: '上マーク回航でのポールセットがスムーズに決まり2艇抜き。強風下でも周囲の風面を見る余裕を持てた好レース。',
-        tags: ['#秋インカレ', '#マーク回航', '#強風', '#スナイプ']
-      },
-      {
-        id: 'v-sample-7',
-        title: '春合宿 微風フラット海面での帆走フォーム＆トリム確認',
-        url: '',
-        date: '2024-03-14',
-        year: '2024年度以前',
-        location: '江の島・湘南港',
-        category: 'basic',
-        windRange: 'light',
-        windDetail: '2.5 m/s SE',
-        timestamps: [
-          '00:30 微風時のアンヒール角とバウの沈み具合',
-          '01:50 ジブリーダー位置とテルテールの流れ'
-        ],
-        memo: '微風時はクルーの前後位置が数センチ変わるだけでトランサムの引きずり方が大きく変わる。定点撮影でフォームを確認。',
-        tags: ['#微風', '#帆走フォーム', '#トリム', '#春合宿']
       }
     ];
 
@@ -767,7 +709,7 @@
     };
 
     // ==========================================
-    // 3. アプリケーション状態管理＆永続化
+    // 3. アプリケーション状態管理＆スプレッドシート同期
     // ==========================================
     const state = {
       videos: [],
@@ -779,8 +721,43 @@
       searchQuery: '',
       openAccordions: {},
       confirmCallback: null,
-      activeBgVideoSrc: SITE_MEDIA.bgVideoUrl || ''
+      activeBgVideoSrc: SITE_MEDIA.bgVideoUrl || '',
+      isSyncing: false
     };
+
+    function isSheetEnabled() {
+      return !!(SHEET_API_URL && SHEET_API_URL.trim().startsWith('http'));
+    }
+
+    function updateSyncModeUI() {
+      const badge = document.getElementById('syncModeBadge');
+      const syncBtn = document.getElementById('syncSheetBtn');
+      const footerDesc = document.getElementById('footerDataDesc');
+      if (isSheetEnabled()) {
+        if (badge) {
+          badge.textContent = 'SHEETS SYNC';
+          badge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
+        }
+        if (syncBtn) syncBtn.classList.remove('hidden');
+        if (footerDesc) footerDesc.textContent = 'Googleスプレッドシートとリアルタイム連携中。スプレッドシートへの追記も、サイトからの動画追加も双方向で同期されます。';
+      } else {
+        if (badge) {
+          badge.textContent = 'LOCAL';
+          badge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75';
+        }
+        if (syncBtn) syncBtn.classList.add('hidden');
+      }
+    }
+
+    function setSyncProgress(active, text = 'SYNCING WITH GOOGLE SHEETS...') {
+      state.isSyncing = active;
+      const bar = document.getElementById('syncProgressBar');
+      const label = document.getElementById('syncProgressText');
+      const icon = document.getElementById('syncBtnIcon');
+      if (label) label.textContent = text;
+      if (bar) active ? bar.classList.remove('hidden') : bar.classList.add('hidden');
+      if (icon) active ? icon.classList.add('animate-spin') : icon.classList.remove('animate-spin');
+    }
 
     function persistData() {
       try {
@@ -791,7 +768,62 @@
       }
     }
 
-    // ローカルMP4ファイルを選択して、その場で背景動画（紺色スモーク付き）を適用する
+    async function fetchFromSheet(showNotification = false) {
+      if (!isSheetEnabled()) return;
+      setSyncProgress(true, 'LOADING FROM GOOGLE SHEETS...');
+      try {
+        const res = await fetch(SHEET_API_URL.trim(), { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data.videos)) {
+          state.videos = data.videos;
+        }
+        if (data.playlists && typeof data.playlists === 'object') {
+          state.playlists = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS)), data.playlists);
+        }
+
+        const months = getUniqueMonthsForYear(state.yearFilter);
+        if (months.length > 0 && !Object.keys(state.openAccordions).some(k => months.includes(k) && state.openAccordions[k])) {
+          state.openAccordions[months[0]] = true;
+        }
+
+        persistData();
+        render();
+        if (showNotification) {
+          showToast(`SYNCED ${state.videos.length} VIDEOS`, 'success');
+        }
+      } catch (err) {
+        console.error('Sheet fetch failed:', err);
+        showToast('スプレッドシートの読み込みに失敗しました（キャッシュ表示中）', 'error');
+      } finally {
+        setSyncProgress(false);
+      }
+    }
+
+    async function pushToSheet(payload, progressText = 'SAVING TO GOOGLE SHEETS...') {
+      if (!isSheetEnabled()) return true;
+      setSyncProgress(true, progressText);
+      try {
+        // text/plain を使うことでCORSのプリフライトリクエストを回避してGASへ確実に送信
+        const res = await fetch(SHEET_API_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result.status !== 'ok') throw new Error(result.message || 'Unknown GAS error');
+        return true;
+      } catch (err) {
+        console.error('Sheet push failed:', err);
+        showToast('スプレッドシートへの保存に失敗しました（GASの権限設定を確認してください）', 'error');
+        return false;
+      } finally {
+        setSyncProgress(false);
+      }
+    }
+
     function handleLocalBgVideo(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -939,6 +971,9 @@
         document.getElementById('appWrapper').style.display = 'flex';
         render();
         showToast('ACCESS GRANTED', 'success');
+        if (isSheetEnabled()) {
+          fetchFromSheet(false);
+        }
       } else {
         errorEl.classList.remove('hidden');
         triggerShake('lockInputWrapper');
@@ -1013,6 +1048,7 @@
     }
 
     async function initApp() {
+      updateSyncModeUI();
       try {
         const savedVideos = localStorage.getItem(STORAGE_KEY_VIDEOS);
         state.videos = savedVideos ? JSON.parse(savedVideos) : JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
@@ -1032,6 +1068,9 @@
       const authed = await checkAuth();
       if (authed) {
         render();
+        if (isSheetEnabled()) {
+          fetchFromSheet(false);
+        }
       }
     }
 
@@ -1225,7 +1264,7 @@
     }
 
     // ==========================================
-    // 8. 動画カード HTML生成（シャープ・エディトリアル設計）
+    // 8. 動画カード HTML生成
     // ==========================================
     function renderVideoCard(v) {
       const yt = parseYouTubeUrl(v.url);
@@ -1319,7 +1358,6 @@
       return `
         <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition-colors fade-in rounded-none">
           <div class="grid grid-cols-1 lg:grid-cols-12">
-            <!-- 左：動画エリア -->
             <div class="lg:col-span-5 bg-obsidian flex flex-col justify-between">
               ${mediaHtml}
               <div class="px-4 py-2.5 bg-carbon text-white/60 font-mono text-[10px] tracking-[0.14em] uppercase flex items-center justify-between border-t border-white/10">
@@ -1328,10 +1366,8 @@
               </div>
             </div>
 
-            <!-- 右：データ＆ノートエリア -->
             <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between">
               <div>
-                <!-- メタデータ行 -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono text-xs font-semibold text-obsidian">${formatDateTech(v.date)}</span>
@@ -1350,15 +1386,12 @@
                   </div>
                 </div>
 
-                <!-- タイトル -->
                 <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
                   ${escapeHtml(v.title)}
                 </h3>
 
-                <!-- タイムスタンプ -->
                 ${timestampsHtml}
 
-                <!-- メモ -->
                 ${v.memo ? `
                   <div class="mt-4">
                     <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400 mb-1">DEBRIEF NOTES</p>
@@ -1385,7 +1418,6 @@
       const hasVideo = !!state.activeBgVideoSrc;
 
       return `
-        <!-- フルブリード・シネマティックヒーロー（背景ドローン動画＋紺色スモーク） -->
         <section class="relative sail-grid-bg text-white bg-cover bg-center border-b border-white/10 overflow-hidden" ${heroBgStyle}>
           <video id="heroBgVideo" class="bg-video-layer ${hasVideo ? '' : 'hidden'}" ${hasVideo ? `src="${escapeHtml(state.activeBgVideoSrc)}"` : ''} autoplay loop muted playsinline></video>
           <div class="absolute inset-0 navy-smoke-overlay pointer-events-none"></div>
@@ -1411,7 +1443,6 @@
               </div>
             </div>
 
-            <!-- 右：クイックフィルタタグ＆統計 -->
             <div class="lg:col-span-4 border-l border-white/15 pl-0 lg:pl-7 space-y-5">
               <div class="grid grid-cols-2 gap-4 border-b border-white/15 pb-4">
                 <div>
@@ -1437,9 +1468,7 @@
           </div>
         </section>
 
-        <!-- コンテンツコンテナ -->
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-16">
-          <!-- 01 / 最新動画ピックアップ -->
           <section class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
               <div>
@@ -1457,7 +1486,6 @@
             </div>
           </section>
 
-          <!-- 02 / お手本・重点研究 -->
           <section class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
               <div>
@@ -1503,7 +1531,6 @@
             </h2>
           </div>
 
-          <!-- シャープなセグメントフィルタ -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-t border-l border-slate-200">
             ${filters.map(f => {
               const active = state.menuFilter === f.id;
@@ -1512,9 +1539,7 @@
                 <button
                   onclick="setMenuFilter('${f.id}')"
                   class="p-4 border-r border-b border-slate-200 text-left transition rounded-none ${
-                    active
-                      ? 'bg-obsidian text-white'
-                      : 'bg-white text-obsidian hover:bg-canvas'
+                    active ? 'bg-obsidian text-white' : 'bg-white text-obsidian hover:bg-canvas'
                   }"
                 >
                   <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase ${active ? 'text-nsblue' : 'text-slate-400'}">
@@ -1617,7 +1642,6 @@
             </h2>
           </div>
 
-          <!-- 年度タブ -->
           <div class="flex flex-wrap border-b border-slate-200">
             ${YEARS.map(y => {
               const active = activeYear === y;
@@ -1626,9 +1650,7 @@
                 <button
                   onclick="setYearFilter('${y}')"
                   class="px-6 py-3 font-display text-base tracking-[0.12em] uppercase font-bold border-b-2 -mb-px transition ${
-                    active
-                      ? 'border-obsidian text-obsidian'
-                      : 'border-transparent text-slate-400 hover:text-obsidian'
+                    active ? 'border-obsidian text-obsidian' : 'border-transparent text-slate-400 hover:text-obsidian'
                   }"
                 >
                   ${y} <span class="font-mono text-xs ml-1 opacity-70">(${count})</span>
@@ -1661,7 +1683,6 @@
             </h2>
           </div>
 
-          <!-- 風域セレクタ -->
           <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-slate-200">
             ${winds.map(w => {
               const meta = WIND_META[w];
@@ -1752,7 +1773,7 @@
     }
 
     // ==========================================
-    // 10. モーダル操作
+    // 10. モーダル操作（スプレッドシート双方向同期対応）
     // ==========================================
     function openVideoModal(editId = null) {
       const modal = document.getElementById('videoModal');
@@ -1791,7 +1812,7 @@
 
     function closeVideoModal() { document.getElementById('videoModal').classList.add('hidden'); }
 
-    function saveVideo(event) {
+    async function saveVideo(event) {
       event.preventDefault();
       const id = document.getElementById('videoId').value;
       const rawTags = document.getElementById('fTags').value
@@ -1823,16 +1844,21 @@
       if (id) {
         const idx = state.videos.findIndex(v => v.id === id);
         if (idx !== -1) state.videos[idx] = record;
-        showToast('ENTRY UPDATED', 'success');
       } else {
         state.videos.unshift(record);
         state.openAccordions[getYearMonthKey(record.date)] = true;
-        showToast('NEW ENTRY ADDED', 'success');
       }
 
       persistData();
       closeVideoModal();
       render();
+
+      if (isSheetEnabled()) {
+        const ok = await pushToSheet({ action: 'upsertVideo', video: record }, 'SAVING TO GOOGLE SHEETS...');
+        if (ok) showToast(id ? 'UPDATED IN SHEETS' : 'SAVED TO SHEETS', 'success');
+      } else {
+        showToast(id ? 'ENTRY UPDATED' : 'NEW ENTRY ADDED', 'success');
+      }
     }
 
     function openPlaylistModal(year) {
@@ -1846,17 +1872,24 @@
 
     function closePlaylistModal() { document.getElementById('playlistModal').classList.add('hidden'); }
 
-    function savePlaylist(event) {
+    async function savePlaylist(event) {
       event.preventDefault();
       const year = document.getElementById('plYear').value;
-      state.playlists[year] = {
+      const plObj = {
         title: document.getElementById('plTitle').value.trim(),
         url: document.getElementById('plUrl').value.trim()
       };
+      state.playlists[year] = plObj;
       persistData();
       closePlaylistModal();
       render();
-      showToast('PLAYLIST SAVED', 'success');
+
+      if (isSheetEnabled()) {
+        const ok = await pushToSheet({ action: 'upsertPlaylist', year, playlist: plObj }, 'SAVING PLAYLIST TO SHEETS...');
+        if (ok) showToast('PLAYLIST SAVED TO SHEETS', 'success');
+      } else {
+        showToast('PLAYLIST SAVED', 'success');
+      }
     }
 
     function openDeleteConfirmModal(videoId) {
@@ -1864,12 +1897,17 @@
       if (!v) return;
       showConfirmModal(
         '動画を削除しますか？',
-        `「${v.title}」をアーカイブから削除します。この操作は取り消せません。`,
-        () => {
+        `「${v.title}」をアーカイブから削除します。${isSheetEnabled() ? 'Googleスプレッドシートからも削除されます。' : ''}この操作は取り消せません。`,
+        async () => {
           state.videos = state.videos.filter(item => item.id !== videoId);
           persistData();
           render();
-          showToast('ENTRY DELETED', 'info');
+          if (isSheetEnabled()) {
+            const ok = await pushToSheet({ action: 'deleteVideo', id: videoId }, 'DELETING FROM GOOGLE SHEETS...');
+            if (ok) showToast('DELETED FROM SHEETS', 'info');
+          } else {
+            showToast('ENTRY DELETED', 'info');
+          }
         }
       );
     }
@@ -1877,7 +1915,7 @@
     function openResetConfirmModal() {
       showConfirmModal(
         'サンプルデータに戻しますか？',
-        '現在保存されている動画リストを上書きし、初期サンプルデータ（7件）に戻します。',
+        'ブラウザ内のキャッシュを初期サンプルデータに戻します。（スプレッドシート連携中はSYNCで再取得できます）',
         () => {
           state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
           state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
