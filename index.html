@@ -2090,6 +2090,20 @@
       `;
     }
 
+    function renderEmptyState(message = '条件に一致する動画がありません。') {
+      return `
+        <div class="border border-dashed border-slate-300 bg-canvas p-12 text-center space-y-4">
+          <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO ENTRIES FOUND</p>
+          <p class="text-sm text-slate-600">${escapeHtml(message)}</p>
+          ${isAdmin() ? `
+            <button onclick="openVideoModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-xs tracking-[0.18em] uppercase font-bold transition rounded-none">
+              + ADD NEW VIDEO
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
     // ==========================================
     // 10-B. 気象分析（WEATHER LOG）ビュー＆GAS連携
     // ==========================================
@@ -2260,8 +2274,9 @@
                 required
                 value="${escapeHtml(state.weatherDateInput)}"
                 onchange="state.weatherDateInput = this.value"
+                onclick="try{this.showPicker()}catch(e){}"
                 ${state.isAnalyzingWeather ? 'disabled' : ''}
-                class="px-3.5 py-2.5 bg-carbon border border-white/25 text-white font-mono text-xs focus:outline-none focus:border-white rounded-none"
+                class="px-3.5 py-2.5 bg-white text-obsidian border border-white/40 font-mono text-xs font-semibold focus:outline-none focus:border-nsblue cursor-pointer rounded-none"
               />
               <button
                 type="submit"
