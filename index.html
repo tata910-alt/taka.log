@@ -456,14 +456,31 @@
             <input type="hidden" id="videoId">
 
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
-              <input id="fTitle" type="text" required placeholder="例：11/15 午後練習 通し撮影（江の島・中風）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE UNLISTED URL</label>
+              <div class="flex gap-2">
+                <input
+                  id="fUrl"
+                  type="url"
+                  onblur="autoFillYouTubeTitle(false)"
+                  placeholder="https://youtu.be/xxxxxxxxxxx または https://www.youtube.com/watch?v=..."
+                  class="flex-1 px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"
+                >
+                <button
+                  id="fetchTitleBtn"
+                  type="button"
+                  onclick="autoFillYouTubeTitle(true)"
+                  class="px-3.5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-mono text-[10px] tracking-[0.14em] uppercase whitespace-nowrap transition rounded-none"
+                  title="YouTubeから動画タイトルを自動取得"
+                >
+                  AUTO TITLE
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">URLを貼るとYouTubeの動画タイトルを自動で下の欄に反映します（通常URL・youtu.be・Shorts対応）。</p>
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE UNLISTED URL</label>
-              <input id="fUrl" type="url" placeholder="https://youtu.be/xxxxxxxxxxx または https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
-              <p class="text-[11px] text-slate-500 mt-1">通常URL・youtu.be・Shorts・再生リストURLを自動変換します。</p>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
+              <input id="fTitle" type="text" required placeholder="URLを貼ると自動入力されます（手動編集も可）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -716,617 +733,51 @@
     const STORAGE_KEY_PLAYLISTS = 'taka_log_archive_playlists_v1';
     const STORAGE_KEY_WEATHER = 'taka_log_archive_weather_v1';
     const STORAGE_KEY_WEATHER_CHATS = 'taka_log_archive_weather_chats_v1';
+    const STORAGE_KEY_VIDEO_COMMENTS = 'taka_log_archive_video_comments_v1';
     const STORAGE_KEY_CHAT_AUTHOR = 'taka_log_chat_author_v1';
 
     const CATEGORY_META = {
-      session:  { code: '01', en: 'FULL SESSION',      label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
-      basic:    { code: '02', en: 'BASIC MANEUVERS',   label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
-      handling: { code: '03', en: 'BOAT HANDLING',     label: 'ボートハンドリング', sub: 'サークリング・ノーラダー・ウェイティング' },
-      race:     { code: '04', en: 'RACE & COURSE',     label: 'レース・コース練習', sub: 'スタート・マーク回航・コース練習' },
-      freshman: { code: '05', en: 'COACHING & REF',    label: 'コーチング等・参考', sub: 'コーチング・お手本・見返したい参考映像' }
-    };
-
-    const WIND_META = {
-      light:  { code: 'LIGHT WIND',  range: '0 - 4 M/S', label: '微風〜軽風（〜4m/s）', short: 'LIGHT WIND',  accent: 'border-slate-400 text-slate-700' },
-      medium: { code: 'MEDIUM WIND', range: '5 - 7 M/S', label: '中風（5〜7m/s）',      short: 'MEDIUM WIND', accent: 'border-nsblue text-nsblue' },
-      strong: { code: 'STRONG WIND', range: '8+ M/S',    label: '強風（8m/s〜）',       short: 'STRONG WIND', accent: 'border-signal text-signal' }
-    };
-
-    const YEARS = ['2026年度', '2025年度', '2024年度以前'];
-
-    // ==========================================
-    // 2. 初期サンプルデータ
-    // ==========================================
-    const DEFAULT_VIDEOS = [
-      {
-        id: 'v-sample-0',
-        title: '11/16 午前〜午後 練習通し撮影（江の島・中風）',
-        url: '',
-        date: '2026-11-16',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'session',
-        windRange: 'medium',
-        windDetail: '5.5 m/s S',
-        timestamps: [
-          '02:15 出艇〜セーリングチューニング確認',
-          '18:40 上りコース練習 1本目',
-          '42:10 マーク回航＆ダウンウィンド連続'
-        ],
-        memo: '1日カメラを回し続けた全体ログ。タイムスタンプから見たいメニューへ飛べるように整理。',
-        tags: ['#スナイプ', '#通し練習', '#中風', '#江の島']
-      },
-      {
-        id: 'v-sample-1',
-        title: '中風ロールタック動作チェック（クローズホールド連続）',
-        url: '',
-        date: '2026-11-15',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'basic',
-        windRange: 'medium',
-        windDetail: '6.0 m/s SW',
-        timestamps: [
-          '00:35 タック開始・スキッパーのティラーワーク',
-          '01:20 ロール後の起こしタイミングと加速',
-          '02:40 クルーのジブトリム連携（良いお手本）'
-        ],
-        memo: 'ロールを入れた後の起こしがワンテンポ早くなると失速が減る。02:40のタックはバウの落ち方が理想的なので次回もこのリズムを意識する。',
-        tags: ['#スナイプ', '#タック', '#中風', '#動作チェック', '#江の島']
-      }
-    ];
-
-    const DEFAULT_PLAYLISTS = {
-      '2026年度': { title: '2026年度 練習・レースログ（限定公開再生リスト）', url: '' },
-      '2025年度': { title: '2025年度 練習・レースログ（限定公開再生リスト）', url: '' },
-      '2024年度以前': { title: '2024年度以前 過去アーカイブ再生リスト', url: '' }
-    };
-
-    const DEFAULT_WEATHER_LOGS = [
-      {
-        id: 'w-sample-1',
-        date: '2026-11-15',
-        amedasCsv: '時,気温,風速,風向\n9,15.2,3.4,北北西\n10,16.5,2.8,北\n11,17.8,1.5,北東\n12,18.4,3.8,南東\n13,18.9,5.2,南南東\n14,18.5,6.0,南西\n15,17.6,6.4,南西\n16,16.2,5.8,西南西',
-        report: '### 1. 【アメダス実測データ】\n午前中は北系のオフショアが弱まり、11時台にカーム（転換期）を挟んだ後、12時から南東のシーブリーズが進入。午後は南西へヴィアしながら6m/s前後までビルドアップした。\n\n### 2. 【風向推移の概要】\n- **09:00〜11:00**: 北北西〜北の陸風（3.4m/s → 1.5m/sへ減衰）\n- **11:00〜12:00**: 海陸風の転換期（風の穴が発生）\n- **12:00〜16:00**: 南東から海風が入り、南南東→南西へ右回り（ヴィア）しながら6.4m/sまで上昇\n\n### 3. 【ウィンドストラテジーに基づく気象メカニズム考察】\n- **境界層と摩擦角**: 午前のオフショアは上空傾度風に対し地上摩擦で左へ振れていたが、ブロー降下時は上空風向側へ右回り（ヴィア）する特性が見られた。\n- **シーブリーズ前線とコリオリ力**: 日中の陸面昇温により11時頃に傾度風と海風前線が相殺（カーム帯）。三浦半島側の地形収束で南東から先行進入した海風が、コリオリ力により午後にかけて南西へ順調にパーシステント・ヴィアした。\n\n### 4. 【ヨット競技における戦略的示唆】\n- **午前（オフショア）**: 左海面（陸側）からのブローとオシレーション振れを拾う展開。大きな振れに素早くタックを合わせる判断が重要。\n- **午後（シーブリーズ）**: 継続的な右回り（パーシステント・ヴィア）が入るため、**右海面（沖・西寄り）**が圧倒的に有利。下マーク回航後は早めにスターボードで右へ伸ばすコース取りが有効である。',
-        mapUrls: [],
-        docUrl: ''
-      }
-    ];
-
-    // ==========================================
-    // 3. アプリケーション状態管理＆権限管理
-    // ==========================================
+// ... existing code ... -->
     const state = {
       role: null, // 'admin' | 'viewer' | null
       videos: [],
       playlists: {},
       weatherLogs: [],
       weatherChats: [],
+      videoComments: [],
+      openComments: {},
+      postingCommentVideoId: null,
       selectedWeatherId: null,
       weatherDateInput: '',
-      isAnalyzingWeather: false,
-      isSendingChat: false,
-      chatAuthorName: '',
-      activeTab: 'home',
-      menuFilter: 'all',
-      yearFilter: '2026年度',
-      windFilter: 'medium',
-      searchQuery: '',
-      openAccordions: {},
-      confirmCallback: null,
-      activeLockVideoSrc: SITE_MEDIA.lockVideoUrl || '',
-      heroSlides: [...(SITE_MEDIA.heroSlides || [])],
-      currentSlideIndex: 0,
-      slideTimerId: null,
-      isSyncing: false
-    };
-
-    function isAdmin() {
-      return state.role === 'admin';
-    }
-
-    function applyRoleUI() {
-      const admin = isAdmin();
-      document.querySelectorAll('[data-admin-only]').forEach(el => {
-        if (admin) {
-          el.classList.remove('hidden');
-          if (el.tagName === 'DIV') el.classList.add('flex');
-        } else {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        }
-      });
-
-      const roleBadge = document.getElementById('roleBadge');
-      if (roleBadge) {
-        if (admin) {
-          roleBadge.textContent = 'ADMIN';
-          roleBadge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 bg-white text-obsidian font-bold';
-        } else {
-          roleBadge.textContent = 'VIEWER';
-          roleBadge.className = 'hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/70';
-        }
-      }
-    }
-
-    function isSheetEnabled() {
-      return !!(SHEET_API_URL && SHEET_API_URL.trim().startsWith('http'));
-    }
-
-    function updateSyncModeUI() {
-      const badge = document.getElementById('syncModeBadge');
-      const syncBtn = document.getElementById('syncSheetBtn');
-      const footerDesc = document.getElementById('footerDataDesc');
-      if (isSheetEnabled()) {
-        if (badge) {
-          badge.textContent = 'SHEETS SYNC';
-          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
-        }
-        if (syncBtn) syncBtn.classList.remove('hidden');
-        if (footerDesc) footerDesc.textContent = 'TAKA.LOG // GOOGLE SHEETS REALTIME ARCHIVE.';
-      } else {
-        if (badge) {
-          badge.textContent = 'LOCAL';
-          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75';
-        }
-        if (syncBtn) syncBtn.classList.add('hidden');
-      }
-    }
-
-    function setSyncProgress(active, text = 'SYNCING WITH GOOGLE SHEETS...') {
-      state.isSyncing = active;
-      const bar = document.getElementById('syncProgressBar');
-      const label = document.getElementById('syncProgressText');
-      const icon = document.getElementById('syncBtnIcon');
-      if (label) label.textContent = text;
-      if (bar) active ? bar.classList.remove('hidden') : bar.classList.add('hidden');
-      if (icon) active ? icon.classList.add('animate-spin') : icon.classList.remove('animate-spin');
-    }
-
+// ... existing code ... -->
     function persistData() {
       try {
         localStorage.setItem(STORAGE_KEY_VIDEOS, JSON.stringify(state.videos));
         localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(state.playlists));
         localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(state.weatherLogs));
         localStorage.setItem(STORAGE_KEY_WEATHER_CHATS, JSON.stringify(state.weatherChats));
+        localStorage.setItem(STORAGE_KEY_VIDEO_COMMENTS, JSON.stringify(state.videoComments));
       } catch (err) {
         console.warn('localStorage save failed:', err);
       }
     }
 
     async function fetchFromSheet(showNotification = false) {
-      if (!isSheetEnabled()) return;
-      setSyncProgress(true, 'LOADING FROM GOOGLE SHEETS...');
-      try {
-        const res = await fetch(SHEET_API_URL.trim(), { method: 'GET', cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        if (Array.isArray(data.videos)) {
-          state.videos = data.videos;
-        }
-        if (data.playlists && typeof data.playlists === 'object') {
-          state.playlists = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS)), data.playlists);
-        }
-        if (Array.isArray(data.weatherLogs)) {
-          state.weatherLogs = data.weatherLogs;
-          if (state.weatherLogs.length > 0 && !state.weatherLogs.some(w => w.id === state.selectedWeatherId)) {
-            const sortedW = [...state.weatherLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-            state.selectedWeatherId = sortedW[0].id;
-          }
-        }
+// ... existing code ... -->
         if (Array.isArray(data.weatherChats)) {
           state.weatherChats = data.weatherChats;
         }
+        if (Array.isArray(data.videoComments)) {
+          state.videoComments = data.videoComments;
+        }
 
         const months = getUniqueMonthsForYear(state.yearFilter);
-        if (months.length > 0 && !Object.keys(state.openAccordions).some(k => months.includes(k) && state.openAccordions[k])) {
-          state.openAccordions[months[0]] = true;
-        }
-
-        persistData();
-        render();
-        if (showNotification) {
-          showToast(`SYNCED ${state.videos.length} VIDEOS / ${state.weatherLogs.length} WEATHER LOGS`, 'success');
-        }
-      } catch (err) {
-        console.error('Sheet fetch failed:', err);
-        showToast('スプレッドシートの読み込みに失敗しました', 'error');
-      } finally {
-        setSyncProgress(false);
-      }
-    }
-
-    async function pushToSheet(payload, progressText = 'SAVING TO GOOGLE SHEETS...', allowViewer = false) {
-      if (!allowViewer && !isAdmin()) return false;
-      if (!isSheetEnabled()) return true;
-      setSyncProgress(true, progressText);
-      try {
-        const res = await fetch(SHEET_API_URL.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const result = await res.json();
-        if (result.status !== 'ok') throw new Error(result.message || 'Unknown GAS error');
-        return result;
-      } catch (err) {
-        console.error('Sheet push failed:', err);
-        showToast(`通信エラー: ${err.message}`, 'error');
-        return false;
-      } finally {
-        setSyncProgress(false);
-      }
-    }
-
-    // ==========================================
-    // 4. 背景動画（ロック画面）＆スライドショー（ホーム画面）
-    // ==========================================
-    function applyLockBackgroundVideo() {
-      const videoEl = document.getElementById('lockBgVideo');
-      if (!videoEl) return;
-      const src = state.activeLockVideoSrc;
-      if (src) {
-        videoEl.muted = true;
-        videoEl.defaultMuted = true;
-        videoEl.playsInline = true;
-        videoEl.loop = true;
-
-        videoEl.onerror = () => {
-          console.warn('Lock background video failed to load or unsupported codec:', src);
-          videoEl.classList.add('hidden');
-        };
-
-        if (videoEl.getAttribute('src') !== src) {
-          videoEl.setAttribute('src', src);
-          videoEl.load();
-        }
-        videoEl.classList.remove('hidden');
-        const p = videoEl.play();
-        if (p !== undefined) {
-          p.catch((err) => {
-            console.warn('Autoplay blocked or video decode error:', err);
-          });
-        }
-      } else {
-        videoEl.classList.add('hidden');
-      }
-    }
-
-    function handleLocalHeroSlides(event) {
-      if (!isAdmin()) return;
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-
-      state.heroSlides.forEach(src => {
-        if (src.startsWith('blob:')) URL.revokeObjectURL(src);
-      });
-      state.heroSlides = files.map(f => URL.createObjectURL(f));
-      state.currentSlideIndex = 0;
-
-      if (state.activeTab === 'home') {
-        render();
-      } else {
-        switchTab('home');
-      }
-      showToast(`SLIDESHOW PREVIEW (${files.length} PHOTOS)`, 'success');
-      event.target.value = '';
-    }
-
-    function stopHeroSlideshow() {
-      if (state.slideTimerId) {
-        clearInterval(state.slideTimerId);
-        state.slideTimerId = null;
-      }
-    }
-
-    function startHeroSlideshow() {
-      stopHeroSlideshow();
-      const slides = document.querySelectorAll('#heroSlideContainer .hero-slide-img');
-      if (slides.length <= 1) return;
-
-      const interval = SITE_MEDIA.slideIntervalMs || 6000;
-      state.slideTimerId = setInterval(() => {
-        const imgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
-        if (imgs.length <= 1) return;
-        state.currentSlideIndex = (state.currentSlideIndex + 1) % imgs.length;
-        updateActiveSlideDom(imgs);
-      }, interval);
-    }
-
-    function goToSlide(index) {
-      const imgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
-      if (imgs.length === 0) return;
-      state.currentSlideIndex = index % imgs.length;
-      updateActiveSlideDom(imgs);
-      startHeroSlideshow();
-    }
-
-    function updateActiveSlideDom(imgs) {
-      imgs.forEach((img, idx) => {
-        if (idx === state.currentSlideIndex) {
-          img.classList.add('is-active');
-        } else {
-          img.classList.remove('is-active');
-        }
-      });
-      const dots = document.querySelectorAll('#heroSlideIndicators button');
-      dots.forEach((dot, idx) => {
-        if (idx === state.currentSlideIndex) {
-          dot.classList.add('bg-white', 'w-8');
-          dot.classList.remove('bg-white/30', 'w-4');
-        } else {
-          dot.classList.remove('bg-white', 'w-8');
-          dot.classList.add('bg-white/30', 'w-4');
-        }
-      });
-    }
-
-    function handleSlideImageError(imgEl) {
-      imgEl.dataset.broken = 'true';
-      imgEl.style.display = 'none';
-      const validImgs = document.querySelectorAll('#heroSlideContainer .hero-slide-img:not([data-broken="true"])');
-      if (validImgs.length > 0) {
-        state.currentSlideIndex = 0;
-        updateActiveSlideDom(validImgs);
-      } else {
-        const ind = document.getElementById('heroSlideIndicators');
-        if (ind) ind.style.display = 'none';
-      }
-    }
-
-    // ==========================================
-    // 5. 認証（2段階パスコード：VIEWER / ADMIN）
-    // ==========================================
-    function computeFallbackHash(text) {
-      let h1 = 0xdeadbeef ^ text.length;
-      let h2 = 0x41c6ce57 ^ text.length;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
-    }
-
-    async function computeSha256(text) {
-      try {
-        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
-          const encoder = new TextEncoder();
-          const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoder.encode(text));
-          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch (err) {
-        console.warn('Web Crypto API fallback:', err);
-      }
-      return null;
-    }
-
-    async function parseHashConfig(configuredHash, demoPlain, rolePrefix) {
-      const configured = (configuredHash || '').trim();
-      if (!configured) {
-        return {
-          isDemo: true,
-          sha256: await computeSha256(demoPlain),
-          fb: computeFallbackHash(demoPlain),
-          token: `${rolePrefix}-demo-${computeFallbackHash(demoPlain)}`
-        };
-      }
-      if (configured.includes('|fb:')) {
-        const parts = configured.split('|fb:');
-        return {
-          isDemo: false,
-          sha256: parts[0].replace(/^sha256:/, '').trim() || null,
-          fb: parts[1].trim() || null,
-          token: `${rolePrefix}-${configured.slice(0, 24)}`
-        };
-      }
-      return {
-        isDemo: false,
-        sha256: configured.replace(/^sha256:/, '').trim(),
-        fb: null,
-        token: `${rolePrefix}-${configured.slice(0, 24)}`
-      };
-    }
-
-    async function getAuthConfigs() {
-      const viewer = await parseHashConfig(VIEWER_PASSWORD_HASH, DEMO_VIEWER_PASSWORD, 'viewer');
-      const admin = await parseHashConfig(ADMIN_PASSWORD_HASH, DEMO_ADMIN_PASSWORD, 'admin');
-      return { viewer, admin };
-    }
-
-    function matchHash(inputSha, inputFb, config) {
-      if (inputSha && config.sha256) return inputSha === config.sha256;
-      if (config.fb) return inputFb === config.fb;
-      return false;
-    }
-
-    async function checkAuth() {
-      const configs = await getAuthConfigs();
-
-      const demoHint = document.getElementById('demoPasscodeHint');
-      if (demoHint && (!configs.viewer.isDemo || !configs.admin.isDemo)) {
-        demoHint.style.display = 'none';
-      }
-
-      const savedToken = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
-      if (savedToken === configs.admin.token) {
-        state.role = 'admin';
-      } else if (savedToken === configs.viewer.token) {
-        state.role = 'viewer';
-      } else {
-        state.role = null;
-      }
-
-      const lockScreen = document.getElementById('lockScreen');
-      const appWrapper = document.getElementById('appWrapper');
-      applyLockBackgroundVideo();
-
-      if (state.role) {
-        lockScreen.style.display = 'none';
-        appWrapper.style.display = 'flex';
-        applyRoleUI();
-        return true;
-      } else {
-        appWrapper.style.display = 'none';
-        lockScreen.style.display = 'flex';
-        stopHeroSlideshow();
-        setTimeout(() => {
-          const input = document.getElementById('lockPasswordInput');
-          if (input) input.focus();
-        }, 80);
-        return false;
-      }
-    }
-
-    async function handleUnlock(event) {
-      event.preventDefault();
-      const inputEl = document.getElementById('lockPasswordInput');
-      const errorEl = document.getElementById('lockErrorMsg');
-      const rememberEl = document.getElementById('rememberLoginCheck');
-      const password = inputEl.value;
-
-      const configs = await getAuthConfigs();
-      const inputSha = await computeSha256(password);
-      const inputFb = computeFallbackHash(password);
-
-      let matchedRole = null;
-      let matchedToken = null;
-
-      if (matchHash(inputSha, inputFb, configs.admin)) {
-        matchedRole = 'admin';
-        matchedToken = configs.admin.token;
-      } else if (matchHash(inputSha, inputFb, configs.viewer)) {
-        matchedRole = 'viewer';
-        matchedToken = configs.viewer.token;
-      }
-
-      if (matchedRole) {
-        state.role = matchedRole;
-        errorEl.classList.add('hidden');
-        inputEl.value = '';
-        if (rememberEl.checked) {
-          localStorage.setItem(AUTH_STORAGE_KEY, matchedToken);
-          sessionStorage.removeItem(AUTH_STORAGE_KEY);
-        } else {
-          sessionStorage.setItem(AUTH_STORAGE_KEY, matchedToken);
-          localStorage.removeItem(AUTH_STORAGE_KEY);
-        }
-        document.getElementById('lockScreen').style.display = 'none';
-        document.getElementById('appWrapper').style.display = 'flex';
-        applyRoleUI();
-        render();
-        showToast(matchedRole === 'admin' ? 'ADMIN ACCESS GRANTED' : 'ACCESS GRANTED', 'success');
-        if (isSheetEnabled()) {
-          fetchFromSheet(false);
-        }
-      } else {
-        errorEl.classList.remove('hidden');
-        triggerShake('lockInputWrapper');
-        inputEl.select();
-      }
-    }
-
-    function lockSite() {
-      state.role = null;
-      stopHeroSlideshow();
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      sessionStorage.removeItem(AUTH_STORAGE_KEY);
-      document.getElementById('appWrapper').style.display = 'none';
-      document.getElementById('lockScreen').style.display = 'flex';
-      document.getElementById('lockErrorMsg').classList.add('hidden');
-      applyLockBackgroundVideo();
-      const input = document.getElementById('lockPasswordInput');
-      input.value = '';
-      setTimeout(() => input.focus(), 80);
-      showToast('ARCHIVE LOCKED', 'info');
-    }
-
-    function triggerShake(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      el.classList.remove('animate-shake');
-      void el.offsetWidth;
-      el.classList.add('animate-shake');
-    }
-
-    function togglePasswordVisibility(inputId, iconId) {
-      const input = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-      if (!input || !icon) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      icon.innerHTML = isHidden
-        ? '<path stroke-linecap="square" d="M3 3l18 18M10.58 10.58a2 2 0 102.84 2.84M9.88 5.09A9.9 9.9 0 0112 5c6.5 0 10 7 10 7a18.2 18.2 0 01-2.64 3.63M6.1 6.1A18.3 18.3 0 002 12s3.5 7 10 7c1.66 0 3.16-.4 4.48-1.08"/>'
-        : '<path stroke-linecap="square" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
-    }
-
-    function openHashGenModal() {
-      if (!isAdmin()) return;
-      document.getElementById('newViewerPassword').value = '';
-      document.getElementById('newAdminPassword').value = '';
-      document.getElementById('hashResultBox').classList.add('hidden');
-      document.getElementById('hashGenModal').classList.remove('hidden');
-    }
-
-    function closeHashGenModal() {
-      document.getElementById('hashGenModal').classList.add('hidden');
-    }
-
-    async function generatePasswordHash(event) {
-      event.preventDefault();
-      if (!isAdmin()) return;
-      const vPw = document.getElementById('newViewerPassword').value;
-      const aPw = document.getElementById('newAdminPassword').value;
-      if (!vPw || !aPw) return;
-      if (vPw === aPw) {
-        showToast('閲覧用と管理者用は別のパスコードにしてください', 'error');
-        return;
-      }
-      const vSha = await computeSha256(vPw);
-      const vFb = computeFallbackHash(vPw);
-      const aSha = await computeSha256(aPw);
-      const aFb = computeFallbackHash(aPw);
-
-      const vCombined = vSha ? `sha256:${vSha}|fb:${vFb}` : `sha256:|fb:${vFb}`;
-      const aCombined = aSha ? `sha256:${aSha}|fb:${aFb}` : `sha256:|fb:${aFb}`;
-
-      document.getElementById('generatedHashOutput').value =
-        `const VIEWER_PASSWORD_HASH = '${vCombined}';\nconst ADMIN_PASSWORD_HASH = '${aCombined}';`;
-      document.getElementById('hashResultBox').classList.remove('hidden');
-      showToast('HASHES GENERATED', 'success');
-    }
-
-    function copyGeneratedHash() {
-      const textarea = document.getElementById('generatedHashOutput');
-      if (!textarea || !textarea.value) return;
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('COPIED TO CLIPBOARD', 'success');
-      } catch (err) {
-        showToast('コピーに失敗しました', 'error');
-      }
-    }
-
-    async function initApp() {
-      updateSyncModeUI();
-      try {
-        const savedVideos = localStorage.getItem(STORAGE_KEY_VIDEOS);
-        state.videos = savedVideos ? JSON.parse(savedVideos) : JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
-
-        const savedPlaylists = localStorage.getItem(STORAGE_KEY_PLAYLISTS);
-        state.playlists = savedPlaylists ? JSON.parse(savedPlaylists) : JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
-
-        const savedWeather = localStorage.getItem(STORAGE_KEY_WEATHER);
-        state.weatherLogs = savedWeather ? JSON.parse(savedWeather) : JSON.parse(JSON.stringify(DEFAULT_WEATHER_LOGS));
-
+// ... existing code ... -->
         const savedChats = localStorage.getItem(STORAGE_KEY_WEATHER_CHATS);
         state.weatherChats = savedChats ? JSON.parse(savedChats) : [];
+
+        const savedComments = localStorage.getItem(STORAGE_KEY_VIDEO_COMMENTS);
+        state.videoComments = savedComments ? JSON.parse(savedComments) : [];
 
         state.chatAuthorName = localStorage.getItem(STORAGE_KEY_CHAT_AUTHOR) || '';
       } catch (err) {
@@ -1334,396 +785,208 @@
         state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
         state.weatherLogs = JSON.parse(JSON.stringify(DEFAULT_WEATHER_LOGS));
         state.weatherChats = [];
+        state.videoComments = [];
       }
 
       if (state.weatherLogs.length > 0) {
-        const sortedW = [...state.weatherLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        state.selectedWeatherId = sortedW[0].id;
-      }
-      const today = new Date();
-      state.weatherDateInput = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-      const months = getUniqueMonthsForYear(state.yearFilter);
-      if (months.length > 0) {
-        state.openAccordions[months[0]] = true;
-      }
-
-      const authed = await checkAuth();
-      if (authed) {
-        render();
-        if (isSheetEnabled()) {
-          fetchFromSheet(false);
-        }
-      }
-    }
-
-    // ==========================================
-    // 6. YouTube URL パーサー
-    // ==========================================
-    function parseYouTubeUrl(url, startSeconds = null) {
-      if (!url || typeof url !== 'string') return null;
-      const trimmed = url.trim();
-      if (!trimmed) return null;
-
-      try {
-        const parsed = new URL(trimmed);
-        const host = parsed.hostname.replace(/^www\./, '');
-        const listId = parsed.searchParams.get('list');
-        let videoId = null;
-
-        if (host === 'youtu.be') {
-          videoId = parsed.pathname.slice(1).split('/')[0];
-        } else if (host === 'youtube.com' || host === 'm.youtube.com') {
-          if (parsed.pathname === '/watch') {
-            videoId = parsed.searchParams.get('v');
-          } else if (parsed.pathname.startsWith('/embed/')) {
-            videoId = parsed.pathname.split('/embed/')[1].split('/')[0];
-            if (videoId === 'videoseries') videoId = null;
-          } else if (parsed.pathname.startsWith('/shorts/')) {
-            videoId = parsed.pathname.split('/shorts/')[1].split('/')[0];
-          } else if (parsed.pathname.startsWith('/live/')) {
-            videoId = parsed.pathname.split('/live/')[1].split('/')[0];
-          }
-        }
-
-        if (!videoId && listId) {
-          return {
-            type: 'playlist',
-            embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}`
-          };
-        }
-
-        if (videoId) {
-          const params = new URLSearchParams();
-          if (listId) params.set('list', listId);
-          if (startSeconds !== null && !isNaN(startSeconds)) {
-            params.set('start', String(startSeconds));
-            params.set('autoplay', '1');
-          }
-          const query = params.toString() ? `?${params.toString()}` : '';
-          return {
-            type: 'video',
-            videoId,
-            embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}${query}`
-          };
-        }
-      } catch (e) {
-        return null;
-      }
-      return null;
-    }
-
-    function extractTimestampSeconds(line) {
-      const match = line.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-      if (!match) return null;
-      if (match[3] !== undefined) {
-        return parseInt(match[1], 10) * 3600 + parseInt(match[2], 10) * 60 + parseInt(match[3], 10);
-      }
-      return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
-    }
-
-    function seekVideo(videoId, seconds) {
-      const video = state.videos.find(v => v.id === videoId);
-      if (!video) return;
-      const yt = parseYouTubeUrl(video.url, seconds);
-      if (!yt || yt.type !== 'video') {
-        showToast('YouTube限定公開URLが未登録です', 'info');
-        return;
-      }
-      const iframe = document.getElementById(`iframe-${videoId}`);
-      if (iframe) {
-        iframe.src = yt.embedUrl;
-        showToast(`SEEK TO ${formatSeconds(seconds)}`, 'success');
-      }
-    }
-
-    function formatSeconds(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      if (h > 0) {
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    // ==========================================
-    // 7. ユーティリティ
-    // ==========================================
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function cleanTitle(rawTitle) {
-      if (!rawTitle) return '';
-      let s = String(rawTitle).trim();
-      const jsDateMatch = s.match(/^[A-Z][a-z]{2}\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{4})\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}.*$/);
-      if (jsDateMatch) {
-        const months = { Jan:'01', Feb:'02', Mar:'03', Apr:'04', May:'05', Jun:'06', Jul:'07', Aug:'08', Sep:'09', Oct:'10', Nov:'11', Dec:'12' };
-        const m = months[jsDateMatch[1]] || '01';
-        const d = String(jsDateMatch[2]).padStart(2, '0');
-        const y = jsDateMatch[3];
-        return `${y}/${m}/${d}`;
-      }
-      s = s.replace(/\s*\d{2}:\d{2}:\d{2}\s*GMT[+-]\d{4}\s*(\([^)]*\))?/g, '').trim();
-      return s;
-    }
-
-    function formatDateTech(dateStr) {
-      if (!dateStr) return '----.--.--';
-      return dateStr.replace(/-/g, '.');
-    }
-
-    function getYearMonthKey(dateStr) {
-      if (!dateStr || dateStr.length < 7) return '未分類';
-      return dateStr.slice(0, 7);
-    }
-
-    function formatYearMonthTech(ym) {
-      if (ym === '未分類') return 'UNCLASSIFIED';
-      const [y, m] = ym.split('-');
-      return `${y}.${m}`;
-    }
-
-    function getUniqueMonthsForYear(year) {
-      const filtered = state.videos.filter(v => v.year === year);
-      const set = new Set(filtered.map(v => getYearMonthKey(v.date)));
-      return Array.from(set).sort((a, b) => b.localeCompare(a));
-    }
-
-    // ==========================================
-    // 8. ナビゲーション・検索
-    // ==========================================
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      if (tabName === 'year') {
-        const months = getUniqueMonthsForYear(state.yearFilter);
-        if (months.length > 0 && !Object.keys(state.openAccordions).some(k => months.includes(k) && state.openAccordions[k])) {
-          state.openAccordions[months[0]] = true;
-        }
-      }
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function setMenuFilter(cat) { state.menuFilter = cat; render(); }
-    function setYearFilter(year) {
-      state.yearFilter = year;
-      const months = getUniqueMonthsForYear(year);
-      if (months.length > 0) state.openAccordions[months[0]] = true;
-      render();
-    }
-    function setWindFilter(wind) { state.windFilter = wind; render(); }
-    function toggleAccordion(ymKey) { state.openAccordions[ymKey] = !state.openAccordions[ymKey]; render(); }
-
-    function handleSearchInput(val) {
-      state.searchQuery = val;
-      const pc = document.getElementById('searchInput');
-      const sp = document.getElementById('searchInputMobile');
-      if (pc && pc.value !== val) pc.value = val;
-      if (sp && sp.value !== val) sp.value = val;
-
-      const clearBtn = document.getElementById('clearSearchBtn');
-      if (clearBtn) {
-        val.trim() ? clearBtn.classList.remove('hidden') : clearBtn.classList.add('hidden');
-      }
-      render();
-    }
-
-    function searchByTag(tag) {
-      handleSearchInput(tag);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function clearSearch() {
-      handleSearchInput('');
-    }
-
-    function getFilteredSearchVideos() {
-      const q = state.searchQuery.trim().toLowerCase();
-      if (!q) return [];
-      const terms = q.split(/\s+/).filter(Boolean);
-      return state.videos
-        .filter(v => {
-          const haystack = [
-            cleanTitle(v.title), v.memo, v.location, v.windDetail, v.year,
-            CATEGORY_META[v.category]?.label || '',
-            CATEGORY_META[v.category]?.en || '',
-            WIND_META[v.windRange]?.label || '',
-            WIND_META[v.windRange]?.code || '',
-            (v.timestamps || []).join(' '),
-            (v.tags || []).join(' ')
-          ].join(' ').toLowerCase();
-          return terms.every(t => haystack.includes(t));
-        })
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    }
-
+// ... existing code ... -->
     // ==========================================
     // 9. 動画カード HTML生成（管理者のみ編集・削除表示）
     // ==========================================
+    function toggleVideoComments(videoId) {
+      state.openComments[videoId] = !state.openComments[videoId];
+      render();
+    }
+
+    async function submitVideoComment(event, videoId) {
+      event.preventDefault();
+      if (state.postingCommentVideoId) return;
+
+      const authorEl = document.getElementById(`vc-author-${videoId}`);
+      const tsEl = document.getElementById(`vc-ts-${videoId}`);
+      const bodyEl = document.getElementById(`vc-body-${videoId}`);
+      const comment = bodyEl ? bodyEl.value.trim() : '';
+      if (!comment) return;
+
+      const defaultAuthor = isAdmin() ? 'TAKA (ADMIN)' : 'MEMBER';
+      const author = (authorEl && authorEl.value.trim()) ? authorEl.value.trim() : defaultAuthor;
+      const timestampRef = tsEl ? tsEl.value.trim() : '';
+
+      state.chatAuthorName = authorEl ? authorEl.value.trim() : '';
+      try { localStorage.setItem(STORAGE_KEY_CHAT_AUTHOR, state.chatAuthorName); } catch (e) {}
+
+      state.postingCommentVideoId = videoId;
+      state.openComments[videoId] = true;
+      render();
+
+      try {
+        if (isSheetEnabled()) {
+          const result = await pushToSheet({
+            action: 'addVideoComment',
+            videoId,
+            author,
+            role: state.role || 'viewer',
+            timestampRef,
+            comment
+          }, 'POSTING COMMENT...', true);
+          if (result && result.comment) {
+            state.videoComments.push(result.comment);
+            persistData();
+            showToast('COMMENT POSTED', 'success');
+          }
+        } else {
+          const now = new Date();
+          const createdAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.videoComments.push({
+            id: `vc-${Date.now()}`,
+            videoId,
+            author,
+            role: state.role || 'viewer',
+            timestampRef,
+            comment,
+            createdAt
+          });
+          persistData();
+          showToast('COMMENT POSTED (LOCAL)', 'success');
+        }
+      } finally {
+        state.postingCommentVideoId = null;
+        render();
+      }
+    }
+
+    function openDeleteVideoCommentModal(commentId) {
+      if (!isAdmin()) return;
+      showConfirmModal(
+        'コメントを削除しますか？',
+        'この動画コメントを削除します。この操作は取り消せません。',
+        async () => {
+          state.videoComments = state.videoComments.filter(c => c.id !== commentId);
+          persistData();
+          render();
+          if (isSheetEnabled()) {
+            const ok = await pushToSheet({ action: 'deleteVideoComment', id: commentId }, 'DELETING COMMENT...');
+            if (ok) showToast('COMMENT DELETED', 'info');
+          } else {
+            showToast('COMMENT DELETED', 'info');
+          }
+        }
+      );
+    }
+
     function renderVideoCard(v) {
       const admin = isAdmin();
       const displayTitle = cleanTitle(v.title);
       const yt = parseYouTubeUrl(v.url);
       const cat = CATEGORY_META[v.category] || { en: 'ARCHIVE', label: 'その他' };
       const wind = WIND_META[v.windRange] || { short: 'N/A', accent: 'border-slate-400 text-slate-600' };
-
-      const mediaHtml = yt
-        ? `
-          <div class="relative w-full aspect-video bg-obsidian overflow-hidden">
-            <iframe
-              id="iframe-${escapeHtml(v.id)}"
-              src="${escapeHtml(yt.embedUrl)}"
-              title="${escapeHtml(displayTitle)}"
-              class="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
-        `
-        : (admin
-          ? `
-            <button
-              type="button"
-              onclick="openVideoModal('${escapeHtml(v.id)}')"
-              class="group relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 text-left overflow-hidden focus:outline-none border border-obsidian"
-            >
-              <div class="flex items-center justify-between w-full">
-                <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">NO VIDEO LINKED</span>
-                <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/70 border border-white/25 px-2 py-0.5 group-hover:bg-white group-hover:text-obsidian transition">
-                  + LINK URL
-                </span>
-              </div>
-              <div class="my-auto flex items-center gap-4">
-                <div class="w-12 h-12 border border-white/40 flex items-center justify-center group-hover:bg-nsblue group-hover:border-nsblue transition">
-                  <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-                <div>
-                  <p class="font-display text-lg tracking-[0.12em] uppercase font-bold leading-tight">ATTACH YOUTUBE URL</p>
-                  <p class="text-[11px] text-white/60 mt-0.5">クリックして限定公開リンクを登録</p>
-                </div>
-              </div>
-              <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
-                <span>${formatDateTech(v.date)}</span>
-                <span>${escapeHtml(v.windDetail || wind.short)}</span>
-              </div>
-            </button>
-          `
-          : `
-            <div class="relative w-full aspect-video sail-grid-bg text-white flex flex-col justify-between p-5 border border-obsidian">
-              <div class="flex items-center justify-between w-full">
-                <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/45">VIDEO PENDING</span>
-              </div>
-              <div class="my-auto">
-                <p class="font-display text-lg tracking-[0.12em] uppercase font-bold text-white/75">COMING SOON</p>
-                <p class="text-[11px] text-white/45 mt-0.5">動画リンク準備中</p>
-              </div>
-              <div class="flex items-center justify-between w-full font-mono text-[10px] text-white/40 pt-3 border-t border-white/10">
-                <span>${formatDateTech(v.date)}</span>
-                <span>${escapeHtml(v.windDetail || wind.short)}</span>
-              </div>
-            </div>
-          `);
-
-      const timestampsHtml = (v.timestamps && v.timestamps.length > 0)
-        ? `
-          <div class="mt-4 border-t border-slate-200 pt-3.5">
-            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400 mb-2">KEY TIMESTAMPS</p>
-            <ul class="space-y-1.5">
-              ${v.timestamps.map(line => {
-                const sec = extractTimestampSeconds(line);
-                if (sec !== null) {
-                  const timeToken = line.trim().split(/\s+/)[0];
-                  const restText = line.trim().slice(timeToken.length).trim();
-                  return `
-                    <li class="text-xs flex items-baseline gap-3">
-                      <button
-                        type="button"
-                        onclick="seekVideo('${escapeHtml(v.id)}', ${sec})"
-                        class="font-mono text-[11px] font-semibold text-nsblue hover:bg-obsidian hover:text-white px-1.5 py-0.5 border border-nsblue/30 hover:border-obsidian transition shrink-0"
-                        title="この時間から再生"
-                      >${escapeHtml(timeToken)}</button>
-                      <span class="text-slate-700 leading-relaxed">${escapeHtml(restText)}</span>
-                    </li>
-                  `;
-                }
-                return `<li class="text-xs text-slate-700 leading-relaxed">— ${escapeHtml(line)}</li>`;
-              }).join('')}
-            </ul>
-          </div>
-        `
-        : '';
-
-      const tagsHtml = (v.tags && v.tags.length > 0)
-        ? `
-          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap gap-1.5">
-            ${v.tags.map(tag => `
-              <button
-                type="button"
-                onclick="searchByTag('${escapeHtml(tag)}')"
-                class="px-2 py-0.5 bg-canvas hover:bg-obsidian hover:text-white text-slate-600 font-mono text-[11px] transition rounded-none"
-              >${escapeHtml(tag)}</button>
-            `).join('')}
-          </div>
-        `
-        : '';
-
-      return `
-        <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition-colors fade-in rounded-none">
-          <div class="grid grid-cols-1 lg:grid-cols-12">
-            <div class="lg:col-span-5 bg-obsidian flex flex-col justify-between">
-              ${mediaHtml}
-              <div class="px-4 py-2.5 bg-carbon text-white/60 font-mono text-[10px] tracking-[0.14em] uppercase flex items-center justify-between border-t border-white/10">
-                <span>LOC // ${escapeHtml(v.location || 'ENOSHIMA')}</span>
-                <span>${escapeHtml(v.year)}</span>
-              </div>
-            </div>
-
-            <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs font-semibold text-obsidian">${formatDateTech(v.date)}</span>
-                    <span class="text-slate-300">/</span>
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 border ${wind.accent}">
-                      ${escapeHtml(wind.short)}${v.windDetail ? ' · ' + escapeHtml(v.windDetail) : ''}
-                    </span>
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 bg-obsidian text-white">
-                      ${escapeHtml(cat.label)}
-                    </span>
-                  </div>
-
-                  ${admin ? `
-                    <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
-                      <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
-                      <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
-                    </div>
-                  ` : ''}
-                </div>
-
-                <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
-                  ${escapeHtml(displayTitle)}
-                </h3>
-
-                ${timestampsHtml}
-
-                ${v.memo ? `
-                  <div class="mt-4">
-                    <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400 mb-1">DEBRIEF NOTES</p>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(v.memo)}</p>
-                  </div>
-                ` : ''}
-              </div>
-
+      const comments = state.videoComments
+        .filter(c => c.videoId === v.id)
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      const isCommentsOpen = !!state.openComments[v.id];
+      const isPostingThis = state.postingCommentVideoId === v.id;
+// ... existing code ... -->
               ${tagsHtml}
             </div>
+          </div>
+
+          <!-- 動画ごとの全員共有コメント欄（折りたたみ式・タイムスタンプ頭出し対応） -->
+          <div class="border-t border-slate-200 bg-canvas/60">
+            <button
+              type="button"
+              onclick="toggleVideoComments('${escapeHtml(v.id)}')"
+              class="w-full px-5 py-2.5 flex items-center justify-between text-left hover:bg-canvas transition focus:outline-none"
+            >
+              <div class="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase text-obsidian">
+                <svg class="w-3.5 h-3.5 text-nsblue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="square" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                </svg>
+                <span>TEAM COMMENTS</span>
+                <span class="px-1.5 py-0.5 text-[10px] ${comments.length > 0 ? 'bg-obsidian text-white' : 'bg-slate-200 text-slate-600'}">
+                  ${comments.length}
+                </span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-500">${isCommentsOpen ? 'CLOSE −' : 'OPEN / POST +'}</span>
+            </button>
+
+            ${isCommentsOpen ? `
+              <div class="px-5 pb-5 pt-2 border-t border-slate-200 space-y-4 fade-in">
+                ${comments.length > 0 ? `
+                  <div class="space-y-2.5">
+                    ${comments.map(c => {
+                      const refSec = c.timestampRef ? extractTimestampSeconds(c.timestampRef) : null;
+                      return `
+                        <div class="bg-white border border-slate-200 p-3.5 space-y-1.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                              <span class="font-mono text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 ${c.role === 'admin' ? 'bg-obsidian text-white' : 'bg-canvas border border-slate-300 text-obsidian'} font-semibold">
+                                ${escapeHtml(c.author || 'MEMBER')}
+                              </span>
+                              ${refSec !== null ? `
+                                <button
+                                  type="button"
+                                  onclick="seekVideo('${escapeHtml(v.id)}', ${refSec})"
+                                  class="font-mono text-[10px] font-semibold text-nsblue hover:bg-obsidian hover:text-white px-1.5 py-0.5 border border-nsblue/40 hover:border-obsidian transition"
+                                  title="この秒数から再生"
+                                >@ ${escapeHtml(c.timestampRef)}</button>
+                              ` : ''}
+                              <span class="font-mono text-[10px] text-slate-400">${escapeHtml(c.createdAt || '')}</span>
+                            </div>
+                            ${admin ? `
+                              <button type="button" onclick="openDeleteVideoCommentModal('${escapeHtml(c.id)}')" class="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-400 hover:text-signal transition">DEL</button>
+                            ` : ''}
+                          </div>
+                          <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(c.comment)}</p>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : `
+                  <p class="text-xs text-slate-500">まだコメントはありません。気づきやアドバイスを残しましょう。</p>
+                `}
+
+                <form onsubmit="submitVideoComment(event, '${escapeHtml(v.id)}')" class="bg-white border border-slate-200 p-3.5 space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-4">
+                      <input
+                        id="vc-author-${escapeHtml(v.id)}"
+                        type="text"
+                        value="${escapeHtml(state.chatAuthorName)}"
+                        placeholder="名前 / 艇番（任意）"
+                        ${isPostingThis ? 'disabled' : ''}
+                        class="w-full px-3 py-2 border border-slate-300 text-xs focus:outline-none focus:border-obsidian rounded-none"
+                      />
+                    </div>
+                    <div class="sm:col-span-3">
+                      <input
+                        id="vc-ts-${escapeHtml(v.id)}"
+                        type="text"
+                        placeholder="時刻 例: 01:25"
+                        ${isPostingThis ? 'disabled' : ''}
+                        class="w-full px-3 py-2 border border-slate-300 font-mono text-xs focus:outline-none focus:border-obsidian rounded-none"
+                      />
+                    </div>
+                    <div class="sm:col-span-5 flex gap-2">
+                      <input
+                        id="vc-body-${escapeHtml(v.id)}"
+                        type="text"
+                        required
+                        placeholder="コメント・気づきを入力..."
+                        ${isPostingThis ? 'disabled' : ''}
+                        class="flex-1 px-3 py-2 border border-slate-300 text-xs focus:outline-none focus:border-obsidian rounded-none"
+                      />
+                      <button
+                        type="submit"
+                        ${isPostingThis ? 'disabled' : ''}
+                        class="px-4 py-2 bg-obsidian hover:bg-nsblue disabled:opacity-50 text-white font-display text-xs tracking-[0.14em] uppercase font-bold transition rounded-none shrink-0"
+                      >
+                        ${isPostingThis ? '...' : 'POST'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            ` : ''}
           </div>
         </article>
       `;
@@ -2644,293 +1907,76 @@
     // ==========================================
     // 11. モーダル操作（すべて管理者権限チェック付き）
     // ==========================================
-    function openVideoModal(editId = null) {
-      if (!isAdmin()) return;
-      const modal = document.getElementById('videoModal');
-      const form = document.getElementById('videoForm');
-      form.reset();
+    async function autoFillYouTubeTitle(forceOverwrite = false) {
+      const urlEl = document.getElementById('fUrl');
+      const titleEl = document.getElementById('fTitle');
+      const btn = document.getElementById('fetchTitleBtn');
+      if (!urlEl || !titleEl) return;
 
-      if (editId) {
-        const v = state.videos.find(item => item.id === editId);
-        if (!v) return;
-        document.getElementById('videoModalTitle').textContent = 'EDIT VIDEO ENTRY';
-        document.getElementById('videoId').value = v.id;
-        document.getElementById('fTitle').value = cleanTitle(v.title) || '';
-        document.getElementById('fUrl').value = v.url || '';
-        document.getElementById('fDate').value = v.date || '';
-        document.getElementById('fYear').value = v.year || '2026年度';
-        document.getElementById('fLocation').value = v.location || '';
-        document.getElementById('fCategory').value = v.category || 'session';
-        document.getElementById('fWindRange').value = v.windRange || 'medium';
-        document.getElementById('fWindDetail').value = v.windDetail || '';
-        document.getElementById('fTimestamps').value = (v.timestamps || []).join('\n');
-        document.getElementById('fMemo').value = v.memo || '';
-        document.getElementById('fTags').value = (v.tags || []).join(' ');
-      } else {
-        document.getElementById('videoModalTitle').textContent = 'ADD NEW VIDEO';
-        document.getElementById('videoId').value = '';
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        document.getElementById('fDate').value = `${yyyy}-${mm}-${dd}`;
-        document.getElementById('fLocation').value = '江の島・湘南港';
+      const url = urlEl.value.trim();
+      if (!url) return;
+      if (!forceOverwrite && titleEl.value.trim()) return;
+      if (!parseYouTubeUrl(url)) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'LOADING...';
       }
 
-      modal.classList.remove('hidden');
-    }
+      try {
+        let fetchedTitle = '';
 
-    function closeVideoModal() { document.getElementById('videoModal').classList.add('hidden'); }
-
-    async function saveVideo(event) {
-      event.preventDefault();
-      if (!isAdmin()) return;
-      const id = document.getElementById('videoId').value;
-      const rawTags = document.getElementById('fTags').value
-        .split(/[\s,、]+/)
-        .map(t => t.trim())
-        .filter(Boolean)
-        .map(t => (t.startsWith('#') ? t : `#${t}`));
-
-      const rawTimestamps = document.getElementById('fTimestamps').value
-        .split('\n')
-        .map(l => l.trim())
-        .filter(Boolean);
-
-      const record = {
-        id: id || `v-${Date.now()}`,
-        title: document.getElementById('fTitle').value.trim(),
-        url: document.getElementById('fUrl').value.trim(),
-        date: document.getElementById('fDate').value,
-        year: document.getElementById('fYear').value,
-        location: document.getElementById('fLocation').value.trim() || '江の島・湘南港',
-        category: document.getElementById('fCategory').value,
-        windRange: document.getElementById('fWindRange').value,
-        windDetail: document.getElementById('fWindDetail').value.trim(),
-        timestamps: rawTimestamps,
-        memo: document.getElementById('fMemo').value.trim(),
-        tags: Array.from(new Set(rawTags))
-      };
-
-      if (id) {
-        const idx = state.videos.findIndex(v => v.id === id);
-        if (idx !== -1) state.videos[idx] = record;
-      } else {
-        state.videos.unshift(record);
-        state.openAccordions[getYearMonthKey(record.date)] = true;
-      }
-
-      persistData();
-      closeVideoModal();
-      render();
-
-      if (isSheetEnabled()) {
-        const ok = await pushToSheet({ action: 'upsertVideo', video: record }, 'SAVING TO GOOGLE SHEETS...');
-        if (ok) showToast(id ? 'UPDATED IN SHEETS' : 'SAVED TO SHEETS', 'success');
-      } else {
-        showToast(id ? 'ENTRY UPDATED' : 'NEW ENTRY ADDED', 'success');
-      }
-    }
-
-    function openPlaylistModal(year) {
-      if (!isAdmin()) return;
-      const pl = state.playlists[year] || { title: `${year} 限定公開再生リスト`, url: '' };
-      document.getElementById('plYear').value = year;
-      document.getElementById('plYearLabel').textContent = year;
-      document.getElementById('plTitle').value = pl.title || '';
-      document.getElementById('plUrl').value = pl.url || '';
-      document.getElementById('playlistModal').classList.remove('hidden');
-    }
-
-    function closePlaylistModal() { document.getElementById('playlistModal').classList.add('hidden'); }
-
-    async function savePlaylist(event) {
-      event.preventDefault();
-      if (!isAdmin()) return;
-      const year = document.getElementById('plYear').value;
-      const plObj = {
-        title: document.getElementById('plTitle').value.trim(),
-        url: document.getElementById('plUrl').value.trim()
-      };
-      state.playlists[year] = plObj;
-      persistData();
-      closePlaylistModal();
-      render();
-
-      if (isSheetEnabled()) {
-        const ok = await pushToSheet({ action: 'upsertPlaylist', year, playlist: plObj }, 'SAVING PLAYLIST TO SHEETS...');
-        if (ok) showToast('PLAYLIST SAVED TO SHEETS', 'success');
-      } else {
-        showToast('PLAYLIST SAVED', 'success');
-      }
-    }
-
-    function openDeleteConfirmModal(videoId) {
-      if (!isAdmin()) return;
-      const v = state.videos.find(item => item.id === videoId);
-      if (!v) return;
-      showConfirmModal(
-        '動画を削除しますか？',
-        `「${cleanTitle(v.title)}」をアーカイブから削除します。${isSheetEnabled() ? 'Googleスプレッドシートからも削除されます。' : ''}この操作は取り消せません。`,
-        async () => {
-          state.videos = state.videos.filter(item => item.id !== videoId);
-          persistData();
-          render();
-          if (isSheetEnabled()) {
-            const ok = await pushToSheet({ action: 'deleteVideo', id: videoId }, 'DELETING FROM GOOGLE SHEETS...');
-            if (ok) showToast('DELETED FROM SHEETS', 'info');
-          } else {
-            showToast('ENTRY DELETED', 'info');
+        // 1. GAS連携時はGAS経由（CORSなし・限定公開動画にも対応）
+        if (isSheetEnabled()) {
+          const res = await fetch(SHEET_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'fetchYouTubeTitle', url })
+          });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.status === 'ok' && json.title) fetchedTitle = json.title;
           }
         }
-      );
-    }
 
-    function openResetConfirmModal() {
-      if (!isAdmin()) return;
-      showConfirmModal(
-        'サンプルデータに戻しますか？',
-        'ブラウザ内のキャッシュを初期サンプルデータに戻します。（スプレッドシート連携中はSYNCで再取得できます）',
-        () => {
-          state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
-          state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
-          persistData();
-          render();
-          showToast('DEMO DATA RESTORED', 'info');
+        // 2. フォールバック：公開oEmbedプロキシ
+        if (!fetchedTitle) {
+          const oRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
+          if (oRes.ok) {
+            const oJson = await oRes.json();
+            if (oJson && oJson.title) fetchedTitle = oJson.title;
+          }
         }
-      );
+
+        if (fetchedTitle) {
+          titleEl.value = fetchedTitle;
+          showToast('YOUTUBE TITLE FETCHED', 'success');
+        } else if (forceOverwrite) {
+          showToast('タイトルを自動取得できませんでした（手動で入力してください）', 'info');
+        }
+      } catch (err) {
+        if (forceOverwrite) showToast('タイトル取得に失敗しました', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'AUTO TITLE';
+        }
+      }
     }
 
-    function showConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      state.confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      state.confirmCallback = null;
-    }
-
-    document.getElementById('confirmOkBtn').addEventListener('click', () => {
-      if (typeof state.confirmCallback === 'function') state.confirmCallback();
-      closeConfirmModal();
-    });
-
-    // ==========================================
-    // 12. JSONエクスポート / インポート（管理者専用）
-    // ==========================================
-    function exportData() {
-      if (!isAdmin()) return;
-      try {
-        const payload = {
-          app: 'TAKA_LOG_Sailing_Archive',
-          exportedAt: new Date().toISOString(),
+    function openVideoModal(editId = null) {
+// ... existing code ... -->
           videos: state.videos,
           playlists: state.playlists,
           weatherLogs: state.weatherLogs,
-          weatherChats: state.weatherChats
+          weatherChats: state.weatherChats,
+          videoComments: state.videoComments
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `taka_log_videos_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('EXPORTED JSON', 'success');
-      } catch (err) {
-        showToast('エクスポートに失敗しました', 'error');
-      }
-    }
-
-    function importData(event) {
-      if (!isAdmin()) return;
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.videos)) throw new Error('Invalid JSON');
-          state.videos = data.videos;
-          if (data.playlists && typeof data.playlists === 'object') state.playlists = data.playlists;
+// ... existing code ... -->
           if (Array.isArray(data.weatherLogs)) state.weatherLogs = data.weatherLogs;
           if (Array.isArray(data.weatherChats)) state.weatherChats = data.weatherChats;
+          if (Array.isArray(data.videoComments)) state.videoComments = data.videoComments;
           persistData();
           render();
-          showToast(`IMPORTED ${state.videos.length} VIDEOS`, 'success');
-        } catch (err) {
-          showToast('JSONファイルの読み込みに失敗しました', 'error');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
-    // 13. トースト通知
-    // ==========================================
-    // 13. トースト通知（エラー時は自動消去せず✕ボタンで手動クローズ）
-    // ==========================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const border = type === 'success' ? 'border-l-nsblue' : type === 'error' ? 'border-l-signal' : 'border-l-white';
-      const el = document.createElement('div');
-
-      if (type === 'error') {
-        el.className = `max-w-md w-[calc(100vw-3rem)] max-h-[70vh] flex flex-col bg-obsidian text-white border border-signal/60 border-l-4 ${border} shadow-2xl fade-in pointer-events-auto`;
-        el.innerHTML = `
-          <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0 bg-carbon">
-            <p class="font-mono text-[10px] tracking-[0.18em] uppercase text-signal font-bold">ERROR // CLICK × TO CLOSE</p>
-            <button type="button" class="toast-close-btn p-1 text-white/70 hover:text-white transition shrink-0" aria-label="閉じる">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/>
-              </svg>
-            </button>
-          </div>
-          <div class="px-4 py-3 overflow-y-auto flex-1 min-h-0">
-            <p class="font-mono text-xs leading-relaxed text-white/95 break-words select-text whitespace-pre-wrap">${escapeHtml(message)}</p>
-          </div>
-          <div class="px-4 py-2.5 border-t border-white/10 flex items-center justify-end gap-2 shrink-0 bg-carbon/60">
-            <button type="button" class="toast-copy-btn px-2.5 py-1 border border-white/25 hover:border-white hover:bg-white hover:text-obsidian font-mono text-[10px] tracking-[0.12em] uppercase transition">
-              COPY ERROR
-            </button>
-            <button type="button" class="toast-close-btn-footer px-2.5 py-1 bg-signal/90 hover:bg-signal text-white font-mono text-[10px] tracking-[0.12em] uppercase transition">
-              CLOSE
-            </button>
-          </div>
-        `;
-        el.querySelector('.toast-close-btn').addEventListener('click', () => el.remove());
-        el.querySelector('.toast-close-btn-footer').addEventListener('click', () => el.remove());
-
-        const copyBtn = el.querySelector('.toast-copy-btn');
-        copyBtn.addEventListener('click', () => {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(message).then(() => {
-              copyBtn.textContent = 'COPIED';
-            }).catch(() => {});
-          }
-        });
-        container.appendChild(el);
-        return;
-      }
-
-      el.className = `px-4 py-3 bg-obsidian text-white border border-white/15 border-l-4 ${border} font-mono text-[11px] tracking-[0.14em] uppercase shadow-2xl fade-in pointer-events-auto`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 250);
-      }, 2400);
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
-</body>
-</html>
+// ... existing code ... -->
