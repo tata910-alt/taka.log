@@ -715,6 +715,9 @@
     const STORAGE_KEY_VIDEOS = 'taka_log_archive_videos_v1';
     const STORAGE_KEY_PLAYLISTS = 'taka_log_archive_playlists_v1';
     const STORAGE_KEY_WEATHER = 'taka_log_archive_weather_v1';
+    const STORAGE_KEY_WEATHER_CHATS = 'taka_log_archive_weather_chats_v1';
+    const STORAGE_KEY_CHAT_AUTHOR = 'taka_log_chat_author_v1';
+
     const CATEGORY_META = {
       session:  { code: '01', en: 'FULL SESSION',      label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
       basic:    { code: '02', en: 'BASIC MANEUVERS',   label: '基本動作', sub: 'タック・ジャイブ・動作チェック' },
@@ -770,42 +773,6 @@
         ],
         memo: 'ロールを入れた後の起こしがワンテンポ早くなると失速が減る。02:40のタックはバウの落ち方が理想的なので次回もこのリズムを意識する。',
         tags: ['#スナイプ', '#タック', '#中風', '#動作チェック', '#江の島']
-      },
-      {
-        id: 'v-sample-2',
-        title: '強風下りパンピング＆波乗りコントロール（レース・コース練習）',
-        url: '',
-        date: '2026-11-08',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'race',
-        windRange: 'strong',
-        windDetail: '9.0 m/s SSW',
-        timestamps: [
-          '00:50 ブローに合わせた1パンピング＋波乗り開始',
-          '02:10 下マークアプローチのポール回収タイミング',
-          '03:30 強風ジャイブ時のメインシート引き込み'
-        ],
-        memo: '波の斜面に合わせた重心移動ができているときは一気に艇速が伸びている。ジャイブ直前のバング調整を忘れないように。',
-        tags: ['#スナイプ', '#強風', '#下りパンピング', '#マーク回航', '#ジャイブ']
-      },
-      {
-        id: 'v-sample-3',
-        title: '【コーチング参考】基本のタック・ジャイブ＆ポジショニング確認',
-        url: '',
-        date: '2026-10-25',
-        year: '2026年度',
-        location: '江の島・湘南港',
-        category: 'freshman',
-        windRange: 'light',
-        windDetail: '3.5 m/s NE',
-        timestamps: [
-          '00:20 クルー・スキッパーの基本着座位置（微風〜軽風）',
-          '01:45 声掛けからシートリリースまでの手順',
-          '03:15 反省点：体の移動が遅れてアンヒールしたシーン'
-        ],
-        memo: '動作の速さよりも「船を揺らさずにスムーズに移動すること」を意識した日の記録。自分のベースラインとして見返す用。',
-        tags: ['#コーチング', '#スナイプ', '#タック', '#ジャイブ', '#参考']
       }
     ];
 
@@ -820,7 +787,7 @@
         id: 'w-sample-1',
         date: '2026-11-15',
         amedasCsv: '時,気温,風速,風向\n9,15.2,3.4,北北西\n10,16.5,2.8,北\n11,17.8,1.5,北東\n12,18.4,3.8,南東\n13,18.9,5.2,南南東\n14,18.5,6.0,南西\n15,17.6,6.4,南西\n16,16.2,5.8,西南西',
-        report: '### 1. 【アメダス実測データ】\n午前中は北系のオフショアが弱まり、11時台にカーム（転換期）を挟んだ後、12時から南東のシーブリーズが進入。午後は南西へヴィアしながら6m/s前後までビルドアップした。\n\n### 2. 【風向推移の概要】\n- **09:00〜11:00**: 北北西〜北の陸風（3.4m/s → 1.5m/sへ減衰）\n- **11:00〜12:00**: 海陸風の転換期（風の穴が発生）\n- **12:00〜16:00**: 南東から海風が入り、南南東→南西へ右回り（ヴィア）しながら6.4m/sまで上昇\n\n### 3. 【気象メカニズムの考察】\n- 日中の陸面昇温により、午前中の北寄り傾度風と海風前線が11時頃に相殺され一時的な無風帯を形成した。\n- 三浦半島側の地形効果により海風は南東から先行進入し、午後にかけてコリオリ力と相模湾の海風循環が発達したことで南西方向へ順調にヴィアした。\n\n### 4. 【ヨット競技における戦略的示唆】\n- **午前（オフショア）**: 左海面（陸側）からのブローとシフティな振れを拾う展開。大きな振れに素早くタックを合わせる判断が重要。\n- **午後（シーブリーズ）**: 継続的な右回り（ヴィア）が入るため、**右海面（沖・西寄り）**が圧倒的に有利。下マーク回航後は早めにスターボードで右へ伸ばすコース取りが有効である。',
+        report: '### 1. 【アメダス実測データ】\n午前中は北系のオフショアが弱まり、11時台にカーム（転換期）を挟んだ後、12時から南東のシーブリーズが進入。午後は南西へヴィアしながら6m/s前後までビルドアップした。\n\n### 2. 【風向推移の概要】\n- **09:00〜11:00**: 北北西〜北の陸風（3.4m/s → 1.5m/sへ減衰）\n- **11:00〜12:00**: 海陸風の転換期（風の穴が発生）\n- **12:00〜16:00**: 南東から海風が入り、南南東→南西へ右回り（ヴィア）しながら6.4m/sまで上昇\n\n### 3. 【ウィンドストラテジーに基づく気象メカニズム考察】\n- **境界層と摩擦角**: 午前のオフショアは上空傾度風に対し地上摩擦で左へ振れていたが、ブロー降下時は上空風向側へ右回り（ヴィア）する特性が見られた。\n- **シーブリーズ前線とコリオリ力**: 日中の陸面昇温により11時頃に傾度風と海風前線が相殺（カーム帯）。三浦半島側の地形収束で南東から先行進入した海風が、コリオリ力により午後にかけて南西へ順調にパーシステント・ヴィアした。\n\n### 4. 【ヨット競技における戦略的示唆】\n- **午前（オフショア）**: 左海面（陸側）からのブローとオシレーション振れを拾う展開。大きな振れに素早くタックを合わせる判断が重要。\n- **午後（シーブリーズ）**: 継続的な右回り（パーシステント・ヴィア）が入るため、**右海面（沖・西寄り）**が圧倒的に有利。下マーク回航後は早めにスターボードで右へ伸ばすコース取りが有効である。',
         mapUrls: [],
         docUrl: ''
       }
@@ -834,9 +801,12 @@
       videos: [],
       playlists: {},
       weatherLogs: [],
+      weatherChats: [],
       selectedWeatherId: null,
       weatherDateInput: '',
       isAnalyzingWeather: false,
+      isSendingChat: false,
+      chatAuthorName: '',
       activeTab: 'home',
       menuFilter: 'all',
       yearFilter: '2026年度',
@@ -918,6 +888,7 @@
         localStorage.setItem(STORAGE_KEY_VIDEOS, JSON.stringify(state.videos));
         localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(state.playlists));
         localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(state.weatherLogs));
+        localStorage.setItem(STORAGE_KEY_WEATHER_CHATS, JSON.stringify(state.weatherChats));
       } catch (err) {
         console.warn('localStorage save failed:', err);
       }
@@ -944,6 +915,9 @@
             state.selectedWeatherId = sortedW[0].id;
           }
         }
+        if (Array.isArray(data.weatherChats)) {
+          state.weatherChats = data.weatherChats;
+        }
 
         const months = getUniqueMonthsForYear(state.yearFilter);
         if (months.length > 0 && !Object.keys(state.openAccordions).some(k => months.includes(k) && state.openAccordions[k])) {
@@ -963,8 +937,8 @@
       }
     }
 
-    async function pushToSheet(payload, progressText = 'SAVING TO GOOGLE SHEETS...') {
-      if (!isAdmin()) return false;
+    async function pushToSheet(payload, progressText = 'SAVING TO GOOGLE SHEETS...', allowViewer = false) {
+      if (!allowViewer && !isAdmin()) return false;
       if (!isSheetEnabled()) return true;
       setSyncProgress(true, progressText);
       try {
@@ -976,10 +950,10 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const result = await res.json();
         if (result.status !== 'ok') throw new Error(result.message || 'Unknown GAS error');
-        return true;
+        return result;
       } catch (err) {
         console.error('Sheet push failed:', err);
-        showToast('スプレッドシートへの保存に失敗しました', 'error');
+        showToast(`通信エラー: ${err.message}`, 'error');
         return false;
       } finally {
         setSyncProgress(false);
@@ -1350,10 +1324,16 @@
 
         const savedWeather = localStorage.getItem(STORAGE_KEY_WEATHER);
         state.weatherLogs = savedWeather ? JSON.parse(savedWeather) : JSON.parse(JSON.stringify(DEFAULT_WEATHER_LOGS));
+
+        const savedChats = localStorage.getItem(STORAGE_KEY_WEATHER_CHATS);
+        state.weatherChats = savedChats ? JSON.parse(savedChats) : [];
+
+        state.chatAuthorName = localStorage.getItem(STORAGE_KEY_CHAT_AUTHOR) || '';
       } catch (err) {
         state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
         state.playlists = JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
         state.weatherLogs = JSON.parse(JSON.stringify(DEFAULT_WEATHER_LOGS));
+        state.weatherChats = [];
       }
 
       if (state.weatherLogs.length > 0) {
@@ -1480,7 +1460,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    // スプレッドシートの日付自動変換で混入する「00:00:00 GMT+0900 (日本標準時)」を自動で綺麗に整形
     function cleanTitle(rawTitle) {
       if (!rawTitle) return '';
       let s = String(rawTitle).trim();
@@ -1784,7 +1763,6 @@
         : '';
 
       return `
-        <!-- ホーム：写真クロスフェード・スライドショーヒーロー（薄めのシェード） -->
         <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
           <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
             ${slidesHtml}
@@ -1807,8 +1785,8 @@
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   EXPLORE DRILLS
                 </button>
-                <button onclick="switchTab('wind')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-                  BY WIND CONDITIONS
+                <button onclick="switchTab('weather')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+                  WEATHER STRATEGY
                 </button>
               </div>
               ${indicatorsHtml}
@@ -2105,11 +2083,24 @@
     }
 
     // ==========================================
-    // 10-B. 気象分析（WEATHER LOG）ビュー＆GAS連携
+    // 10-B. 気象分析（WEATHER LOG）＆全員共有AIチャット
     // ==========================================
     function selectWeatherLog(id) {
       state.selectedWeatherId = id;
       render();
+    }
+
+    function parseMapEntry(entry, idx) {
+      const defaultHours = ['06:00 JST', '09:00 JST', '12:00 JST', '15:00 JST', '18:00 JST'];
+      if (entry && typeof entry === 'object') {
+        return { label: entry.label || defaultHours[idx] || `MAP ${idx + 1}`, url: entry.url || '' };
+      }
+      const str = String(entry || '').trim();
+      if (str.includes('|http')) {
+        const splitIdx = str.indexOf('|http');
+        return { label: str.slice(0, splitIdx).trim(), url: str.slice(splitIdx + 1).trim() };
+      }
+      return { label: defaultHours[idx] || `MAP ${idx + 1}`, url: str };
     }
 
     function renderAmedasTable(csvText) {
@@ -2193,7 +2184,7 @@
       state.weatherDateInput = targetDate;
       state.isAnalyzingWeather = true;
       render();
-      setSyncProgress(true, `ANALYZING ${targetDate} (AMEDAS + WEATHER MAP + GEMINI AI)...`);
+      setSyncProgress(true, `ANALYZING ${targetDate} (AMEDAS + 06-18H MAPS + GEMINI AI)...`);
 
       try {
         const res = await fetch(SHEET_API_URL.trim(), {
@@ -2227,6 +2218,66 @@
       }
     }
 
+    async function sendWeatherChat(event, targetDate) {
+      event.preventDefault();
+      if (state.isSendingChat) return;
+      if (!isSheetEnabled()) {
+        showToast('スプレッドシート連携（SHEET_API_URL）が必要です', 'error');
+        return;
+      }
+
+      const authorInput = document.getElementById('weatherChatAuthor');
+      const questionInput = document.getElementById('weatherChatQuestion');
+      const question = questionInput ? questionInput.value.trim() : '';
+      if (!question) return;
+
+      const defaultAuthor = isAdmin() ? 'TAKA (ADMIN)' : 'MEMBER';
+      const author = (authorInput && authorInput.value.trim()) ? authorInput.value.trim() : defaultAuthor;
+      state.chatAuthorName = authorInput ? authorInput.value.trim() : '';
+      try { localStorage.setItem(STORAGE_KEY_CHAT_AUTHOR, state.chatAuthorName); } catch (e) {}
+
+      state.isSendingChat = true;
+      render();
+      setSyncProgress(true, 'ASKING GEMINI METEOROLOGY AI...');
+
+      try {
+        const result = await pushToSheet({
+          action: 'askWeatherChat',
+          date: targetDate,
+          author: author,
+          role: state.role || 'viewer',
+          question: question
+        }, 'ASKING GEMINI METEOROLOGY AI...', true);
+
+        if (result && result.chat) {
+          state.weatherChats.push(result.chat);
+          persistData();
+          showToast('AI ANSWER POSTED & SHARED', 'success');
+        }
+      } finally {
+        state.isSendingChat = false;
+        setSyncProgress(false);
+        render();
+      }
+    }
+
+    function openDeleteWeatherChatModal(chatId) {
+      if (!isAdmin()) return;
+      showConfirmModal(
+        'このチャット履歴を削除しますか？',
+        '選択した質問とAI回答をスプレッドシートから削除します。',
+        async () => {
+          state.weatherChats = state.weatherChats.filter(c => c.id !== chatId);
+          persistData();
+          render();
+          if (isSheetEnabled()) {
+            const ok = await pushToSheet({ action: 'deleteWeatherChat', id: chatId }, 'DELETING CHAT...');
+            if (ok) showToast('CHAT DELETED', 'info');
+          }
+        }
+      );
+    }
+
     function openDeleteWeatherConfirmModal(weatherId) {
       if (!isAdmin()) return;
       const w = state.weatherLogs.find(item => item.id === weatherId);
@@ -2254,6 +2305,9 @@
       const sortedLogs = [...state.weatherLogs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const activeLog = sortedLogs.find(w => w.id === state.selectedWeatherId) || sortedLogs[0] || null;
       const linkedVideos = activeLog ? state.videos.filter(v => v.date === activeLog.date) : [];
+      const dayChats = activeLog
+        ? state.weatherChats.filter(c => c.date === activeLog.date).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''))
+        : [];
 
       const adminAnalyzerHtml = admin ? `
         <div class="bg-obsidian text-white p-5 sm:p-6 border border-white/15">
@@ -2261,10 +2315,10 @@
             <div>
               <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">ADMIN // AUTOMATED METEOROLOGY AI</p>
               <h3 class="font-display text-xl tracking-[0.08em] uppercase font-bold mt-0.5">
-                辻堂アメダス＋天気図 自動取得＆AI戦略分析
+                辻堂アメダス＋天気図（06〜18時）自動取得＆AI戦略分析
               </h3>
               <p class="text-xs text-white/60 mt-1">
-                練習日を選んで実行すると、気象庁データと天気図を自動取得し、Gemini AIが相模湾の風向推移と戦略レポートを生成・保存します。
+                練習日を選んで実行すると、気象庁データと6・9・12・15・18時の天気図を自動取得し、『ウィンドストラテジー』理論に基づきGemini AIが戦略レポートを生成・保存します。
               </p>
             </div>
             <form onsubmit="runWeatherAnalysis(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
@@ -2290,12 +2344,16 @@
         </div>
       ` : '';
 
+      const parsedMaps = activeLog && Array.isArray(activeLog.mapUrls)
+        ? activeLog.mapUrls.map((entry, idx) => parseMapEntry(entry, idx)).filter(m => m.url)
+        : [];
+
       const detailHtml = activeLog ? `
         <div class="space-y-8">
           <div class="bg-white border border-slate-200">
             <div class="px-6 py-4 bg-canvas border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">SAGAMI BAY // TSUJIDO AMEDAS + GEMINI AI</p>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">SAGAMI BAY // WIND STRATEGY + TSUJIDO AMEDAS</p>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] text-obsidian mt-0.5">
                   ${formatDateTech(activeLog.date)} 気象戦略レポート
                 </h3>
@@ -2315,7 +2373,7 @@
             </div>
 
             <div class="p-6 space-y-8">
-              <!-- アメダス実測テーブル -->
+              <!-- 01: アメダス実測テーブル -->
               ${activeLog.amedasCsv ? `
                 <div class="space-y-3">
                   <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">01 // TSUJIDO AMEDAS OBSERVATION (09:00 - 16:00)</p>
@@ -2323,27 +2381,139 @@
                 </div>
               ` : ''}
 
-              <!-- AI戦略レポート本文 -->
+              <!-- 02: AI戦略レポート本文 -->
               <div class="space-y-2 border-t border-slate-200 pt-6">
-                <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">02 // AI METEOROLOGICAL STRATEGY REPORT</p>
+                <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">02 // WIND STRATEGY AI REPORT</p>
                 <div class="pt-1">
                   ${formatWeatherMarkdown(activeLog.report)}
                 </div>
               </div>
 
-              <!-- 天気図ギャラリー -->
-              ${(activeLog.mapUrls && activeLog.mapUrls.length > 0) ? `
-                <div class="space-y-3 border-t border-slate-200 pt-6">
-                  <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">03 // JMA SURFACE WEATHER MAPS</p>
+              <!-- 03: 天気図ギャラリー（6時・9時・12時・15時・18時） -->
+              <div class="space-y-3 border-t border-slate-200 pt-6">
+                <div class="flex items-center justify-between">
+                  <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">03 // JMA SURFACE WEATHER MAPS (06:00 - 18:00 JST)</p>
+                  <span class="font-mono text-[10px] text-slate-400">クリックで拡大表示</span>
+                </div>
+                ${parsedMaps.length > 0 ? `
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    ${activeLog.mapUrls.map((url, idx) => `
-                      <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="block border border-slate-200 hover:border-obsidian transition bg-canvas p-2">
-                        <img src="${escapeHtml(url)}" alt="Weather Map ${idx + 1}" class="w-full h-auto object-contain" loading="lazy" />
+                    ${parsedMaps.map((m, idx) => `
+                      <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="group block border border-slate-200 hover:border-obsidian transition bg-white">
+                        <div class="px-3 py-1.5 bg-obsidian text-white font-mono text-[10px] tracking-[0.16em] uppercase flex items-center justify-between">
+                          <span>${escapeHtml(m.label)}</span>
+                          <span class="text-white/50 group-hover:text-white transition">ZOOM ↗</span>
+                        </div>
+                        <div class="p-2 bg-canvas">
+                          <img src="${escapeHtml(m.url)}" alt="Weather Map ${escapeHtml(m.label)}" class="w-full h-auto object-contain" loading="lazy" />
+                        </div>
                       </a>
                     `).join('')}
                   </div>
+                ` : `
+                  <div class="border border-dashed border-slate-300 bg-canvas p-5 text-xs text-slate-500">
+                    この日の天気図データはありません（気象庁サーバーの公開期間外・または取得対象外の日付です）。
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <!-- 04: 全員共有 AI気象ディスカッション（チャット） -->
+          <div class="bg-white border border-slate-200">
+            <div class="px-6 py-4 bg-obsidian text-white flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">04 // SHARED AI DISCUSSION</p>
+                <h3 class="font-display text-xl tracking-[0.08em] uppercase font-bold mt-0.5">
+                  気象・戦略 Q&amp;A チャット（全員共有）
+                </h3>
+              </div>
+              <span class="font-mono text-[10px] tracking-[0.14em] uppercase border border-white/25 px-2.5 py-1 text-white/75">
+                ${dayChats.length} THREADS
+              </span>
+            </div>
+
+            <div class="p-6 space-y-6">
+              <p class="text-xs text-slate-600 leading-relaxed">
+                この日の風向推移やコース取りで疑問に思ったこと・自分の仮説を送ると、当日のアメダス・レポート・『ウィンドストラテジー』理論を踏まえて Gemini AI が自動回答します。やり取りは全員で共有されます。
+              </p>
+
+              <!-- チャット履歴 -->
+              <div class="space-y-5">
+                ${dayChats.length > 0 ? dayChats.map(c => `
+                  <div class="border border-slate-200 bg-canvas/50 fade-in">
+                    <!-- ユーザーの質問・考察 -->
+                    <div class="p-4 sm:p-5 bg-white border-b border-slate-200">
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 bg-obsidian text-white font-semibold">
+                            ${escapeHtml(c.author || 'MEMBER')}
+                          </span>
+                          <span class="font-mono text-[10px] text-slate-400">${escapeHtml(c.createdAt || '')}</span>
+                        </div>
+                        ${admin ? `
+                          <button type="button" onclick="openDeleteWeatherChatModal('${escapeHtml(c.id)}')" class="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-400 hover:text-signal transition">
+                            DEL
+                          </button>
+                        ` : ''}
+                      </div>
+                      <p class="text-xs sm:text-sm text-obsidian font-medium leading-relaxed whitespace-pre-line">${escapeHtml(c.question)}</p>
+                    </div>
+
+                    <!-- Gemini AIの回答 -->
+                    <div class="p-4 sm:p-5 bg-canvas">
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="font-mono text-[10px] tracking-[0.16em] uppercase px-2 py-0.5 bg-nsblue text-white font-semibold">
+                          GEMINI AI // WIND STRATEGY
+                        </span>
+                      </div>
+                      <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        ${formatWeatherMarkdown(c.answer)}
+                      </div>
+                    </div>
+                  </div>
+                `).join('') : `
+                  <div class="border border-dashed border-slate-300 bg-canvas p-6 text-center text-xs text-slate-500">
+                    まだ質問や考察の投稿はありません。下のフォームから最初の質問を送ってみましょう。
+                  </div>
+                `}
+              </div>
+
+              <!-- 質問送信フォーム（VIEWERもADMINも送信可能） -->
+              <form onsubmit="sendWeatherChat(event, '${escapeHtml(activeLog.date)}')" class="border-t border-slate-200 pt-5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-4">
+                    <label class="block font-mono text-[10px] tracking-[0.16em] uppercase text-slate-500 mb-1">NAME (OPTIONAL)</label>
+                    <input
+                      id="weatherChatAuthor"
+                      type="text"
+                      value="${escapeHtml(state.chatAuthorName)}"
+                      placeholder="${admin ? '例：Taka' : '例：名前 / 艇番'}"
+                      ${state.isSendingChat ? 'disabled' : ''}
+                      class="w-full px-3 py-2 border border-slate-300 bg-white text-xs focus:outline-none focus:border-obsidian rounded-none"
+                    />
+                  </div>
+                  <div class="sm:col-span-8">
+                    <label class="block font-mono text-[10px] tracking-[0.16em] uppercase text-slate-500 mb-1">QUESTION / HYPOTHESIS</label>
+                    <textarea
+                      id="weatherChatQuestion"
+                      rows="2"
+                      required
+                      placeholder="例：13時の南東から南西へのヴィアのとき、右海面に寄せすぎると江の島のブランケットの影響はありますか？"
+                      ${state.isSendingChat ? 'disabled' : ''}
+                      class="w-full px-3 py-2 border border-slate-300 bg-white text-xs focus:outline-none focus:border-obsidian rounded-none"
+                    ></textarea>
+                  </div>
                 </div>
-              ` : ''}
+                <div class="flex justify-end">
+                  <button
+                    type="submit"
+                    ${state.isSendingChat ? 'disabled' : ''}
+                    class="px-6 py-2.5 bg-obsidian hover:bg-nsblue disabled:opacity-50 text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none"
+                  >
+                    ${state.isSendingChat ? 'AI THINKING...' : 'ASK GEMINI AI →'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
 
@@ -2391,6 +2561,7 @@
                 ${sortedLogs.length > 0 ? sortedLogs.map(w => {
                   const active = activeLog && w.id === activeLog.id;
                   const vidCount = state.videos.filter(v => v.date === w.date).length;
+                  const chatCount = state.weatherChats.filter(c => c.date === w.date).length;
                   return `
                     <button
                       type="button"
@@ -2401,7 +2572,9 @@
                     >
                       <div>
                         <p class="font-mono text-xs font-semibold">${formatDateTech(w.date)}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${vidCount > 0 ? `動画 ${vidCount}本リンク中` : '気象レポートのみ'}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                          ${vidCount > 0 ? `動画${vidCount}本` : 'レポート'}${chatCount > 0 ? ` · Q&A ${chatCount}件` : ''}
+                        </p>
                       </div>
                       <span class="font-mono text-xs ${active ? 'text-nsblue' : 'text-slate-300'}">→</span>
                     </button>
@@ -2656,7 +2829,8 @@
           exportedAt: new Date().toISOString(),
           videos: state.videos,
           playlists: state.playlists,
-          weatherLogs: state.weatherLogs
+          weatherLogs: state.weatherLogs,
+          weatherChats: state.weatherChats
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2685,6 +2859,7 @@
           state.videos = data.videos;
           if (data.playlists && typeof data.playlists === 'object') state.playlists = data.playlists;
           if (Array.isArray(data.weatherLogs)) state.weatherLogs = data.weatherLogs;
+          if (Array.isArray(data.weatherChats)) state.weatherChats = data.weatherChats;
           persistData();
           render();
           showToast(`IMPORTED ${state.videos.length} VIDEOS`, 'success');
