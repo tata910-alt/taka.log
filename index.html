@@ -105,9 +105,9 @@
     .lock-smoke-overlay {
       background: linear-gradient(
         180deg,
-        rgba(6, 14, 28, 0.55) 0%,
-        rgba(9, 24, 48, 0.45) 50%,
-        rgba(6, 11, 20, 0.75) 100%
+        rgba(6, 14, 28, 0.25) 0%,
+        rgba(9, 24, 48, 0.15) 50%,
+        rgba(6, 11, 20, 0.45) 100%
       );
     }
 
@@ -124,9 +124,63 @@
     .hero-text-shadow {
       text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
     }
+
+    /* ログイン成功時：ウェルカム・スプラッシュ演出 */
+    @keyframes welcomeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes welcomeBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .welcome-reveal {
+      animation: welcomeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .welcome-bar-fill {
+      transform-origin: left center;
+      animation: welcomeBar 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="bg-white text-obsidian font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== ログイン成功時ウェルカム演出 ==================== -->
+  <div
+    id="welcomeSplash"
+    onclick="dismissWelcomeSplash()"
+    class="hidden fixed inset-0 z-[60] sail-grid-bg text-white flex flex-col items-center justify-center px-6 cursor-pointer transition-opacity duration-500"
+  >
+    <div id="welcomeSplashInner" class="max-w-lg w-full text-center space-y-6">
+      <div class="inline-flex items-center justify-center w-16 h-16 border border-white/25 bg-carbon/80 mx-auto">
+        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+          <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="space-y-2">
+        <p id="welcomeRoleTag" class="font-mono text-[11px] tracking-[0.28em] uppercase text-nsblue">
+          ACCESS GRANTED // ARCHIVE
+        </p>
+        <h2 class="font-display text-5xl sm:text-6xl font-bold uppercase tracking-[0.14em] leading-none">
+          WELCOME BACK.
+        </h2>
+        <p class="font-mono text-xs tracking-[0.2em] uppercase text-white/55 pt-1">
+          TAKA.LOG // ENOSHIMA SAILING ARCHIVE
+        </p>
+      </div>
+
+      <div class="w-56 h-[2px] bg-white/15 mx-auto overflow-hidden">
+        <div id="welcomeProgressBar" class="w-full h-full bg-nsblue"></div>
+      </div>
+
+      <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-white/35">
+        LOADING SESSIONS... (CLICK TO SKIP)
+      </p>
+    </div>
+  </div>
 
   <!-- ==================== 認証前ロック画面（ドローン動画ループ再生） ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
@@ -1275,7 +1329,7 @@
         document.getElementById('appWrapper').style.display = 'flex';
         applyRoleUI();
         render();
-        showToast(matchedRole === 'admin' ? 'ADMIN ACCESS GRANTED' : 'ACCESS GRANTED', 'success');
+        playWelcomeSplash(matchedRole);
         if (isSheetEnabled()) {
           fetchFromSheet(false);
         }
@@ -1284,6 +1338,57 @@
         triggerShake('lockInputWrapper');
         inputEl.select();
       }
+    }
+
+    let welcomeSplashTimer = null;
+
+    function playWelcomeSplash(role) {
+      const splash = document.getElementById('welcomeSplash');
+      const inner = document.getElementById('welcomeSplashInner');
+      const roleTag = document.getElementById('welcomeRoleTag');
+      const bar = document.getElementById('welcomeProgressBar');
+      if (!splash) return;
+
+      if (welcomeSplashTimer) clearTimeout(welcomeSplashTimer);
+
+      if (roleTag) {
+        roleTag.textContent = role === 'admin'
+          ? 'ACCESS GRANTED // ADMIN MODE'
+          : 'ACCESS GRANTED // VIEWER MODE';
+      }
+
+      // アニメーションを再発火させるためにクラスをリセット
+      splash.classList.remove('hidden', 'opacity-0');
+      splash.classList.add('opacity-100');
+      if (inner) {
+        inner.classList.remove('welcome-reveal');
+        void inner.offsetWidth;
+        inner.classList.add('welcome-reveal');
+      }
+      if (bar) {
+        bar.classList.remove('welcome-bar-fill');
+        void bar.offsetWidth;
+        bar.classList.add('welcome-bar-fill');
+      }
+
+      // 約1.5秒後にフェードアウトしてホーム画面を表示
+      welcomeSplashTimer = setTimeout(() => {
+        dismissWelcomeSplash();
+      }, 1550);
+    }
+
+    function dismissWelcomeSplash() {
+      const splash = document.getElementById('welcomeSplash');
+      if (!splash || splash.classList.contains('hidden')) return;
+      if (welcomeSplashTimer) {
+        clearTimeout(welcomeSplashTimer);
+        welcomeSplashTimer = null;
+      }
+      splash.classList.remove('opacity-100');
+      splash.classList.add('opacity-0');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 480);
     }
 
     function lockSite() {
