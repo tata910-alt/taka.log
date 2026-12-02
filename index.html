@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>TAKA.LOG // PERSONAL SAILING ARCHIVE</title>
+  <title>HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE</title>
   <!-- Favicon (01: AIRFOIL) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' fill='%23080C12'/%3E%3Cpath d='M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='square'/%3E%3Crect x='3.5' y='18.8' width='2.2' height='2.2' fill='%23ffffff'/%3E%3C/svg%3E">
   <!-- Tailwind CSS CDN -->
@@ -168,7 +168,7 @@
           WELCOME BACK.
         </h2>
         <p class="font-mono text-xs tracking-[0.2em] uppercase text-white/55 pt-1">
-          TAKA.LOG // ENOSHIMA SAILING ARCHIVE
+          HOTARIKA.Log // ENOSHIMA SAILING ARCHIVE
         </p>
       </div>
 
@@ -195,25 +195,25 @@
           <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
           <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
         </svg>
-        <span class="font-display text-xl tracking-[0.18em] uppercase font-bold">TAKA.LOG</span>
+        <span class="font-display text-xl tracking-[0.16em] font-bold">HOTARIKA.Log</span>
       </div>
       <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/60 border border-white/20 px-2.5 py-1">
-        PRIVATE // ARCHIVE
+        HORI × TAKAKI // ARCHIVE
       </span>
     </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          ENOSHIMA SAILING LOG
+          HORI × TAKAKI // ENOSHIMA SAILING LOG
         </p>
         <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
           ON THE WATER.<br>
           PRIVATE ARCHIVE.
         </h1>
         <p class="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed font-normal hero-text-shadow">
-          Taka専用の練習・レース映像アーカイブ。<br>
-          YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、いつでも振り返れるプライベートログです。
+          堀（3年生）× たかき ペアの練習・レース映像＆思考ログアーカイブ。<br>
+          YouTube限定公開映像・相模湾のAI気象分析・日々の振り返りブログを一元管理しています。
         </p>
       </div>
 
@@ -292,7 +292,7 @@
     </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
-      <span>TAKA // PERSONAL SAILING ARCHIVE</span>
+      <span>HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE</span>
       <span>UNLISTED COLLECTION</span>
     </div>
   </div>
@@ -312,7 +312,7 @@
           </svg>
           <div class="flex flex-col">
             <div class="flex items-center gap-2">
-              <span class="font-display text-lg sm:text-xl font-bold tracking-[0.16em] uppercase leading-none">TAKA.LOG</span>
+              <span class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] leading-none">HOTARIKA.Log</span>
               <span id="roleBadge" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
                 VIEWER
               </span>
@@ -321,7 +321,7 @@
               </span>
             </div>
             <span class="text-[10px] font-mono tracking-[0.12em] text-white/45 hidden sm:block mt-0.5">
-              SAILING VIDEO ARCHIVE
+              HORI × TAKAKI SAILING ARCHIVE
             </span>
           </div>
         </button>
@@ -418,6 +418,14 @@
             <span>WEATHER</span>
             <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">気象分析</span>
           </button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>BLOG</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">思考ログ</span>
+          </button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>ABOUT</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">ペア紹介</span>
+          </button>
         </div>
       </nav>
     </header>
@@ -462,10 +470,10 @@
               <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
               <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
             </svg>
-            <span class="font-display text-lg tracking-[0.16em] uppercase font-bold">TAKA.LOG // SAILING ARCHIVE</span>
+            <span class="font-display text-lg tracking-[0.14em] font-bold">HOTARIKA.Log // SAILING ARCHIVE</span>
           </div>
           <p id="footerDataDesc" class="text-xs text-white/50 max-w-xl leading-relaxed">
-            TAKA // PERSONAL SAILING ARCHIVE — UNLISTED YOUTUBE COLLECTION.
+            HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE — UNLISTED YOUTUBE &amp; JOURNAL COLLECTION.
           </p>
         </div>
 
@@ -646,6 +654,75 @@
       </div>
     </div>
 
+    <!-- ==================== ブログ記事 作成・編集モーダル（管理者専用） ==================== -->
+    <div id="blogModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white border border-slate-300 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in rounded-none shadow-2xl">
+        <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between shrink-0">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">HOTARIKA JOURNAL</p>
+            <h2 id="blogModalTitle" class="font-display text-lg tracking-[0.12em] uppercase font-bold mt-0.5">NEW BLOG ENTRY</h2>
+          </div>
+          <button onclick="closeBlogModal()" class="p-1.5 text-white/60 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <form id="blogForm" onsubmit="saveBlogPost(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden text-sm">
+          <div class="p-6 overflow-y-auto space-y-5 flex-1">
+            <input type="hidden" id="blogId">
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">AUTHOR <span class="text-signal">*</span></label>
+                <select id="bAuthor" required class="w-full px-3.5 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs font-semibold">
+                  <option value="たかき">たかき</option>
+                  <option value="堀">堀（3年生）</option>
+                  <option value="HOTARIKA">HOTARIKA（ペア共有）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DATE <span class="text-signal">*</span></label>
+                <input id="bDate" type="date" required class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">CATEGORY <span class="text-signal">*</span></label>
+                <select id="bCategory" required class="w-full px-3.5 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                  <option value="mindset">思考・振り返り</option>
+                  <option value="technique">動作・セッティング</option>
+                  <option value="tactics">レース・風読み</option>
+                  <option value="daily">日々のメモ・雑記</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
+              <input id="bTitle" type="text" required placeholder="例：中風域でのジブリードとヘルムバランスの仮説" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm font-semibold">
+            </div>
+
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">CONTENT <span class="text-signal">*</span></label>
+              <textarea id="bContent" rows="9" required placeholder="練習中に気づいたこと、堀とのミーティングで話したこと、次試したい仮説など自由に書き残してください。&#10;&#10;※ 「### 見出し」や「- 箇条書き」も使えます。" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+            </div>
+
+            <div>
+              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
+              <input id="bTags" type="text" placeholder="#スナイプ #仮説 #タック #ペア連携" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+            </div>
+          </div>
+
+          <div class="px-6 py-4 bg-canvas border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+            <button type="button" onclick="closeBlogModal()" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-mono text-xs uppercase tracking-[0.12em] hover:border-obsidian hover:text-obsidian transition rounded-none">
+              CANCEL
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none">
+              PUBLISH POST（投稿）
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- ==================== 確認ダイアログ ==================== -->
     <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white border border-slate-300 w-full max-w-sm p-6 space-y-5 fade-in rounded-none shadow-2xl">
@@ -790,7 +867,15 @@
     const STORAGE_KEY_WEATHER = 'taka_log_archive_weather_v1';
     const STORAGE_KEY_WEATHER_CHATS = 'taka_log_archive_weather_chats_v1';
     const STORAGE_KEY_VIDEO_COMMENTS = 'taka_log_archive_video_comments_v1';
+    const STORAGE_KEY_BLOG = 'hotarika_log_blog_v1';
     const STORAGE_KEY_CHAT_AUTHOR = 'taka_log_chat_author_v1';
+
+    const BLOG_CATEGORY_META = {
+      mindset:   { en: 'MINDSET & REFLECTION', label: '思考・振り返り' },
+      technique: { en: 'TECHNIQUE & TUNING',   label: '動作・セッティング' },
+      tactics:   { en: 'TACTICS & WIND',       label: 'レース・風読み' },
+      daily:     { en: 'DAILY NOTES',          label: '日々のメモ・雑記' }
+    };
 
     const CATEGORY_META = {
       session:  { code: '01', en: 'FULL SESSION',      label: '1日通し・練習ログ', sub: '1日の練習を回し続けた長尺・全体映像' },
@@ -894,6 +979,29 @@
 
     const DEFAULT_WEATHER_LOGS = [];
 
+    const DEFAULT_BLOG_POSTS = [
+      {
+        id: 'b-sample-1',
+        date: '2026-11-16',
+        author: 'たかき',
+        category: 'mindset',
+        title: 'HOTARIKA.Log 始動 — 動画・風・思考を一つの場所に残す理由',
+        content: '堀（3年生）と組んで走る日々の練習映像や、江の島・相模湾の気象データ、そして海上で感じた言語化しきれない違和感をまとめて残すためにこのサイトを作った。\n\n### これから残していきたいこと\n- 動作がハマった日の「感覚」と「セッティング」のメモ\n- レースやコース練で迷った瞬間の思考プロセス\n- 堀と擦り合わせたペアとしての課題と次の仮説\n\n感覚だけで終わらせず、言葉とデータで再現性を上げていく。',
+        tags: ['#HOTARIKA', '#思考ログ', '#スナイプ'],
+        updatedAt: '2026/11/16 18:00'
+      },
+      {
+        id: 'b-sample-2',
+        date: '2026-11-15',
+        author: '堀',
+        category: 'technique',
+        title: '中風ロールタックでのタイミング合わせについて',
+        content: '今日のロールタック連続練で、ロールを入れる前の減速を抑える意識を共有できたのが大きかった。\n\n### 気づき\n- 声掛けから動作開始までのテンポを一定にすることで、船のバランスが安定する\n- 起こしのタイミングをあとコンマ数秒だけ待つと、そのままスムーズに加速に繋がる\n\n次回の練習動画で02:40付近の理想パターンを再現できるように意識していきたい。',
+        tags: ['#タック', '#ペア連携', '#中風'],
+        updatedAt: '2026/11/15 19:30'
+      }
+    ];
+
     // ==========================================
     // 3. アプリケーション状態管理＆権限管理
     // ==========================================
@@ -904,6 +1012,9 @@
       weatherLogs: [],
       weatherChats: [],
       videoComments: [],
+      blogPosts: [],
+      blogAuthorFilter: 'all',
+      blogCategoryFilter: 'all',
       openComments: {},
       postingCommentVideoId: null,
       selectedWeatherId: null,
@@ -967,7 +1078,7 @@
           badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
         }
         if (syncBtn) syncBtn.classList.remove('hidden');
-        if (footerDesc) footerDesc.textContent = 'TAKA.LOG // GOOGLE SHEETS REALTIME ARCHIVE.';
+        if (footerDesc) footerDesc.textContent = 'HOTARIKA.Log // GOOGLE SHEETS REALTIME ARCHIVE.';
       } else {
         if (badge) {
           badge.textContent = 'LOCAL';
@@ -994,6 +1105,7 @@
         localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(state.weatherLogs));
         localStorage.setItem(STORAGE_KEY_WEATHER_CHATS, JSON.stringify(state.weatherChats));
         localStorage.setItem(STORAGE_KEY_VIDEO_COMMENTS, JSON.stringify(state.videoComments));
+        localStorage.setItem(STORAGE_KEY_BLOG, JSON.stringify(state.blogPosts));
       } catch (err) {
         console.warn('localStorage save failed:', err);
       }
@@ -1025,6 +1137,9 @@
         }
         if (Array.isArray(data.videoComments)) {
           state.videoComments = data.videoComments;
+        }
+        if (Array.isArray(data.blogPosts) && data.blogPosts.length > 0) {
+          state.blogPosts = data.blogPosts;
         }
 
         const months = getUniqueMonthsForYear(state.yearFilter);
@@ -1492,6 +1607,9 @@
         const savedComments = localStorage.getItem(STORAGE_KEY_VIDEO_COMMENTS);
         state.videoComments = savedComments ? JSON.parse(savedComments) : [];
 
+        const savedBlogs = localStorage.getItem(STORAGE_KEY_BLOG);
+        state.blogPosts = savedBlogs ? JSON.parse(savedBlogs) : JSON.parse(JSON.stringify(DEFAULT_BLOG_POSTS));
+
         state.chatAuthorName = localStorage.getItem(STORAGE_KEY_CHAT_AUTHOR) || '';
       } catch (err) {
         state.videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
@@ -1499,6 +1617,7 @@
         state.weatherLogs = JSON.parse(JSON.stringify(DEFAULT_WEATHER_LOGS));
         state.weatherChats = [];
         state.videoComments = [];
+        state.blogPosts = JSON.parse(JSON.stringify(DEFAULT_BLOG_POSTS));
       }
 
       if (state.weatherLogs.length > 0) {
@@ -2125,14 +2244,14 @@
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 space-y-4">
               <p class="font-mono text-xs tracking-[0.25em] uppercase text-white/90 hero-text-shadow">
-                TAKA // PERSONAL SAILING LOG
+                HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE
               </p>
               <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98] hero-text-shadow">
                 PRECISION ON THE WATER.<br>
                 REVIEW EVERY SESSION.
               </h2>
               <p class="text-xs sm:text-sm text-white/95 max-w-xl leading-relaxed pt-1 hero-text-shadow">
-                江の島・湘南港での練習・レース映像を、1日通しログ・メニュー・シーズン・風域別に一元管理。タイムスタンプからの頭出し再生や、タグ横断検索で自分の走りを振り返るためのアーカイブ。
+                堀（3年生）× たかき ペアの江の島・湘南港での練習・レース映像、相模湾AI気象分析、そして二人の思考ログを一元管理するアーカイブ。
               </p>
               <div class="pt-3 flex flex-wrap items-center gap-3">
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
@@ -2140,6 +2259,9 @@
                 </button>
                 <button onclick="switchTab('weather')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   WEATHER STRATEGY
+                </button>
+                <button onclick="switchTab('blog')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
+                  BLOG / JOURNAL
                 </button>
               </div>
               ${indicatorsHtml}
@@ -2943,6 +3065,433 @@
       `;
     }
 
+    // ==========================================
+    // 10-C. ブログ・思考ログ（BLOG）＆ ペア紹介（ABOUT US）
+    // ==========================================
+    function setBlogAuthorFilter(author) {
+      state.blogAuthorFilter = author;
+      render();
+    }
+
+    function setBlogCategoryFilter(cat) {
+      state.blogCategoryFilter = cat;
+      render();
+    }
+
+    function openBlogModal(editId = null) {
+      if (!isAdmin()) return;
+      const modal = document.getElementById('blogModal');
+      const form = document.getElementById('blogForm');
+      form.reset();
+
+      if (editId) {
+        const post = state.blogPosts.find(p => p.id === editId);
+        if (!post) return;
+        document.getElementById('blogModalTitle').textContent = 'EDIT BLOG ENTRY';
+        document.getElementById('blogId').value = post.id;
+        document.getElementById('bAuthor').value = post.author || 'たかき';
+        document.getElementById('bDate').value = post.date || '';
+        document.getElementById('bCategory').value = post.category || 'mindset';
+        document.getElementById('bTitle').value = post.title || '';
+        document.getElementById('bContent').value = post.content || '';
+        document.getElementById('bTags').value = (post.tags || []).join(' ');
+      } else {
+        document.getElementById('blogModalTitle').textContent = 'NEW BLOG ENTRY';
+        document.getElementById('blogId').value = '';
+        const today = new Date();
+        document.getElementById('bDate').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeBlogModal() {
+      document.getElementById('blogModal').classList.add('hidden');
+    }
+
+    async function saveBlogPost(event) {
+      event.preventDefault();
+      if (!isAdmin()) return;
+
+      const id = document.getElementById('blogId').value;
+      const rawTags = document.getElementById('bTags').value
+        .split(/[\s,、]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t : `#${t}`));
+
+      const now = new Date();
+      const updatedAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const post = {
+        id: id || `b-${Date.now()}`,
+        date: document.getElementById('bDate').value,
+        author: document.getElementById('bAuthor').value,
+        category: document.getElementById('bCategory').value,
+        title: document.getElementById('bTitle').value.trim(),
+        content: document.getElementById('bContent').value.trim(),
+        tags: Array.from(new Set(rawTags)),
+        updatedAt
+      };
+
+      if (id) {
+        const idx = state.blogPosts.findIndex(p => p.id === id);
+        if (idx !== -1) state.blogPosts[idx] = post;
+      } else {
+        state.blogPosts.unshift(post);
+      }
+
+      persistData();
+      closeBlogModal();
+      render();
+
+      if (isSheetEnabled()) {
+        const ok = await pushToSheet({ action: 'upsertBlog', post }, 'SAVING BLOG TO GOOGLE SHEETS...');
+        if (ok) showToast(id ? 'BLOG UPDATED IN SHEETS' : 'BLOG PUBLISHED TO SHEETS', 'success');
+      } else {
+        showToast(id ? 'BLOG UPDATED' : 'BLOG PUBLISHED', 'success');
+      }
+    }
+
+    function openDeleteBlogConfirmModal(blogId) {
+      if (!isAdmin()) return;
+      const post = state.blogPosts.find(p => p.id === blogId);
+      if (!post) return;
+      showConfirmModal(
+        '記事を削除しますか？',
+        `「${post.title}」を削除します。この操作は取り消せません。`,
+        async () => {
+          state.blogPosts = state.blogPosts.filter(p => p.id !== blogId);
+          persistData();
+          render();
+          if (isSheetEnabled()) {
+            const ok = await pushToSheet({ action: 'deleteBlog', id: blogId }, 'DELETING BLOG POST...');
+            if (ok) showToast('BLOG DELETED', 'info');
+          } else {
+            showToast('BLOG DELETED', 'info');
+          }
+        }
+      );
+    }
+
+    function renderBlogView() {
+      const admin = isAdmin();
+      const authors = [
+        { id: 'all', label: 'ALL POSTS' },
+        { id: 'たかき', label: 'たかき' },
+        { id: '堀', label: '堀（3年生）' },
+        { id: 'HOTARIKA', label: 'HOTARIKA' }
+      ];
+      const categories = [
+        { id: 'all', label: 'すべて' },
+        { id: 'mindset', label: '思考・振り返り' },
+        { id: 'technique', label: '動作・セッティング' },
+        { id: 'tactics', label: 'レース・風読み' },
+        { id: 'daily', label: '日々のメモ・雑記' }
+      ];
+
+      const filtered = state.blogPosts
+        .filter(p => state.blogAuthorFilter === 'all' || p.author === state.blogAuthorFilter)
+        .filter(p => state.blogCategoryFilter === 'all' || p.category === state.blogCategoryFilter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+          <div class="border-b-2 border-obsidian pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">JOURNAL &amp; THOUGHTS</p>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
+                BLOG // 堀 × たかき 思考ログ
+              </h2>
+            </div>
+            ${admin ? `
+              <button
+                onclick="openBlogModal()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none self-start sm:self-auto"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
+                NEW POST（記事を書く）
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 投稿者・カテゴリ フィルター -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-canvas border border-slate-200 p-4">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mr-2">AUTHOR:</span>
+              ${authors.map(a => {
+                const active = state.blogAuthorFilter === a.id;
+                return `
+                  <button
+                    onclick="setBlogAuthorFilter('${a.id}')"
+                    class="px-3 py-1.5 font-mono text-[11px] tracking-[0.1em] transition rounded-none ${
+                      active ? 'bg-obsidian text-white font-bold' : 'bg-white border border-slate-200 text-slate-700 hover:border-obsidian'
+                    }"
+                  >${escapeHtml(a.label)}</button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mr-2">CATEGORY:</span>
+              ${categories.map(c => {
+                const active = state.blogCategoryFilter === c.id;
+                return `
+                  <button
+                    onclick="setBlogCategoryFilter('${c.id}')"
+                    class="px-3 py-1.5 text-xs transition rounded-none ${
+                      active ? 'bg-nsblue text-white font-bold' : 'bg-white border border-slate-200 text-slate-600 hover:border-obsidian'
+                    }"
+                  >${escapeHtml(c.label)}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 記事一覧 -->
+          <div class="space-y-6">
+            ${filtered.length > 0 ? filtered.map(p => {
+              const cat = BLOG_CATEGORY_META[p.category] || { en: 'JOURNAL', label: 'メモ' };
+              const authorBadgeClass = p.author === '堀'
+                ? 'bg-nsblue text-white'
+                : (p.author === 'HOTARIKA' ? 'bg-signal text-white' : 'bg-obsidian text-white');
+              const sameDayVideos = state.videos.filter(v => v.date === p.date);
+              const sameDayWeather = state.weatherLogs.find(w => w.date === p.date);
+
+              return `
+                <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition fade-in">
+                  <div class="px-6 py-4 bg-canvas border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="font-mono text-xs font-bold text-obsidian">${formatDateTech(p.date)}</span>
+                      <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2.5 py-0.5 font-bold ${authorBadgeClass}">
+                        BY ${escapeHtml(p.author)}
+                      </span>
+                      <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 border border-slate-300 bg-white text-slate-700">
+                        ${escapeHtml(cat.label)}
+                      </span>
+                    </div>
+
+                    ${admin ? `
+                      <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
+                        <button type="button" onclick="openBlogModal('${escapeHtml(p.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
+                        <button type="button" onclick="openDeleteBlogConfirmModal('${escapeHtml(p.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="p-6 sm:p-7 space-y-4">
+                    <h3 class="text-lg sm:text-xl font-bold text-obsidian leading-snug">
+                      ${escapeHtml(p.title)}
+                    </h3>
+
+                    <div class="prose-sm max-w-none pt-1">
+                      ${formatWeatherMarkdown(p.content)}
+                    </div>
+
+                    ${(p.tags && p.tags.length > 0) || sameDayVideos.length > 0 || sameDayWeather ? `
+                      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5">
+                          ${(p.tags || []).map(tag => `
+                            <span class="px-2 py-0.5 bg-canvas text-slate-600 font-mono text-[11px]">${escapeHtml(tag)}</span>
+                          `).join('')}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          ${sameDayWeather ? `
+                            <button
+                              type="button"
+                              onclick="state.selectedWeatherId='${escapeHtml(sameDayWeather.id)}'; switchTab('weather');"
+                              class="px-2.5 py-1 border border-nsblue/40 text-nsblue hover:bg-nsblue hover:text-white font-mono text-[10px] tracking-[0.12em] uppercase transition"
+                            >
+                              同日の気象レポートを見る →
+                            </button>
+                          ` : ''}
+                          ${sameDayVideos.length > 0 ? `
+                            <button
+                              type="button"
+                              onclick="handleSearchInput('${escapeHtml(p.date.slice(0, 7))}'); switchTab('year');"
+                              class="px-2.5 py-1 border border-obsidian/30 text-obsidian hover:bg-obsidian hover:text-white font-mono text-[10px] tracking-[0.12em] uppercase transition"
+                            >
+                              同日の動画 ${sameDayVideos.length}本 →
+                            </button>
+                          ` : ''}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('') : `
+              <div class="border border-dashed border-slate-300 bg-canvas p-12 text-center space-y-4">
+                <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO BLOG ENTRIES</p>
+                <p class="text-sm text-slate-600">該当する思考ログはまだ投稿されていません。</p>
+                ${admin ? `
+                  <button onclick="openBlogModal()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-xs tracking-[0.18em] uppercase font-bold transition rounded-none">
+                    + WRITE FIRST POST
+                  </button>
+                ` : ''}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAboutView() {
+      return `
+        <div class="fade-in">
+          <!-- トップ・ブランドステートメント -->
+          <section class="sail-grid-bg text-white border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div class="lg:col-span-8 space-y-5">
+                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT US // PAIR ARCHIVE</p>
+                <h2 class="font-display text-5xl sm:text-7xl font-bold tracking-[0.06em] leading-[0.95]">
+                  HOTARIKA.Log
+                </h2>
+                <p class="font-mono text-sm tracking-[0.16em] text-white/70 uppercase">
+                  HO (HORI) × TA (TAKAKI) — ENOSHIMA SNIPE PAIR
+                </p>
+                <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl pt-2">
+                  <strong class="text-white">HOTARIKA.Log</strong> は、堀（3年生）× たかき ペアのために立ち上げたプライベート・セーリングアーカイブです。
+                  「感覚だけで終わらせない」をテーマに、海上の練習動画・相模湾のAI気象分析・そして二人が考えたことを一つの拠点に蓄積しています。
+                </p>
+              </div>
+              <div class="lg:col-span-4 border border-white/15 bg-carbon/80 p-6 space-y-4">
+                <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+                  <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none">
+                    <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+                    <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+                    <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="#0066CC"/>
+                  </svg>
+                  <div>
+                    <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">EMBLEM // 01 AIRFOIL</p>
+                    <p class="font-display text-base tracking-[0.12em] font-bold uppercase">SLOT EFFECT</p>
+                  </div>
+                </div>
+                <dl class="space-y-2.5 font-mono text-xs">
+                  <div class="flex justify-between border-b border-white/10 pb-2">
+                    <dt class="text-white/50">CLASS</dt>
+                    <dd class="text-white font-semibold">SNIPE CLASS</dd>
+                  </div>
+                  <div class="flex justify-between border-b border-white/10 pb-2">
+                    <dt class="text-white/50">HOME WATER</dt>
+                    <dd class="text-white font-semibold">ENOSHIMA / SAGAMI BAY</dd>
+                  </div>
+                  <div class="flex justify-between border-b border-white/10 pb-2">
+                    <dt class="text-white/50">VIDEOS LOGGED</dt>
+                    <dd class="text-nsblue font-bold">${String(state.videos.length).padStart(2, '0')} SESSIONS</dd>
+                  </div>
+                  <div class="flex justify-between">
+                    <dt class="text-white/50">JOURNAL POSTS</dt>
+                    <dd class="text-nsblue font-bold">${String(state.blogPosts.length).padStart(2, '0')} ENTRIES</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
+            <!-- 01: ペアプロフィール -->
+            <section class="space-y-6">
+              <div class="border-b-2 border-obsidian pb-3">
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // THE PAIR</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  HORI × TAKAKI — ペア紹介
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 堀（3年生） -->
+                <div class="border border-slate-200 bg-white flex flex-col justify-between">
+                  <div class="p-6 sm:p-8 space-y-4">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                      <div>
+                        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-semibold">MEMBER 01 // 3RD YEAR</p>
+                        <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian mt-1">HORI <span class="font-sans text-lg font-bold ml-1">堀</span></h4>
+                      </div>
+                      <span class="px-2.5 py-1 bg-nsblue text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
+                        3年生
+                      </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      HOTARIKAペアの軸を担う3年生。海上のコンディション変化や動作のテンポを冷静に見極め、艇のバランスとスピードを引き出す。ブログでは日々の動作チェックやペア連携での気づきを記録。
+                    </p>
+                  </div>
+                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">HORI'S JOURNAL</span>
+                    <button onclick="state.blogAuthorFilter='堀'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
+                      堀の思考ログを見る →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- たかき -->
+                <div class="border border-slate-200 bg-white flex flex-col justify-between">
+                  <div class="p-6 sm:p-8 space-y-4">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                      <div>
+                        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-obsidian/60 font-semibold">MEMBER 02 // ARCHIVE CREATOR</p>
+                        <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian mt-1">TAKAKI <span class="font-sans text-lg font-bold ml-1">たかき</span></h4>
+                      </div>
+                      <span class="px-2.5 py-1 bg-obsidian text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
+                        SYSTEM &amp; LOG
+                      </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      HOTARIKA.Log の企画・開発および動画・気象データのアーカイブ運用を担当。映像のタイムスタンプ分析や『ウィンドストラテジー』に基づく相模湾の風読みを言語化し、再現性のある走りを追求する。
+                    </p>
+                  </div>
+                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">TAKAKI'S JOURNAL</span>
+                    <button onclick="state.blogAuthorFilter='たかき'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
+                      たかきの思考ログを見る →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 02: このサイトの3つの柱 -->
+            <section class="space-y-6">
+              <div class="border-b-2 border-obsidian pb-3">
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // WHAT WE LOG</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  HOTARIKA.Log の3つの機能
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
+                <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
+                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">01 // FOOTAGE ARCHIVE</p>
+                  <h4 class="font-bold text-base text-obsidian">動画アーカイブ＆頭出し</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    YouTube限定公開の練習・レース映像をメニュー・風域・シーズン別に整理。タイムスタンプとコメントで重要なシーンへ一瞬で戻れます。
+                  </p>
+                  <button onclick="switchTab('menu')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN DRILLS →</button>
+                </div>
+
+                <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
+                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">02 // METEOROLOGY AI</p>
+                  <h4 class="font-bold text-base text-obsidian">相模湾 AI気象戦略分析</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    辻堂アメダス実測値と気象庁天気図（06〜18時）、『ウィンドストラテジー』理論を組み合わせて、当日の風向シフトと有利海面を考察します。
+                  </p>
+                  <button onclick="switchTab('weather')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN WEATHER →</button>
+                </div>
+
+                <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
+                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">03 // PAIR JOURNAL</p>
+                  <h4 class="font-bold text-base text-obsidian">二人の思考ログ・ブログ</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    堀とたかきが練習やレースの中で考えたこと、セッティングの仮説、次の課題をブログ形式で残し、いつでも振り返れる思考のデータベースです。
+                  </p>
+                  <button onclick="switchTab('blog')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN BLOG →</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       stopHeroSlideshow();
 
@@ -2989,6 +3538,10 @@
         contentEl.innerHTML = renderWindView();
       } else if (state.activeTab === 'weather') {
         contentEl.innerHTML = renderWeatherView();
+      } else if (state.activeTab === 'blog') {
+        contentEl.innerHTML = renderBlogView();
+      } else if (state.activeTab === 'about') {
+        contentEl.innerHTML = renderAboutView();
       }
     }
 
@@ -3258,19 +3811,20 @@
       if (!isAdmin()) return;
       try {
         const payload = {
-          app: 'TAKA_LOG_Sailing_Archive',
+          app: 'HOTARIKA_Log_Sailing_Archive',
           exportedAt: new Date().toISOString(),
           videos: state.videos,
           playlists: state.playlists,
           weatherLogs: state.weatherLogs,
           weatherChats: state.weatherChats,
-          videoComments: state.videoComments
+          videoComments: state.videoComments,
+          blogPosts: state.blogPosts
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `taka_log_videos_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+        a.download = `hotarika_log_backup_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -3295,6 +3849,7 @@
           if (Array.isArray(data.weatherLogs)) state.weatherLogs = data.weatherLogs;
           if (Array.isArray(data.weatherChats)) state.weatherChats = data.weatherChats;
           if (Array.isArray(data.videoComments)) state.videoComments = data.videoComments;
+          if (Array.isArray(data.blogPosts)) state.blogPosts = data.blogPosts;
           persistData();
           render();
           showToast(`IMPORTED ${state.videos.length} VIDEOS`, 'success');
