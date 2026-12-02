@@ -205,15 +205,15 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          HORI × TAKAKI // ENOSHIMA SAILING LOG
+          SNIPE 31829 "SHIRO" // HORI × TAKAKI
         </p>
         <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
-          ON THE WATER.<br>
-          PRIVATE ARCHIVE.
+          WARM HEART.<br>
+          COOL HEAD.
         </h1>
-        <p class="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed font-normal hero-text-shadow">
-          堀（3年生）× たかき ペアの練習・レース映像＆思考ログアーカイブ。<br>
-          YouTube限定公開映像・相模湾のAI気象分析・日々の振り返りブログを一元管理しています。
+        <p class="text-sm sm:text-base text-white/85 max-w-lg leading-relaxed font-normal hero-text-shadow">
+          「ハートは熱く、頭はクールに。」<br>
+          Takaki（Helmsman）× Hori（Crew）が運営する、練習映像・気象分析・思考ログのプライベートアーカイブ。
         </p>
       </div>
 
@@ -424,7 +424,7 @@
           </button>
           <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
             <span>ABOUT</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">ペア紹介</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">運営者・方針</span>
           </button>
         </div>
       </nav>
@@ -671,43 +671,74 @@
           <div class="p-6 overflow-y-auto space-y-5 flex-1">
             <input type="hidden" id="blogId">
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">AUTHOR <span class="text-signal">*</span></label>
-                <select id="bAuthor" required class="w-full px-3.5 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs font-semibold">
-                  <option value="たかき">たかき</option>
-                  <option value="堀">堀（3年生）</option>
-                  <option value="HOTARIKA">HOTARIKA（ペア共有）</option>
+                <select id="bAuthor" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs font-semibold">
+                  <option value="Takaki">Takaki (Helmsman)</option>
+                  <option value="Hori">Hori (Crew)</option>
+                  <option value="HOTARIKA">HOTARIKA (Pair)</option>
                 </select>
               </div>
               <div>
                 <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">DATE <span class="text-signal">*</span></label>
-                <input id="bDate" type="date" required class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+                <input id="bDate" type="date" required class="w-full px-3 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
               </div>
               <div>
                 <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">CATEGORY <span class="text-signal">*</span></label>
-                <select id="bCategory" required class="w-full px-3.5 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
+                <select id="bCategory" required class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none text-xs">
                   <option value="mindset">思考・振り返り</option>
                   <option value="technique">動作・セッティング</option>
                   <option value="tactics">レース・風読み</option>
                   <option value="daily">日々のメモ・雑記</option>
                 </select>
               </div>
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">GROWTH STAGE</label>
+                <select id="bStage" class="w-full px-3 py-2.5 border border-slate-300 bg-white focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+                  <option value="">NONE（指定なし）</option>
+                  <option value="know">KNOW（知る）</option>
+                  <option value="can">CAN（できる）</option>
+                  <option value="do">DO（実践できる）</option>
+                </select>
+              </div>
             </div>
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TITLE <span class="text-signal">*</span></label>
-              <input id="bTitle" type="text" required placeholder="例：中風域でのジブリードとヘルムバランスの仮説" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm font-semibold">
+              <input id="bTitle" type="text" required placeholder="例：サークリングでのノーラダー制御（WhyとHowの整理）" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-sm font-semibold">
             </div>
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">CONTENT <span class="text-signal">*</span></label>
-              <textarea id="bContent" rows="9" required placeholder="練習中に気づいたこと、堀とのミーティングで話したこと、次試したい仮説など自由に書き残してください。&#10;&#10;※ 「### 見出し」や「- 箇条書き」も使えます。" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+              <textarea id="bContent" rows="8" required placeholder="出艇前の目的（Why）、試した手段（How）、着艇後の振り返りなど自由に書き残してください。&#10;&#10;※ 「### 見出し」や「- 箇条書き」も使えます。" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+            </div>
+
+            <!-- 画像・動画・リンク添付エリア -->
+            <div class="border-t border-slate-200 pt-4 space-y-4">
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">MEDIA &amp; LINKS (OPTIONAL)</p>
+
+              <div>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">IMAGE URLS（1行に1URL・複数枚OK）</label>
+                <textarea id="bImages" rows="2" placeholder="https://drive.google.com/file/d/xxxx/view（Googleドライブ共有リンクも自動表示対応）&#10;./blog-photo-1.jpg" class="w-full px-3.5 py-2 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
+                <p class="text-[11px] text-slate-500 mt-1">Googleドライブの共有リンク（「リンクを知っている全員」に設定）や、GitHubに置いた画像ファイル名（例: ./photo.jpg）を貼るだけで記事内に表示されます。</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">YOUTUBE VIDEO URL（動画埋め込み）</label>
+                  <input id="bVideoUrl" type="url" placeholder="https://youtu.be/xxxxxxxxxxx" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+                </div>
+                <div>
+                  <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">REFERENCE LINK URL（外部リンク）</label>
+                  <input id="bLinkUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs">
+                </div>
+              </div>
             </div>
 
             <div>
               <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">TAGS</label>
-              <input id="bTags" type="text" placeholder="#スナイプ #仮説 #タック #ペア連携" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
+              <input id="bTags" type="text" placeholder="#士郎 #サークリング #Know #Can" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs">
             </div>
           </div>
 
@@ -850,7 +881,21 @@
         './slide-4.jpg',
         './slide-5.jpg'
       ],
-      slideIntervalMs: 6000
+      slideIntervalMs: 6000,
+      // 各ページのトップバナー写真（GitHubに同名の画像を入れると自動表示／未配置なら自動でグリッド背景）
+      pageBanners: {
+        menu: './banner-drills.jpg',
+        year: './banner-seasons.jpg',
+        wind: './banner-conditions.jpg',
+        weather: './banner-weather.jpg',
+        blog: './banner-blog.jpg',
+        about: './banner-about.jpg'
+      },
+      // 運営者プロフィール写真（未配置なら自動でイニシャル表示）
+      memberPhotos: {
+        takaki: './member-takaki.jpg',
+        hori: './member-hori.jpg'
+      }
     };
 
     // =========================================================================
@@ -875,6 +920,12 @@
       technique: { en: 'TECHNIQUE & TUNING',   label: '動作・セッティング' },
       tactics:   { en: 'TACTICS & WIND',       label: 'レース・風読み' },
       daily:     { en: 'DAILY NOTES',          label: '日々のメモ・雑記' }
+    };
+
+    const STAGE_META = {
+      know: { code: 'KNOW', label: 'Know：知る',     cls: 'bg-slate-800 text-white' },
+      can:  { code: 'CAN',  label: 'Can：できる',    cls: 'bg-nsblue text-white' },
+      do:   { code: 'DO',   label: 'Do：実践できる', cls: 'bg-signal text-white' }
     };
 
     const CATEGORY_META = {
@@ -983,21 +1034,29 @@
       {
         id: 'b-sample-1',
         date: '2026-11-16',
-        author: 'たかき',
+        author: 'Takaki',
         category: 'mindset',
-        title: 'HOTARIKA.Log 始動 — 動画・風・思考を一つの場所に残す理由',
-        content: '堀（3年生）と組んで走る日々の練習映像や、江の島・相模湾の気象データ、そして海上で感じた言語化しきれない違和感をまとめて残すためにこのサイトを作った。\n\n### これから残していきたいこと\n- 動作がハマった日の「感覚」と「セッティング」のメモ\n- レースやコース練で迷った瞬間の思考プロセス\n- 堀と擦り合わせたペアとしての課題と次の仮説\n\n感覚だけで終わらせず、言葉とデータで再現性を上げていく。',
-        tags: ['#HOTARIKA', '#思考ログ', '#スナイプ'],
+        stage: 'know',
+        title: 'HOTARIKA.Log 始動 — Know → Can → Do を言葉と映像で繋ぐ',
+        content: 'SNIPE 士郎 (31829) のチームコミットメントを海上で体現するために、映像・気象・思考を一つの場所に集約した。\n\n### 常に意識する2つの軸\n- 目的（Why）と手段（How）を混同しない。走るだけのセーリングをゼロにする。\n- 伸び悩みやミスが出たときは「Know / Can / Do」のどこが不足しているかを切り分けて次の自主練に繋げる。\n\nハートは熱く、頭はクールに。艇上は常に明るく・ポジティブに。',
+        images: [],
+        videoUrl: '',
+        linkUrl: '',
+        tags: ['#士郎', '#KnowCanDo', '#HOTARIKA'],
         updatedAt: '2026/11/16 18:00'
       },
       {
         id: 'b-sample-2',
         date: '2026-11-15',
-        author: '堀',
+        author: 'Hori',
         category: 'technique',
-        title: '中風ロールタックでのタイミング合わせについて',
-        content: '今日のロールタック連続練で、ロールを入れる前の減速を抑える意識を共有できたのが大きかった。\n\n### 気づき\n- 声掛けから動作開始までのテンポを一定にすることで、船のバランスが安定する\n- 起こしのタイミングをあとコンマ数秒だけ待つと、そのままスムーズに加速に繋がる\n\n次回の練習動画で02:40付近の理想パターンを再現できるように意識していきたい。',
-        tags: ['#タック', '#ペア連携', '#中風'],
+        stage: 'can',
+        title: 'サークリングでのウェイト移動とジブトリム連携',
+        content: 'ラダーに頼りすぎず、セイルの引き加減とヒールバランス・体重移動だけで「士郎」を滑らかに回す感覚を自主練で反復した。\n\n### 気づき\n- 無駄な衝撃を与えずにジブを返すことで、回頭中の失速が目に見えて減った\n- リラックスして海面を見る余裕があると、ブローの入りと声かけのタイミングが噛み合う\n\n落ち着いた状況で再現できた「Can」を、次は混戦や強風の「Do」へ引き上げたい。',
+        images: [],
+        videoUrl: '',
+        linkUrl: '',
+        tags: ['#サークリング', '#ジブトリム', '#Can'],
         updatedAt: '2026/11/15 19:30'
       }
     ];
@@ -1746,6 +1805,55 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Googleドライブの共有URLを <img> でそのまま表示できるサムネイルURLへ自動変換
+    function normalizeImageUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      const driveMatch = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)
+        || s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/)
+        || s.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1600`;
+      }
+      return s;
+    }
+
+    // 過去データの日本語投稿者名をアルファベットへ正規化
+    function normalizeAuthorName(author) {
+      const s = String(author || '').trim();
+      if (s === 'たかき') return 'Takaki';
+      if (s === '堀' || s.startsWith('堀（')) return 'Hori';
+      return s || 'Takaki';
+    }
+
+    // 各ページのトップ写真バナー（画像が存在しない場合は自動でテクニカルグリッドにフォールバック）
+    function renderPageBanner(bannerKey, eyebrow, title, subtitle = '', rightSlotHtml = '') {
+      const imgUrl = (SITE_MEDIA.pageBanners && SITE_MEDIA.pageBanners[bannerKey]) || '';
+      return `
+        <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
+          ${imgUrl ? `
+            <img
+              src="${escapeHtml(normalizeImageUrl(imgUrl))}"
+              alt="${escapeHtml(title)}"
+              onerror="this.style.display='none'"
+              class="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
+            />
+          ` : ''}
+          <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/65 to-obsidian/45 pointer-events-none"></div>
+          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-nsblue">${escapeHtml(eyebrow)}</p>
+              <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-[0.06em] uppercase text-white leading-none hero-text-shadow">
+                ${escapeHtml(title)}
+              </h2>
+              ${subtitle ? `<p class="text-xs sm:text-sm text-white/80 max-w-2xl pt-1">${escapeHtml(subtitle)}</p>` : ''}
+            </div>
+            ${rightSlotHtml ? `<div class="shrink-0">${rightSlotHtml}</div>` : ''}
+          </div>
+        </section>
+      `;
+    }
+
     // スプレッドシートの日付自動変換で混入する「00:00:00 GMT+0900 (日本標準時)」を自動で綺麗に整形
     function cleanTitle(rawTitle) {
       if (!rawTitle) return '';
@@ -2244,21 +2352,22 @@
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 space-y-4">
               <p class="font-mono text-xs tracking-[0.25em] uppercase text-white/90 hero-text-shadow">
-                HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE
+                SNIPE 31829 "SHIRO" // TAKAKI × HORI
               </p>
               <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98] hero-text-shadow">
-                PRECISION ON THE WATER.<br>
-                REVIEW EVERY SESSION.
+                WARM HEART. COOL HEAD.<br>
+                KNOW → CAN → DO.
               </h2>
               <p class="text-xs sm:text-sm text-white/95 max-w-xl leading-relaxed pt-1 hero-text-shadow">
-                堀（3年生）× たかき ペアの江の島・湘南港での練習・レース映像、相模湾AI気象分析、そして二人の思考ログを一元管理するアーカイブ。
+                「ハートは熱く、頭はクールに。」艇上は常に明るく・ポジティブに。<br>
+                サークリング一つからヨットを極限まできれいに走らせ、目的と手段を突き詰めるための映像・気象・思考アーカイブ。
               </p>
               <div class="pt-3 flex flex-wrap items-center gap-3">
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   EXPLORE DRILLS
                 </button>
                 <button onclick="switchTab('weather')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-                  WEATHER STRATEGY
+                  WEATHER LOG
                 </button>
                 <button onclick="switchTab('blog')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
                   BLOG / JOURNAL
@@ -2348,13 +2457,8 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       return `
+        ${renderPageBanner('menu', 'TECHNICAL LIBRARY', 'DRILLS // 練習メニュー別', 'サークリング・基本動作・コース練習まで、目的（Why）と手段（How）ごとに映像を整理。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-          <div class="border-b-2 border-obsidian pb-4">
-            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">TECHNICAL LIBRARY</p>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
-              DRILLS // 練習メニュー別
-            </h2>
-          </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-l border-slate-200">
             ${filters.map(f => {
@@ -2462,13 +2566,8 @@
         : renderEmptyState(`${activeYear}の動画はまだ登録されていません。`);
 
       return `
+        ${renderPageBanner('year', 'CHRONOLOGICAL LOG', 'SEASONS // 年代・シーズン別', 'シーズン・月別の練習ログとYouTube限定公開再生リスト。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-          <div class="border-b-2 border-obsidian pb-4">
-            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">CHRONOLOGICAL LOG</p>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
-              SEASONS // 年代・シーズン別
-            </h2>
-          </div>
 
           <div class="flex flex-wrap border-b border-slate-200">
             ${YEARS.map(y => {
@@ -2503,13 +2602,8 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       return `
+        ${renderPageBanner('wind', 'WEATHER & SEA STATE', 'CONDITIONS // 風域別アーカイブ', '微風・中風・強風のコンディション別でセッティングと走りを比較。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-          <div class="border-b-2 border-obsidian pb-4">
-            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">WEATHER & SEA STATE</p>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
-              CONDITIONS // 風域別アーカイブ
-            </h2>
-          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-slate-200">
             ${winds.map(w => {
@@ -2790,10 +2884,10 @@
             <div>
               <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">ADMIN // AUTOMATED METEOROLOGY AI</p>
               <h3 class="font-display text-xl tracking-[0.08em] uppercase font-bold mt-0.5">
-                辻堂アメダス＋天気図（06〜18時）自動取得＆AI戦略分析
+                辻堂アメダス＋天気図（06〜18時）自動取得＆AI気象分析
               </h3>
               <p class="text-xs text-white/60 mt-1">
-                練習日を選んで実行すると、気象庁データと6・9・12・15・18時の天気図を自動取得し、『ウィンドストラテジー』理論に基づきGemini AIが戦略レポートを生成・保存します。
+                練習日を選んで実行すると、気象庁データと6・9・12・15・18時の天気図を自動取得し、『ウィンドストラテジー』理論に基づきGemini AIが分析レポートを生成・保存します。
               </p>
             </div>
             <form onsubmit="runWeatherAnalysis(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
@@ -2830,7 +2924,7 @@
               <div>
                 <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">SAGAMI BAY // WIND STRATEGY + TSUJIDO AMEDAS</p>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] text-obsidian mt-0.5">
-                  ${formatDateTech(activeLog.date)} 気象戦略レポート
+                  ${formatDateTech(activeLog.date)} 気象分析レポート
                 </h3>
               </div>
               <div class="flex items-center gap-2.5">
@@ -2856,7 +2950,7 @@
                 </div>
               ` : ''}
 
-              <!-- 02: AI戦略レポート本文 -->
+              <!-- 02: AI気象レポート本文 -->
               <div class="space-y-2 border-t border-slate-200 pt-6">
                 <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">02 // WIND STRATEGY AI REPORT</p>
                 <div class="pt-1">
@@ -2899,7 +2993,7 @@
               <div>
                 <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">04 // SHARED AI DISCUSSION</p>
                 <h3 class="font-display text-xl tracking-[0.08em] uppercase font-bold mt-0.5">
-                  気象・戦略 Q&amp;A チャット（全員共有）
+                  気象 Q&amp;A チャット（全員共有）
                 </h3>
               </div>
               <span class="font-mono text-[10px] tracking-[0.14em] uppercase border border-white/25 px-2.5 py-1 text-white/75">
@@ -3013,13 +3107,8 @@
       `;
 
       return `
+        ${renderPageBanner('weather', 'SAGAMI BAY METEOROLOGY', 'WEATHER // 相模湾・気象分析ログ', '辻堂アメダス実測・気象庁天気図・『ウィンドストラテジー』理論による気象分析とQ&A。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-          <div class="border-b-2 border-obsidian pb-4">
-            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">SAGAMI BAY METEOROLOGY</p>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
-              WEATHER // 相模湾・気象戦略ログ
-            </h2>
-          </div>
 
           ${adminAnalyzerHtml}
 
@@ -3089,11 +3178,15 @@
         if (!post) return;
         document.getElementById('blogModalTitle').textContent = 'EDIT BLOG ENTRY';
         document.getElementById('blogId').value = post.id;
-        document.getElementById('bAuthor').value = post.author || 'たかき';
+        document.getElementById('bAuthor').value = normalizeAuthorName(post.author);
         document.getElementById('bDate').value = post.date || '';
         document.getElementById('bCategory').value = post.category || 'mindset';
+        document.getElementById('bStage').value = post.stage || '';
         document.getElementById('bTitle').value = post.title || '';
         document.getElementById('bContent').value = post.content || '';
+        document.getElementById('bImages').value = (post.images || []).join('\n');
+        document.getElementById('bVideoUrl').value = post.videoUrl || '';
+        document.getElementById('bLinkUrl').value = post.linkUrl || '';
         document.getElementById('bTags').value = (post.tags || []).join(' ');
       } else {
         document.getElementById('blogModalTitle').textContent = 'NEW BLOG ENTRY';
@@ -3119,6 +3212,11 @@
         .filter(Boolean)
         .map(t => (t.startsWith('#') ? t : `#${t}`));
 
+      const rawImages = document.getElementById('bImages').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
       const now = new Date();
       const updatedAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -3127,8 +3225,12 @@
         date: document.getElementById('bDate').value,
         author: document.getElementById('bAuthor').value,
         category: document.getElementById('bCategory').value,
+        stage: document.getElementById('bStage').value,
         title: document.getElementById('bTitle').value.trim(),
         content: document.getElementById('bContent').value.trim(),
+        images: rawImages,
+        videoUrl: document.getElementById('bVideoUrl').value.trim(),
+        linkUrl: document.getElementById('bLinkUrl').value.trim(),
         tags: Array.from(new Set(rawTags)),
         updatedAt
       };
@@ -3177,8 +3279,8 @@
       const admin = isAdmin();
       const authors = [
         { id: 'all', label: 'ALL POSTS' },
-        { id: 'たかき', label: 'たかき' },
-        { id: '堀', label: '堀（3年生）' },
+        { id: 'Takaki', label: 'Takaki' },
+        { id: 'Hori', label: 'Hori' },
         { id: 'HOTARIKA', label: 'HOTARIKA' }
       ];
       const categories = [
@@ -3190,29 +3292,23 @@
       ];
 
       const filtered = state.blogPosts
-        .filter(p => state.blogAuthorFilter === 'all' || p.author === state.blogAuthorFilter)
+        .filter(p => state.blogAuthorFilter === 'all' || normalizeAuthorName(p.author) === state.blogAuthorFilter)
         .filter(p => state.blogCategoryFilter === 'all' || p.category === state.blogCategoryFilter)
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 
+      const writeBtnHtml = admin ? `
+        <button
+          onclick="openBlogModal()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
+          NEW POST（記事を書く）
+        </button>
+      ` : '';
+
       return `
+        ${renderPageBanner('blog', 'JOURNAL & THOUGHTS', 'BLOG // HORI × TAKAKI 思考ログ', '出艇前の目的（Why）、海上の気づき、Know → Can → Do の振り返りを画像・動画付きで記録。', writeBtnHtml)}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-          <div class="border-b-2 border-obsidian pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">JOURNAL &amp; THOUGHTS</p>
-              <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1">
-                BLOG // 堀 × たかき 思考ログ
-              </h2>
-            </div>
-            ${admin ? `
-              <button
-                onclick="openBlogModal()"
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none self-start sm:self-auto"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
-                NEW POST（記事を書く）
-              </button>
-            ` : ''}
-          </div>
 
           <!-- 投稿者・カテゴリ フィルター -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-canvas border border-slate-200 p-4">
@@ -3250,12 +3346,16 @@
           <!-- 記事一覧 -->
           <div class="space-y-6">
             ${filtered.length > 0 ? filtered.map(p => {
+              const authorDisp = normalizeAuthorName(p.author);
               const cat = BLOG_CATEGORY_META[p.category] || { en: 'JOURNAL', label: 'メモ' };
-              const authorBadgeClass = p.author === '堀'
+              const stageInfo = p.stage && STAGE_META[p.stage] ? STAGE_META[p.stage] : null;
+              const authorBadgeClass = authorDisp === 'Hori'
                 ? 'bg-nsblue text-white'
-                : (p.author === 'HOTARIKA' ? 'bg-signal text-white' : 'bg-obsidian text-white');
+                : (authorDisp === 'HOTARIKA' ? 'bg-signal text-white' : 'bg-obsidian text-white');
               const sameDayVideos = state.videos.filter(v => v.date === p.date);
               const sameDayWeather = state.weatherLogs.find(w => w.date === p.date);
+              const blogYt = p.videoUrl ? parseYouTubeUrl(p.videoUrl) : null;
+              const blogImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
 
               return `
                 <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition fade-in">
@@ -3263,11 +3363,16 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                       <span class="font-mono text-xs font-bold text-obsidian">${formatDateTech(p.date)}</span>
                       <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2.5 py-0.5 font-bold ${authorBadgeClass}">
-                        BY ${escapeHtml(p.author)}
+                        BY ${escapeHtml(authorDisp)}
                       </span>
                       <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 border border-slate-300 bg-white text-slate-700">
                         ${escapeHtml(cat.label)}
                       </span>
+                      ${stageInfo ? `
+                        <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 font-bold ${stageInfo.cls}">
+                          ${escapeHtml(stageInfo.label)}
+                        </span>
+                      ` : ''}
                     </div>
 
                     ${admin ? `
@@ -3278,7 +3383,7 @@
                     ` : ''}
                   </div>
 
-                  <div class="p-6 sm:p-7 space-y-4">
+                  <div class="p-6 sm:p-7 space-y-5">
                     <h3 class="text-lg sm:text-xl font-bold text-obsidian leading-snug">
                       ${escapeHtml(p.title)}
                     </h3>
@@ -3286,6 +3391,37 @@
                     <div class="prose-sm max-w-none pt-1">
                       ${formatWeatherMarkdown(p.content)}
                     </div>
+
+                    <!-- 添付画像ギャラリー -->
+                    ${blogImages.length > 0 ? `
+                      <div class="grid grid-cols-1 ${blogImages.length > 1 ? 'sm:grid-cols-2' : ''} gap-4 pt-2">
+                        ${blogImages.map((rawImg, idx) => {
+                          const imgSrc = normalizeImageUrl(rawImg);
+                          return `
+                            <a href="${escapeHtml(rawImg)}" target="_blank" rel="noopener" class="group block border border-slate-200 hover:border-obsidian bg-canvas overflow-hidden">
+                              <img src="${escapeHtml(imgSrc)}" alt="Blog Attachment ${idx + 1}" class="w-full max-h-96 object-cover group-hover:scale-[1.01] transition" loading="lazy" />
+                            </a>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+
+                    <!-- 添付YouTube動画プレイヤー -->
+                    ${blogYt ? `
+                      <div class="w-full max-w-2xl aspect-video bg-obsidian border border-slate-200">
+                        <iframe src="${escapeHtml(blogYt.embedUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                      </div>
+                    ` : ''}
+
+                    <!-- 外部参考リンク -->
+                    ${p.linkUrl ? `
+                      <div>
+                        <a href="${escapeHtml(p.linkUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-3.5 py-2 border border-obsidian/30 bg-canvas hover:bg-obsidian hover:text-white font-mono text-xs transition">
+                          <span>LINK ↗</span>
+                          <span class="truncate max-w-xs sm:max-w-md">${escapeHtml(p.linkUrl)}</span>
+                        </a>
+                      </div>
+                    ` : ''}
 
                     ${(p.tags && p.tags.length > 0) || sameDayVideos.length > 0 || sameDayWeather ? `
                       <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -3336,43 +3472,55 @@
     }
 
     function renderAboutView() {
+      const aboutBanner = (SITE_MEDIA.pageBanners && SITE_MEDIA.pageBanners.about) || '';
+      const takakiPhoto = (SITE_MEDIA.memberPhotos && SITE_MEDIA.memberPhotos.takaki) || '';
+      const horiPhoto = (SITE_MEDIA.memberPhotos && SITE_MEDIA.memberPhotos.hori) || '';
+
       return `
         <div class="fade-in">
-          <!-- トップ・ブランドステートメント -->
-          <section class="sail-grid-bg text-white border-b border-white/10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- トップ・ステートメント＆艇情報 -->
+          <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
+            ${aboutBanner ? `
+              <img
+                src="${escapeHtml(normalizeImageUrl(aboutBanner))}"
+                alt="HOTARIKA.Log Banner"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none"
+              />
+            ` : ''}
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/92 via-obsidian/75 to-obsidian/65 pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div class="lg:col-span-8 space-y-5">
-                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT US // PAIR ARCHIVE</p>
-                <h2 class="font-display text-5xl sm:text-7xl font-bold tracking-[0.06em] leading-[0.95]">
+                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT US // OPERATORS &amp; COMMITMENT</p>
+                <h2 class="font-display text-5xl sm:text-7xl font-bold tracking-[0.06em] leading-[0.95] hero-text-shadow">
                   HOTARIKA.Log
                 </h2>
-                <p class="font-mono text-sm tracking-[0.16em] text-white/70 uppercase">
-                  HO (HORI) × TA (TAKAKI) — ENOSHIMA SNIPE PAIR
+                <p class="font-mono text-sm tracking-[0.14em] text-white/80 uppercase">
+                  SNIPE 士郎 (#31829) — TAKAKI × HORI
                 </p>
-                <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl pt-2">
-                  <strong class="text-white">HOTARIKA.Log</strong> は、堀（3年生）× たかき ペアのために立ち上げたプライベート・セーリングアーカイブです。
-                  「感覚だけで終わらせない」をテーマに、海上の練習動画・相模湾のAI気象分析・そして二人が考えたことを一つの拠点に蓄積しています。
-                </p>
+                <div class="border-l-4 border-nsblue pl-4 py-1 space-y-1">
+                  <p class="text-lg sm:text-2xl font-bold text-white tracking-wide">
+                    「ハートは熱く、頭はクールに。」
+                  </p>
+                  <p class="text-xs sm:text-sm text-white/80">
+                    艇上は常に明るく・ポジティブに。サークリング一つからヨットを極限まできれいに走らせ、目的と手段を突き詰め、自主練を惜しまず誰よりも成長する。
+                  </p>
+                </div>
               </div>
-              <div class="lg:col-span-4 border border-white/15 bg-carbon/80 p-6 space-y-4">
-                <div class="flex items-center gap-3 border-b border-white/10 pb-3">
-                  <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none">
-                    <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
-                    <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
-                    <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="#0066CC"/>
-                  </svg>
-                  <div>
-                    <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">EMBLEM // 01 AIRFOIL</p>
-                    <p class="font-display text-base tracking-[0.12em] font-bold uppercase">SLOT EFFECT</p>
-                  </div>
+
+              <div class="lg:col-span-4 border border-white/15 bg-carbon/85 backdrop-blur-sm p-6 space-y-4">
+                <div class="border-b border-white/10 pb-3">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">BOAT &amp; ARCHIVE SPEC</p>
+                  <p class="font-display text-2xl tracking-[0.1em] font-bold mt-0.5">SNIPE 士郎 #31829</p>
                 </div>
                 <dl class="space-y-2.5 font-mono text-xs">
                   <div class="flex justify-between border-b border-white/10 pb-2">
-                    <dt class="text-white/50">CLASS</dt>
-                    <dd class="text-white font-semibold">SNIPE CLASS</dd>
+                    <dt class="text-white/50">OPERATORS</dt>
+                    <dd class="text-white font-semibold">Takaki / Hori</dd>
                   </div>
                   <div class="flex justify-between border-b border-white/10 pb-2">
-                    <dt class="text-white/50">HOME WATER</dt>
+                    <dt class="text-white/50">HOME BASE</dt>
                     <dd class="text-white font-semibold">ENOSHIMA / SAGAMI BAY</dd>
                   </div>
                   <div class="flex justify-between border-b border-white/10 pb-2">
@@ -3389,102 +3537,197 @@
           </section>
 
           <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
-            <!-- 01: ペアプロフィール -->
+            <!-- 01: このサイトを運営している人間について -->
             <section class="space-y-6">
               <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // THE PAIR</p>
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // WHO RUNS THIS SITE</p>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  HORI × TAKAKI — ペア紹介
+                  このサイトを運営している人たち
                 </h3>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- 堀（3年生） -->
+                <!-- Takaki (Helmsman) -->
                 <div class="border border-slate-200 bg-white flex flex-col justify-between">
-                  <div class="p-6 sm:p-8 space-y-4">
-                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
-                      <div>
-                        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-semibold">MEMBER 01 // 3RD YEAR</p>
-                        <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian mt-1">HORI <span class="font-sans text-lg font-bold ml-1">堀</span></h4>
+                  <div class="p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-4 border-b border-slate-200 pb-4">
+                      <div class="w-16 h-16 bg-obsidian text-white flex items-center justify-center font-display text-2xl font-bold shrink-0 overflow-hidden relative border border-obsidian">
+                        <span>T</span>
+                        ${takakiPhoto ? `<img src="${escapeHtml(normalizeImageUrl(takakiPhoto))}" alt="Takaki" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
                       </div>
-                      <span class="px-2.5 py-1 bg-nsblue text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
-                        3年生
-                      </span>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian">Takaki</h4>
+                          <span class="px-2.5 py-1 bg-obsidian text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
+                            HELMSMAN
+                          </span>
+                        </div>
+                        <p class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mt-0.5">SNIPE 31829 // ARCHIVE CREATOR</p>
+                      </div>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      HOTARIKAペアの軸を担う3年生。海上のコンディション変化や動作のテンポを冷静に見極め、艇のバランスとスピードを引き出す。ブログでは日々の動作チェックやペア連携での気づきを記録。
-                    </p>
-                  </div>
-                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">HORI'S JOURNAL</span>
-                    <button onclick="state.blogAuthorFilter='堀'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
-                      堀の思考ログを見る →
-                    </button>
-                  </div>
-                </div>
-
-                <!-- たかき -->
-                <div class="border border-slate-200 bg-white flex flex-col justify-between">
-                  <div class="p-6 sm:p-8 space-y-4">
-                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
-                      <div>
-                        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-obsidian/60 font-semibold">MEMBER 02 // ARCHIVE CREATOR</p>
-                        <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian mt-1">TAKAKI <span class="font-sans text-lg font-bold ml-1">たかき</span></h4>
-                      </div>
-                      <span class="px-2.5 py-1 bg-obsidian text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
-                        SYSTEM &amp; LOG
-                      </span>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      HOTARIKA.Log の企画・開発および動画・気象データのアーカイブ運用を担当。映像のタイムスタンプ分析や『ウィンドストラテジー』に基づく相模湾の風読みを言語化し、再現性のある走りを追求する。
+                      ヘルムスマン兼、HOTARIKA.Log の開発・運営担当。セオリー（Know）の共有と自主練メニューの提案を行い、舵角を最小化した滑らかなコントロールとロール動作を追求。艇上では雑談やリラックスした声かけで明るい雰囲気を保ち、トラブル時も即座に切り替える。
                     </p>
                   </div>
                   <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
                     <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">TAKAKI'S JOURNAL</span>
-                    <button onclick="state.blogAuthorFilter='たかき'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
-                      たかきの思考ログを見る →
+                    <button onclick="state.blogAuthorFilter='Takaki'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
+                      Takaki の思考ログを見る →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Hori (Crew) -->
+                <div class="border border-slate-200 bg-white flex flex-col justify-between">
+                  <div class="p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-4 border-b border-slate-200 pb-4">
+                      <div class="w-16 h-16 bg-nsblue text-white flex items-center justify-center font-display text-2xl font-bold shrink-0 overflow-hidden relative border border-nsblue">
+                        <span>H</span>
+                        ${horiPhoto ? `<img src="${escapeHtml(normalizeImageUrl(horiPhoto))}" alt="Hori" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian">Hori</h4>
+                          <span class="px-2.5 py-1 bg-nsblue text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
+                            CREW
+                          </span>
+                        </div>
+                        <p class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mt-0.5">SNIPE 31829 // TRIM &amp; RIGGING LEAD</p>
+                      </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      クルー担当。艤装・艇チェックをリードし、疑問点の深掘りによってチームの理解（Know）を高める。帆走中はハイクアウトの維持と繊細なジブトリムを担いつつ、海面の変化を観察して声かけ。スムーズなウェイト移動とジブ返しで、無駄な衝撃を与えずに「士郎」を走らせる。
+                    </p>
+                  </div>
+                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
+                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">HORI'S JOURNAL</span>
+                    <button onclick="state.blogAuthorFilter='Hori'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
+                      Hori の思考ログを見る →
                     </button>
                   </div>
                 </div>
               </div>
             </section>
 
-            <!-- 02: このサイトの3つの柱 -->
+            <!-- 02: 進化の軸（Know -> Can -> Do） -->
             <section class="space-y-6">
               <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // WHAT WE LOG</p>
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // EVOLUTION FRAMEWORK</p>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  HOTARIKA.Log の3つの機能
+                  進化の軸 — KNOW → CAN → DO
                 </h3>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">01 // FOOTAGE ARCHIVE</p>
-                  <h4 class="font-bold text-base text-obsidian">動画アーカイブ＆頭出し</h4>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    YouTube限定公開の練習・レース映像をメニュー・風域・シーズン別に整理。タイムスタンプとコメントで重要なシーンへ一瞬で戻れます。
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-slate-800 text-white font-bold">STEP 01 // KNOW</span>
+                  <h4 class="font-bold text-lg text-obsidian">知る（理屈の言語化）</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    「なぜそう動かすのか？」「力学的にどうなっているか？」を言語化・理解する。頭で分かった気にならず、海上で Can になるまで反復する出発点。
                   </p>
-                  <button onclick="switchTab('menu')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN DRILLS →</button>
                 </div>
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">02 // METEOROLOGY AI</p>
-                  <h4 class="font-bold text-base text-obsidian">相模湾 AI気象戦略分析</h4>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    辻堂アメダス実測値と気象庁天気図（06〜18時）、『ウィンドストラテジー』理論を組み合わせて、当日の風向シフトと有利海面を考察します。
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-nsblue text-white font-bold">STEP 02 // CAN</span>
+                  <h4 class="font-bold text-lg text-obsidian">できる（きれいな再現）</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    自主練やサークリングなどを通じ、落ち着いた状況で「きれいに」再現できるようにする。「できた！」で止めず、どんな海面でも発揮できる Do へ繋げる。
                   </p>
-                  <button onclick="switchTab('weather')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN WEATHER →</button>
                 </div>
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <p class="font-mono text-[11px] tracking-[0.18em] text-nsblue font-bold">03 // PAIR JOURNAL</p>
-                  <h4 class="font-bold text-base text-obsidian">二人の思考ログ・ブログ</h4>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    堀とたかきが練習やレースの中で考えたこと、セッティングの仮説、次の課題をブログ形式で残し、いつでも振り返れる思考のデータベースです。
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-signal text-white font-bold">STEP 03 // DO</span>
+                  <h4 class="font-bold text-lg text-obsidian">実践できる（無意識の再現）</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    レース本番や極限状態（強風・混戦）でも、考えずに身体が理想の動きをできる状態。伸び悩み時は Know / Can / Do のどこが不足か切り分けて対策を打つ。
                   </p>
-                  <button onclick="switchTab('blog')" class="pt-1 font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">OPEN BLOG →</button>
                 </div>
+              </div>
+            </section>
+
+            <!-- 03: マインドセット・思考プロセス・スキルアップ -->
+            <section class="space-y-6">
+              <div class="border-b-2 border-obsidian pb-3">
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">03 // TEAM COMMITMENT</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  SNIPE 士郎 (31829) チームコミットメント
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="border border-slate-200 bg-white p-6 space-y-3">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">MINDSET</p>
+                  <h4 class="font-bold text-base text-obsidian">「楽しく乗れている艇が一番速い」</h4>
+                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                    <li>失敗・ミスが出たときこそ声を出して切り替える。「ナイスチャレンジ」「次こうしよう」の空気作りを徹底。</li>
+                    <li>クローズホールドやリーチングの滑りは、雑談や歌を交えてリラックス。</li>
+                    <li>身体の余計な力みを抜き、艇のトリムや波の音、風の変化を五感で捉える。</li>
+                  </ul>
+                </div>
+
+                <div class="border border-slate-200 bg-white p-6 space-y-3">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">THINKING PROCESS</p>
+                  <h4 class="font-bold text-base text-obsidian">「目的（Why）」と「手段（How）」</h4>
+                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                    <li>練習のための練習、走るだけのセーリングをゼロにする。</li>
+                    <li><strong>出艇前：</strong>今日の「目的（フォーカスする1つのテーマ）」を2人で1文に落とし込んで合意。</li>
+                    <li><strong>着艇後：</strong>目的が達成できたか、手段は適切だったかを振り返る。</li>
+                  </ul>
+                </div>
+
+                <div class="border border-slate-200 bg-white p-6 space-y-3">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">SKILL UP</p>
+                  <h4 class="font-bold text-base text-obsidian">繊細な制御・自主練・「一度やってみよう」</h4>
+                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                    <li>ラダーに頼らず、セイル・ヒールバランス・体重移動だけで「士郎」を滑らかに回す・止める・加速させる。</li>
+                    <li>空き時間や出着艇前後にサークリング・ウェイティング・動作の自主練を積極的に仕掛ける。</li>
+                    <li>ミスを否定せず、艇内で話し合ったことをまず実践して方向性を決める。</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- 04: ペアの指針マトリクス -->
+            <section class="space-y-6">
+              <div class="border-b-2 border-obsidian pb-3">
+                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">04 // ROLE MATRIX</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                  場面ごとのペアの指針
+                </h3>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-obsidian text-white font-mono text-[11px] tracking-[0.16em] uppercase">
+                      <th class="px-5 py-3.5 border-r border-white/10 w-36">SCENE</th>
+                      <th class="px-5 py-3.5 border-r border-white/10">HELMSMAN (Takaki)</th>
+                      <th class="px-5 py-3.5">CREW (Hori)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr class="hover:bg-canvas transition">
+                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">陸上・準備</td>
+                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">セオリー（Know）の共有、自主練メニューの提案。</td>
+                      <td class="px-5 py-4 text-slate-700 leading-relaxed">疑問点の解消（Knowの深掘り）、艤装・艇チェックのリード。</td>
+                    </tr>
+                    <tr class="hover:bg-canvas transition">
+                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">帆走</td>
+                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">雑談やリラックスした声かけで艇内の雰囲気を明るく保ち、舵角は最小化。</td>
+                      <td class="px-5 py-4 text-slate-700 leading-relaxed">ハイクアウトの維持と繊細なジブトリム。リラックスしつつ海面の変化を観察・声かけ。</td>
+                    </tr>
+                    <tr class="hover:bg-canvas transition">
+                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">動作・回航</td>
+                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">タイミングの明確な合図と、滑らかなロール・コントロール（Canの追求）。</td>
+                      <td class="px-5 py-4 text-slate-700 leading-relaxed">スムーズなウェイト移動とジブ返し。無駄な衝撃を与えずに艇を回す意識。</td>
+                    </tr>
+                    <tr class="hover:bg-canvas transition">
+                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">トラブル・ミス時</td>
+                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">即座に切り替え、原因追求は着艇後に行う。</td>
+                      <td class="px-5 py-4 text-slate-700 leading-relaxed">ミスを引きずらず、ポジティブな返答と即座の体勢立て直し。</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </section>
           </div>
