@@ -205,15 +205,14 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          SNIPE 31829 "SHIRO" // HORI × TAKAKI
+          ENOSHIMA SAILING LOG // HORI × TAKAKI
         </p>
         <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
-          WARM HEART.<br>
-          COOL HEAD.
+          ON THE WATER.<br>
+          PRIVATE ARCHIVE.
         </h1>
         <p class="text-sm sm:text-base text-white/85 max-w-lg leading-relaxed font-normal hero-text-shadow">
-          「ハートは熱く、頭はクールに。」<br>
-          Takaki（Helmsman）× Hori（Crew）が運営する、練習映像・気象分析・思考ログのプライベートアーカイブ。
+          YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、相模湾の気象ログ・思考ログとともにいつでも振り返れるプライベートアーカイブ。
         </p>
       </div>
 
@@ -424,7 +423,7 @@
           </button>
           <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
             <span>ABOUT</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">運営者・方針</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">WHO WE ARE</span>
           </button>
         </div>
       </nav>
@@ -719,9 +718,27 @@
               <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">MEDIA &amp; LINKS (OPTIONAL)</p>
 
               <div>
-                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">IMAGE URLS（1行に1URL・複数枚OK）</label>
-                <textarea id="bImages" rows="2" placeholder="https://drive.google.com/file/d/xxxx/view（Googleドライブ共有リンクも自動表示対応）&#10;./blog-photo-1.jpg" class="w-full px-3.5 py-2 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
-                <p class="text-[11px] text-slate-500 mt-1">Googleドライブの共有リンク（「リンクを知っている全員」に設定）や、GitHubに置いた画像ファイル名（例: ./photo.jpg）を貼るだけで記事内に表示されます。</p>
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">PHOTOS（直接アップロード または 画像URL）</label>
+
+                <!-- ★ 直接画像アップロードUI（スマホ・PCから複数選択OK） -->
+                <div class="mb-2 flex flex-wrap items-center gap-3">
+                  <label class="inline-flex items-center gap-2 px-4 py-2 bg-obsidian hover:bg-nsblue text-white font-mono text-[11px] tracking-[0.14em] uppercase font-semibold cursor-pointer transition">
+                    <span>+ UPLOAD PHOTOS</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      class="hidden"
+                      onchange="handleBlogDirectImageUpload(this)"
+                    />
+                  </label>
+                  <span id="blogImgUploadStatus" class="font-mono text-[11px] text-slate-500">
+                    スマホ・PCから直接選択（自動でGoogleドライブへ保存されます）
+                  </span>
+                </div>
+                <div id="blogImgPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-2"></div>
+
+                <textarea id="bImages" rows="2" oninput="renderBlogImagePreviews()" placeholder="直接アップロードすると自動でURLが入ります（手入力でGoogleドライブURL等を貼ることもできます）" class="w-full px-3.5 py-2 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none font-mono text-xs"></textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -891,11 +908,8 @@
         blog: './banner-blog.jpg',
         about: './banner-about.jpg'
       },
-      // 運営者プロフィール写真（未配置なら自動でイニシャル表示）
-      memberPhotos: {
-        takaki: './member-takaki.jpg',
-        hori: './member-hori.jpg'
-      }
+      // ABOUTページ「WHO WE ARE」のメイン写真（GitHubに同名の画像を置くと自動表示）
+      aboutPhoto: './about-pair.jpg'
     };
 
     // =========================================================================
@@ -2352,15 +2366,15 @@
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 space-y-4">
               <p class="font-mono text-xs tracking-[0.25em] uppercase text-white/90 hero-text-shadow">
-                SNIPE 31829 "SHIRO" // TAKAKI × HORI
+                ENOSHIMA SAILING LOG // HORI × TAKAKI
               </p>
               <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98] hero-text-shadow">
-                WARM HEART. COOL HEAD.<br>
-                KNOW → CAN → DO.
+                ON THE WATER.<br>
+                SAILING ARCHIVE.
               </h2>
               <p class="text-xs sm:text-sm text-white/95 max-w-xl leading-relaxed pt-1 hero-text-shadow">
-                「ハートは熱く、頭はクールに。」艇上は常に明るく・ポジティブに。<br>
-                サークリング一つからヨットを極限まできれいに走らせ、目的と手段を突き詰めるための映像・気象・思考アーカイブ。
+                練習・レースのYouTube限定公開映像を、風域・メニュー・シーズン別に整理。<br>
+                相模湾の気象ログと思考ログを一つに集約し、いつでも振り返れるプライベートアーカイブ。
               </p>
               <div class="pt-3 flex flex-wrap items-center gap-3">
                 <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
@@ -3155,7 +3169,7 @@
     }
 
     // ==========================================
-    // 10-C. ブログ・思考ログ（BLOG）＆ ペア紹介（ABOUT US）
+    // 10-C. ブログ・思考ログ（BLOG）＆ ABOUT US
     // ==========================================
     function setBlogAuthorFilter(author) {
       state.blogAuthorFilter = author;
@@ -3172,6 +3186,12 @@
       const modal = document.getElementById('blogModal');
       const form = document.getElementById('blogForm');
       form.reset();
+
+      const statusEl = document.getElementById('blogImgUploadStatus');
+      if (statusEl) {
+        statusEl.textContent = 'スマホ・PCから直接選択（自動でGoogleドライブへ保存されます）';
+        statusEl.className = 'font-mono text-[11px] text-slate-500';
+      }
 
       if (editId) {
         const post = state.blogPosts.find(p => p.id === editId);
@@ -3194,6 +3214,7 @@
         const today = new Date();
         document.getElementById('bDate').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       }
+      renderBlogImagePreviews();
       modal.classList.remove('hidden');
     }
 
@@ -3473,8 +3494,7 @@
 
     function renderAboutView() {
       const aboutBanner = (SITE_MEDIA.pageBanners && SITE_MEDIA.pageBanners.about) || '';
-      const takakiPhoto = (SITE_MEDIA.memberPhotos && SITE_MEDIA.memberPhotos.takaki) || '';
-      const horiPhoto = (SITE_MEDIA.memberPhotos && SITE_MEDIA.memberPhotos.hori) || '';
+      const aboutPhoto = SITE_MEDIA.aboutPhoto || '';
 
       return `
         <div class="fade-in">
@@ -3492,7 +3512,7 @@
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div class="lg:col-span-8 space-y-5">
-                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT US // OPERATORS &amp; COMMITMENT</p>
+                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT // HOTARIKA.Log</p>
                 <h2 class="font-display text-5xl sm:text-7xl font-bold tracking-[0.06em] leading-[0.95] hero-text-shadow">
                   HOTARIKA.Log
                 </h2>
@@ -3516,7 +3536,7 @@
                 </div>
                 <dl class="space-y-2.5 font-mono text-xs">
                   <div class="flex justify-between border-b border-white/10 pb-2">
-                    <dt class="text-white/50">OPERATORS</dt>
+                    <dt class="text-white/50">CREW</dt>
                     <dd class="text-white font-semibold">Takaki / Hori</dd>
                   </div>
                   <div class="flex justify-between border-b border-white/10 pb-2">
@@ -3537,74 +3557,56 @@
           </section>
 
           <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
-            <!-- 01: このサイトを運営している人間について -->
-            <section class="space-y-6">
-              <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // WHO RUNS THIS SITE</p>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  このサイトを運営している人たち
-                </h3>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Takaki (Helmsman) -->
-                <div class="border border-slate-200 bg-white flex flex-col justify-between">
-                  <div class="p-6 sm:p-8 space-y-5">
-                    <div class="flex items-center gap-4 border-b border-slate-200 pb-4">
-                      <div class="w-16 h-16 bg-obsidian text-white flex items-center justify-center font-display text-2xl font-bold shrink-0 overflow-hidden relative border border-obsidian">
-                        <span>T</span>
-                        ${takakiPhoto ? `<img src="${escapeHtml(normalizeImageUrl(takakiPhoto))}" alt="Takaki" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                          <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian">Takaki</h4>
-                          <span class="px-2.5 py-1 bg-obsidian text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
-                            HELMSMAN
-                          </span>
-                        </div>
-                        <p class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mt-0.5">SNIPE 31829 // ARCHIVE CREATOR</p>
-                      </div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      ヘルムスマン兼、HOTARIKA.Log の開発・運営担当。セオリー（Know）の共有と自主練メニューの提案を行い、舵角を最小化した滑らかなコントロールとロール動作を追求。艇上では雑談やリラックスした声かけで明るい雰囲気を保ち、トラブル時も即座に切り替える。
-                    </p>
-                  </div>
-                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">TAKAKI'S JOURNAL</span>
-                    <button onclick="state.blogAuthorFilter='Takaki'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
-                      Takaki の思考ログを見る →
-                    </button>
-                  </div>
+            <!-- 01: WHO WE ARE（写真スロット付きエディトリアル構成） -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-6 space-y-5">
+                <div class="border-b-2 border-obsidian pb-3">
+                  <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-nsblue">01 // WHO WE ARE</p>
+                  <h3 class="font-display text-3xl sm:text-5xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1 leading-none">
+                    WHO WE ARE
+                  </h3>
                 </div>
 
-                <!-- Hori (Crew) -->
-                <div class="border border-slate-200 bg-white flex flex-col justify-between">
-                  <div class="p-6 sm:p-8 space-y-5">
-                    <div class="flex items-center gap-4 border-b border-slate-200 pb-4">
-                      <div class="w-16 h-16 bg-nsblue text-white flex items-center justify-center font-display text-2xl font-bold shrink-0 overflow-hidden relative border border-nsblue">
-                        <span>H</span>
-                        ${horiPhoto ? `<img src="${escapeHtml(normalizeImageUrl(horiPhoto))}" alt="Hori" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                          <h4 class="font-display text-3xl font-bold tracking-[0.08em] text-obsidian">Hori</h4>
-                          <span class="px-2.5 py-1 bg-nsblue text-white font-mono text-[10px] tracking-[0.16em] uppercase font-bold">
-                            CREW
-                          </span>
-                        </div>
-                        <p class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mt-0.5">SNIPE 31829 // TRIM &amp; RIGGING LEAD</p>
-                      </div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      クルー担当。艤装・艇チェックをリードし、疑問点の深掘りによってチームの理解（Know）を高める。帆走中はハイクアウトの維持と繊細なジブトリムを担いつつ、海面の変化を観察して声かけ。スムーズなウェイト移動とジブ返しで、無駄な衝撃を与えずに「士郎」を走らせる。
-                    </p>
+                <p class="font-mono text-xs tracking-[0.16em] uppercase text-slate-500">
+                  TAKAKI (HELMSMAN) &amp; HORI (CREW) — ENOSHIMA, SAGAMI BAY
+                </p>
+
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  江の島・相模湾をベースに、スナイプ級 <strong>「士郎 (#31829)」</strong> で活動する <strong>Takaki（Helmsman）</strong> と <strong>Hori（Crew）</strong> によるセーリング・アーカイブ。
+                </p>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  「楽しく乗れている艇が一番速い」を軸に、海上の映像・相模湾の風・日々の気づきを一つに集約。感覚だけに頼らず、理屈（Know）を海上で再現（Can）し、レースの極限状態でも発揮できる（Do）まで磨き上げるための記録の場として運営しています。
+                </p>
+
+                <div class="pt-2">
+                  <button
+                    onclick="state.blogAuthorFilter='all'; state.blogCategoryFilter='all'; switchTab('blog');"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none"
+                  >
+                    READ OUR JOURNAL →
+                  </button>
+                </div>
+              </div>
+
+              <!-- 写真スロット（./about-pair.jpg を配置すると自動表示） -->
+              <div class="lg:col-span-6">
+                <div class="relative aspect-[16/10] w-full sail-grid-bg border border-obsidian overflow-hidden">
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-white/45 pointer-events-none">
+                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-[0.14em] uppercase text-white/25">HORI × TAKAKI</p>
+                    <p class="font-mono text-[10px] tracking-[0.22em] uppercase mt-2">SNIPE 31829 "SHIRO" // PHOTO SLOT (about-pair.jpg)</p>
                   </div>
-                  <div class="px-6 py-3.5 bg-canvas border-t border-slate-200 flex items-center justify-between">
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">HORI'S JOURNAL</span>
-                    <button onclick="state.blogAuthorFilter='Hori'; state.blogCategoryFilter='all'; switchTab('blog');" class="font-mono text-[11px] font-semibold text-obsidian hover:text-nsblue transition">
-                      Hori の思考ログを見る →
-                    </button>
-                  </div>
+                  ${aboutPhoto ? `
+                    <img
+                      src="${escapeHtml(normalizeImageUrl(aboutPhoto))}"
+                      alt="Takaki and Hori - SNIPE 31829"
+                      onerror="this.style.display='none'"
+                      class="relative z-10 w-full h-full object-cover object-center"
+                    />
+                  ` : ''}
+                </div>
+                <div class="px-4 py-2.5 bg-obsidian text-white/70 font-mono text-[10px] tracking-[0.16em] uppercase flex items-center justify-between">
+                  <span>SNIPE 31829 "SHIRO"</span>
+                  <span>HOME BASE // ENOSHIMA</span>
                 </div>
               </div>
             </section>
@@ -3684,50 +3686,6 @@
                     <li>ミスを否定せず、艇内で話し合ったことをまず実践して方向性を決める。</li>
                   </ul>
                 </div>
-              </div>
-            </section>
-
-            <!-- 04: ペアの指針マトリクス -->
-            <section class="space-y-6">
-              <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">04 // ROLE MATRIX</p>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  場面ごとのペアの指針
-                </h3>
-              </div>
-
-              <div class="overflow-x-auto border border-slate-200">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead>
-                    <tr class="bg-obsidian text-white font-mono text-[11px] tracking-[0.16em] uppercase">
-                      <th class="px-5 py-3.5 border-r border-white/10 w-36">SCENE</th>
-                      <th class="px-5 py-3.5 border-r border-white/10">HELMSMAN (Takaki)</th>
-                      <th class="px-5 py-3.5">CREW (Hori)</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-200 bg-white">
-                    <tr class="hover:bg-canvas transition">
-                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">陸上・準備</td>
-                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">セオリー（Know）の共有、自主練メニューの提案。</td>
-                      <td class="px-5 py-4 text-slate-700 leading-relaxed">疑問点の解消（Knowの深掘り）、艤装・艇チェックのリード。</td>
-                    </tr>
-                    <tr class="hover:bg-canvas transition">
-                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">帆走</td>
-                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">雑談やリラックスした声かけで艇内の雰囲気を明るく保ち、舵角は最小化。</td>
-                      <td class="px-5 py-4 text-slate-700 leading-relaxed">ハイクアウトの維持と繊細なジブトリム。リラックスしつつ海面の変化を観察・声かけ。</td>
-                    </tr>
-                    <tr class="hover:bg-canvas transition">
-                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">動作・回航</td>
-                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">タイミングの明確な合図と、滑らかなロール・コントロール（Canの追求）。</td>
-                      <td class="px-5 py-4 text-slate-700 leading-relaxed">スムーズなウェイト移動とジブ返し。無駄な衝撃を与えずに艇を回す意識。</td>
-                    </tr>
-                    <tr class="hover:bg-canvas transition">
-                      <td class="px-5 py-4 font-bold text-obsidian bg-canvas/60 border-r border-slate-200">トラブル・ミス時</td>
-                      <td class="px-5 py-4 text-slate-700 border-r border-slate-200 leading-relaxed">即座に切り替え、原因追求は着艇後に行う。</td>
-                      <td class="px-5 py-4 text-slate-700 leading-relaxed">ミスを引きずらず、ポジティブな返答と即座の体勢立て直し。</td>
-                    </tr>
-                  </tbody>
-                </table>
               </div>
             </section>
           </div>
@@ -4158,6 +4116,136 @@
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 250);
       }, 2400);
+    }
+
+    // =========================================================================
+    // 14. ブログ編集画面：直接画像アップロード（自動リサイズ＋Googleドライブ保存）
+    // =========================================================================
+    function compressImageFileToBase64(file, maxEdge = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('画像の読み込みに失敗しました。'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('画像のデコードに失敗しました。'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxEdge || h > maxEdge) {
+              if (w >= h) {
+                h = Math.round((h * maxEdge) / w);
+                w = maxEdge;
+              } else {
+                w = Math.round((w * maxEdge) / h);
+                h = maxEdge;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              base64Data: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg',
+              fileName: (file.name || `photo_${Date.now()}`).replace(/\.[^.]+$/, '') + '.jpg'
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderBlogImagePreviews() {
+      const textarea = document.getElementById('bImages');
+      const grid = document.getElementById('blogImgPreviewGrid');
+      if (!textarea || !grid) return;
+
+      const urls = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (urls.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = urls.map((u, idx) => `
+        <div class="relative aspect-square border border-slate-200 bg-slate-100 overflow-hidden group">
+          <img src="${escapeHtml(normalizeImageUrl(u))}" alt="preview" class="w-full h-full object-cover" />
+          <button
+            type="button"
+            onclick="removeBlogPreviewImage(${idx})"
+            class="absolute top-1 right-1 w-6 h-6 bg-obsidian/85 hover:bg-signal text-white font-mono text-xs flex items-center justify-center"
+            title="画像を削除"
+          >×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeBlogPreviewImage(index) {
+      const textarea = document.getElementById('bImages');
+      if (!textarea) return;
+      const urls = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      urls.splice(index, 1);
+      textarea.value = urls.join('\n');
+      renderBlogImagePreviews();
+    }
+
+    async function handleBlogDirectImageUpload(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      if (files.length === 0) return;
+
+      const statusEl = document.getElementById('blogImgUploadStatus');
+      const textarea = document.getElementById('bImages');
+      if (!textarea) return;
+
+      if (!isSheetEnabled()) {
+        showToast('GAS API URL（SHEET_API_URL）が設定されていません。', 'error');
+        return;
+      }
+
+      const uploadedUrls = [];
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (statusEl) {
+            statusEl.textContent = `アップロード中 (${i + 1}/${files.length})...`;
+            statusEl.className = 'font-mono text-[11px] text-nsblue font-semibold';
+          }
+          const compressed = await compressImageFileToBase64(files[i]);
+          const res = await fetch(SHEET_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadImage',
+              base64Data: compressed.base64Data,
+              mimeType: compressed.mimeType,
+              fileName: compressed.fileName
+            })
+          });
+          const data = await res.json();
+          if (data.status !== 'ok' || !data.url) {
+            throw new Error(data.message || 'アップロードに失敗しました。');
+          }
+          uploadedUrls.push(data.url);
+        }
+
+        const existing = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        textarea.value = existing.concat(uploadedUrls).join('\n');
+        renderBlogImagePreviews();
+
+        if (statusEl) {
+          statusEl.textContent = `✅ ${uploadedUrls.length}枚の画像をアップロードしました！`;
+          statusEl.className = 'font-mono text-[11px] text-emerald-700 font-semibold';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'アップロード失敗';
+          statusEl.className = 'font-mono text-[11px] text-signal font-semibold';
+        }
+        showToast(`画像アップロードエラー: ${err.message}`, 'error');
+      } finally {
+        inputEl.value = '';
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
