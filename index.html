@@ -12,7 +12,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500&display=swap" rel="stylesheet">
   <!-- Leaflet Map (for Multi-Boat GPX Replay) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -23,6 +23,7 @@
           colors: {
             obsidian: '#080C12',
             carbon: '#101722',
+            navydeep: '#0A1E44',
             slateline: '#1F2937',
             nsblue: {
               DEFAULT: '#0066CC',
@@ -33,6 +34,7 @@
           },
           fontFamily: {
             display: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', '"Noto Serif JP"', 'serif'],
             sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           }
@@ -114,19 +116,15 @@
       );
     }
 
-    /* ホーム画面用：写真をクリアに見せつつ上下の端だけ静かに落とすグラデーション */
+    /* ホーム画面用：中央テキストと右下パネルが自然に読めるダーク・ビネット */
     .hero-photo-overlay {
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.42) 0%,
-        rgba(0, 0, 0, 0.04) 26%,
-        rgba(0, 0, 0, 0.04) 68%,
-        rgba(0, 0, 0, 0.62) 100%
-      );
+      background:
+        radial-gradient(circle at 50% 48%, rgba(8, 12, 18, 0.30) 0%, rgba(8, 12, 18, 0.14) 55%, rgba(8, 12, 18, 0.50) 100%),
+        linear-gradient(180deg, rgba(8, 12, 18, 0.28) 0%, rgba(8, 12, 18, 0.08) 45%, rgba(8, 12, 18, 0.58) 100%);
     }
 
     .hero-text-shadow {
-      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
     }
 
     /* ログイン成功時：ウェルカム・スプラッシュ演出 */
@@ -303,43 +301,42 @@
   <!-- ==================== 認証後メインコンテンツラッパー ==================== -->
   <div id="appWrapper" style="display: none;" class="min-h-screen flex flex-col bg-white">
 
-    <!-- ==================== ヘッダー（参考デザイン準拠：単一行・黒ベース・ミニマル） ==================== -->
-    <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md text-white border-b border-white/[0.08]">
+    <!-- ==================== ヘッダー（単一行ミニマル・ダーク） ==================== -->
+    <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md text-white border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <!-- 左：ブランド -->
         <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
-          <svg class="w-4 h-4 text-white/90 group-hover:text-nsblue transition shrink-0" viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
-            <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          <svg class="w-5 h-5 text-white group-hover:text-nsblue transition shrink-0" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
             <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
           </svg>
           <span class="font-display text-lg font-medium tracking-tight leading-none">HOTARIKA.Log</span>
-          <span id="roleBadge" class="hidden xl:inline-block font-mono text-[9px] tracking-[0.14em] uppercase px-1.5 py-0.5 border border-white/15 text-white/50">
+          <span id="roleBadge" class="hidden sm:inline-block font-mono text-[9px] tracking-[0.16em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
             VIEWER
           </span>
           <span id="syncModeBadge" class="hidden">LOCAL</span>
         </button>
 
-        <!-- 中央〜右：PC用単一行ナビゲーション -->
+        <!-- 中央：PCナビゲーション -->
         <nav class="hidden lg:flex items-center gap-7">
-          <button data-tab="home" onclick="switchTab('home')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Home</button>
-          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Drills</button>
-          <button data-tab="year" onclick="switchTab('year')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Seasons</button>
-          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Conditions</button>
-          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Weather</button>
-          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">GPS</button>
-          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Blog</button>
-          <button data-tab="about" onclick="switchTab('about')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">About</button>
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Home</button>
+          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Drills</button>
+          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Seasons</button>
+          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Conditions</button>
+          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Weather</button>
+          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">GPS</button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">Blog</button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-1 text-[13px] font-light tracking-wide border-b transition">About</button>
         </nav>
 
-        <!-- 右：控えめなアクションアイコン -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 右：アクションアイコン -->
+        <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onclick="toggleHeaderSearch()"
-            class="p-2 text-white/60 hover:text-white transition"
+            class="p-2 text-white/65 hover:text-white transition"
             title="検索"
-            aria-label="検索"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
@@ -348,9 +345,8 @@
           <button
             id="syncSheetBtn"
             onclick="fetchFromSheet(true)"
-            class="hidden p-2 text-white/60 hover:text-white transition"
+            class="hidden p-2 text-white/65 hover:text-white transition"
             title="Googleスプレッドシートから最新データを再取得"
-            aria-label="同期"
           >
             <svg id="syncBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <path stroke-linecap="square" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0019 13M18.4 9A7 7 0 005 11"/>
@@ -360,22 +356,22 @@
           <button
             data-admin-only
             onclick="openVideoModal()"
-            class="hidden inline-flex items-center gap-1 px-3 py-1.5 bg-white text-obsidian hover:bg-nsblue hover:text-white text-[11px] tracking-wide font-medium transition rounded-none ml-1"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-obsidian hover:bg-nsblue hover:text-white text-xs tracking-wide font-medium transition rounded-none"
           >
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
             <span>Add</span>
           </button>
-          <button onclick="lockSite()" class="p-2 text-white/55 hover:text-white transition" title="ロック画面に戻る" aria-label="ロック">
+          <button onclick="lockSite()" class="p-2 text-white/65 hover:text-white transition" title="ロック画面に戻る">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- 折りたたみ検索バー（検索アイコン押下時のみ展開） -->
-      <div id="headerSearchBar" class="hidden border-t border-white/[0.08] bg-black/95">
+      <!-- 折りたたみ検索バー（虫眼鏡押下時のみ展開） -->
+      <div id="headerSearchBar" class="hidden border-t border-white/10 bg-carbon">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2.5">
           <div class="relative max-w-md ml-auto">
-            <svg class="w-3.5 h-3.5 text-white/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
             </svg>
             <input
@@ -383,7 +379,7 @@
               type="text"
               placeholder="Search videos, tags, notes..."
               oninput="handleSearchInput(this.value)"
-              class="w-full pl-9 pr-8 py-1.5 bg-white/[0.05] border border-white/15 text-xs font-light text-white placeholder-white/35 focus:outline-none focus:border-white/50 transition rounded-none"
+              class="w-full pl-9 pr-8 py-1.5 bg-obsidian border border-white/15 text-xs font-light text-white placeholder-white/40 focus:outline-none focus:border-white/60 transition rounded-none"
             />
             <button
               id="clearSearchBtn"
@@ -398,16 +394,16 @@
       </div>
 
       <!-- スマホ・タブレット用ナビゲーションバー -->
-      <nav class="lg:hidden bg-black/95 border-t border-white/[0.08]">
+      <nav class="lg:hidden bg-carbon border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Home</button>
-          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Drills</button>
-          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Seasons</button>
-          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Conditions</button>
-          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Weather</button>
-          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">GPS</button>
-          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Blog</button>
-          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">About</button>
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Home</button>
+          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Drills</button>
+          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Seasons</button>
+          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Conditions</button>
+          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Weather</button>
+          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">GPS</button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">Blog</button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-2.5 text-xs font-light tracking-wide border-b-2 transition">About</button>
         </div>
       </nav>
     </header>
@@ -1390,12 +1386,16 @@
       dots.forEach((dot, idx) => {
         if (idx === state.currentSlideIndex) {
           dot.classList.add('bg-white', 'w-8');
-          dot.classList.remove('bg-white/40', 'w-4');
+          dot.classList.remove('bg-white/35', 'w-4');
         } else {
           dot.classList.remove('bg-white', 'w-8');
-          dot.classList.add('bg-white/40', 'w-4');
+          dot.classList.add('bg-white/35', 'w-4');
         }
       });
+      const counter = document.getElementById('heroSlideCounter');
+      if (counter) {
+        counter.textContent = `${String(state.currentSlideIndex + 1).padStart(2, '0')} / ${String(imgs.length).padStart(2, '0')}`;
+      }
     }
 
     function handleSlideImageError(imgEl) {
@@ -1408,6 +1408,8 @@
       } else {
         const ind = document.getElementById('heroSlideIndicators');
         if (ind) ind.style.display = 'none';
+        const counter = document.getElementById('heroSlideCounter');
+        if (counter) counter.style.display = 'none';
       }
     }
 
@@ -2371,11 +2373,43 @@
     // ==========================================
     // 10. 各タブビューのレンダリング
     // ==========================================
+    function getHomeLatestUpdates() {
+      const items = [];
+      (state.videos || []).forEach(v => {
+        if (!v.date) return;
+        items.push({
+          date: v.date,
+          title: cleanTitle(v.title),
+          action: "document.getElementById('homeLatestSection')?.scrollIntoView({ behavior: 'smooth' })"
+        });
+      });
+      (state.blogPosts || []).forEach(p => {
+        if (!p.date) return;
+        items.push({
+          date: p.date,
+          title: p.title,
+          action: "switchTab('blog')"
+        });
+      });
+      (state.weatherLogs || []).forEach(w => {
+        if (!w.date) return;
+        items.push({
+          date: w.date,
+          title: `${formatDateTech(w.date)} 気象分析レポート`,
+          action: `state.selectedWeatherId='${escapeHtml(w.id)}'; switchTab('weather');`
+        });
+      });
+      return items
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 2);
+    }
+
     function renderHomeView() {
       const sorted = [...state.videos].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const latestVideos = sorted.slice(0, 3);
       const referenceVideos = sorted.filter(v => v.category === 'freshman' || (v.tags || []).includes('#コーチング') || (v.tags || []).includes('#参考'));
       const slides = state.heroSlides || [];
+      const latestUpdates = getHomeLatestUpdates();
 
       const slidesHtml = slides.map((src, idx) => `
         <img
@@ -2402,17 +2436,53 @@
         : '';
 
       return `
-        <section class="relative sail-grid-bg text-white overflow-hidden min-h-[70vh] sm:min-h-[80vh] flex items-end">
+        <section class="relative sail-grid-bg text-white overflow-hidden min-h-[76vh] sm:min-h-[84vh] flex flex-col justify-between">
           <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
             ${slidesHtml}
           </div>
           <div class="absolute inset-0 hero-photo-overlay pointer-events-none"></div>
 
-          <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-10 sm:pb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <h2 class="font-display text-4xl sm:text-6xl lg:text-[4.6rem] font-extralight tracking-tight leading-[1.04] text-white hero-text-shadow">
+          <!-- 上部バランス用の余白 -->
+          <div class="relative z-10 h-6 sm:h-10"></div>
+
+          <!-- 中央配置：極細サンセリフ体の1行メインコピー -->
+          <div class="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 my-auto text-center">
+            <h2 class="font-display text-4xl sm:text-6xl lg:text-[4.5rem] font-extralight tracking-tight leading-tight text-white hero-text-shadow">
               Turn knowing into doing.
             </h2>
-            ${indicatorsHtml}
+          </div>
+
+          <!-- 下端：左にスライドインジケーター、右下に密着した「最新情報」パネル -->
+          <div class="relative z-10 w-full flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-4">
+            <div class="px-6 sm:px-10 pb-2 lg:pb-6 flex items-center gap-4">
+              <span id="heroSlideCounter" class="font-mono text-[10px] tracking-[0.2em] text-white/60">
+                ${slides.length > 0 ? `${String(state.currentSlideIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}` : ''}
+              </span>
+              ${indicatorsHtml}
+            </div>
+
+            <!-- 右下：半透明ダークパネル「最新情報」（全体のフォント・デザインに統一） -->
+            <div class="w-full lg:w-[54%] xl:w-[48%] bg-obsidian/78 backdrop-blur-md border-t lg:border-l border-white/15 px-6 sm:px-10 py-5 sm:py-6">
+              <div class="flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-7">
+                <div class="sm:w-24 shrink-0 flex items-end sm:border-r border-white/30 sm:pr-6 pb-0.5">
+                  <p class="text-xs sm:text-sm font-medium tracking-[0.14em] text-white">最新情報</p>
+                </div>
+                <div class="flex-1 space-y-2.5 min-w-0">
+                  ${latestUpdates.length > 0 ? latestUpdates.map(item => `
+                    <button
+                      type="button"
+                      onclick="${item.action}"
+                      class="w-full flex items-baseline gap-5 text-left group"
+                    >
+                      <span class="font-mono text-[11px] sm:text-xs text-white/65 shrink-0">${formatDateTech(item.date)}</span>
+                      <span class="text-xs sm:text-[13px] font-light text-white/95 group-hover:text-nsblue transition truncate">${escapeHtml(item.title)}</span>
+                    </button>
+                  `).join('') : `
+                    <p class="text-xs text-white/55 font-light">最新のアーカイブはまだ登録されていません。</p>
+                  `}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -2435,7 +2505,7 @@
           </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
+        <div id="homeLatestSection" class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
           <section class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
