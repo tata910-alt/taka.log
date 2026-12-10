@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE</title>
+  <title>HOTARIKA.Log</title>
   <!-- Favicon (01: AIRFOIL) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' fill='%23080C12'/%3E%3Cpath d='M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='square'/%3E%3Crect x='3.5' y='18.8' width='2.2' height='2.2' fill='%23ffffff'/%3E%3C/svg%3E">
   <!-- Tailwind CSS CDN -->
@@ -12,7 +12,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
   <!-- Leaflet Map (for Multi-Boat GPX Replay) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -32,7 +32,7 @@
             canvas: '#F5F6F8',
           },
           fontFamily: {
-            display: ['"Barlow Condensed"', '"Noto Sans JP"', 'sans-serif'],
+            display: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
             sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           }
@@ -49,9 +49,9 @@
     .sail-grid-bg {
       background-color: #080C12;
       background-image:
-        linear-gradient(118deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(28deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        radial-gradient(circle at 82% 20%, rgba(0, 102, 204, 0.22), transparent 48%);
+        linear-gradient(118deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(28deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        radial-gradient(circle at 82% 20%, rgba(0, 102, 204, 0.16), transparent 52%);
       background-size: 64px 64px, 64px 64px, 100% 100%;
     }
 
@@ -95,7 +95,7 @@
       object-fit: cover;
       object-position: center;
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.03);
       transition: opacity 1.4s ease-in-out, transform 7s ease-out;
       pointer-events: none;
     }
@@ -104,28 +104,29 @@
       transform: scale(1);
     }
 
-    /* ログイン画面用：ネイビー・スモーク（動画が見える適度な濃さ） */
+    /* ログイン画面用：控えめなスモーク */
     .lock-smoke-overlay {
       background: linear-gradient(
         180deg,
-        rgba(6, 14, 28, 0.25) 0%,
-        rgba(9, 24, 48, 0.15) 50%,
-        rgba(6, 11, 20, 0.45) 100%
+        rgba(6, 14, 28, 0.32) 0%,
+        rgba(9, 24, 48, 0.14) 50%,
+        rgba(6, 11, 20, 0.52) 100%
       );
     }
 
-    /* ホーム画面用：スライドショー写真をくっきり見せる薄めのシェード */
+    /* ホーム画面用：写真をクリアに見せつつ上下の端だけ静かに落とすグラデーション */
     .hero-photo-overlay {
       background: linear-gradient(
         180deg,
-        rgba(8, 12, 18, 0.24) 0%,
-        rgba(8, 12, 18, 0.14) 42%,
-        rgba(8, 12, 18, 0.58) 100%
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(0, 0, 0, 0.04) 26%,
+        rgba(0, 0, 0, 0.04) 68%,
+        rgba(0, 0, 0, 0.62) 100%
       );
     }
 
     .hero-text-shadow {
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
     }
 
     /* ログイン成功時：ウェルカム・スプラッシュ演出 */
@@ -164,14 +165,14 @@
       </div>
 
       <div class="space-y-2">
-        <p id="welcomeRoleTag" class="font-mono text-[11px] tracking-[0.28em] uppercase text-nsblue">
-          ACCESS GRANTED // ARCHIVE
+        <p id="welcomeRoleTag" class="font-mono text-[11px] tracking-[0.22em] uppercase text-white/50">
+          ACCESS GRANTED
         </p>
-        <h2 class="font-display text-5xl sm:text-6xl font-bold uppercase tracking-[0.14em] leading-none">
-          WELCOME BACK.
+        <h2 class="font-display text-4xl sm:text-6xl font-extralight tracking-tight leading-none text-white">
+          Welcome back.
         </h2>
-        <p class="font-mono text-xs tracking-[0.2em] uppercase text-white/55 pt-1">
-          HOTARIKA.Log // ENOSHIMA SAILING ARCHIVE
+        <p class="text-xs tracking-[0.18em] text-white/50 pt-1">
+          HOTARIKA.Log
         </p>
       </div>
 
@@ -193,29 +194,29 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between border-b border-white/10">
       <div class="flex items-center gap-3">
         <!-- ロゴマーク（01: AIRFOIL / セイルの翼断面） -->
-        <svg class="w-6 h-6 text-white shrink-0" viewBox="0 0 24 24" fill="none">
-          <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
-          <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+        <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
           <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
         </svg>
-        <span class="font-display text-xl tracking-[0.16em] font-bold">HOTARIKA.Log</span>
+        <span class="font-display text-lg tracking-tight font-medium">HOTARIKA.Log</span>
       </div>
-      <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-white/60 border border-white/20 px-2.5 py-1">
-        HORI × TAKAKI // ARCHIVE
+      <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">
+        PRIVATE
       </span>
     </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
-        <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          ENOSHIMA SAILING LOG // HORI × TAKAKI
+        <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-white/60">
+          SAILING LOG
         </p>
-        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
-          ON THE WATER.<br>
-          PRIVATE ARCHIVE.
+        <h1 class="font-display text-5xl sm:text-7xl font-extralight tracking-tight leading-[1.06] text-white hero-text-shadow">
+          Sail clean.<br>
+          Think clear.
         </h1>
-        <p class="text-sm sm:text-base text-white/85 max-w-lg leading-relaxed font-normal hero-text-shadow">
-          YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、相模湾の気象ログ・思考ログとともにいつでも振り返れるプライベートアーカイブ。
+        <p class="text-sm text-white/75 max-w-md leading-relaxed font-light hero-text-shadow">
+          映像・気象・航跡・思考を記録するプライベートアーカイブ。
         </p>
       </div>
 
@@ -269,10 +270,10 @@
 
             <button
               type="submit"
-              class="w-full py-4 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-base tracking-[0.2em] uppercase font-bold transition flex items-center justify-center gap-2 rounded-none"
+              class="w-full py-3.5 bg-white text-obsidian hover:bg-nsblue hover:text-white text-xs tracking-[0.2em] uppercase font-medium transition flex items-center justify-center gap-2 rounded-none"
             >
-              ENTER ARCHIVE
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              Enter Archive
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="square" d="M5 12h14m-6-6l6 6-6 6"/>
               </svg>
             </button>
@@ -293,53 +294,96 @@
       </div>
     </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/45">
-      <span>HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE</span>
-      <span>UNLISTED COLLECTION</span>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/40">
+      <span>HOTARIKA.Log</span>
+      <span>SNIPE 31829</span>
     </div>
   </div>
 
   <!-- ==================== 認証後メインコンテンツラッパー ==================== -->
   <div id="appWrapper" style="display: none;" class="min-h-screen flex flex-col bg-white">
 
-    <!-- ==================== ヘッダー ==================== -->
-    <header class="sticky top-0 z-40 bg-obsidian text-white border-b border-white/10">
+    <!-- ==================== ヘッダー（参考デザイン準拠：単一行・黒ベース・ミニマル） ==================== -->
+    <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md text-white border-b border-white/[0.08]">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <!-- 左：ブランド -->
-        <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
-          <svg class="w-6 h-6 text-white group-hover:text-nsblue transition shrink-0" viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
-            <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+        <button onclick="switchTab('home'); clearSearch();" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+          <svg class="w-4 h-4 text-white/90 group-hover:text-nsblue transition shrink-0" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
             <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
           </svg>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-2">
-              <span class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] leading-none">HOTARIKA.Log</span>
-              <span id="roleBadge" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
-                VIEWER
-              </span>
-              <span id="syncModeBadge" class="hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75">
-                LOCAL
-              </span>
-            </div>
-            <span class="text-[10px] font-mono tracking-[0.12em] text-white/45 hidden sm:block mt-0.5">
-              HORI × TAKAKI SAILING ARCHIVE
-            </span>
-          </div>
+          <span class="font-display text-lg font-medium tracking-tight leading-none">HOTARIKA.Log</span>
+          <span id="roleBadge" class="hidden xl:inline-block font-mono text-[9px] tracking-[0.14em] uppercase px-1.5 py-0.5 border border-white/15 text-white/50">
+            VIEWER
+          </span>
+          <span id="syncModeBadge" class="hidden">LOCAL</span>
         </button>
 
-        <!-- 中央：PC検索バー -->
-        <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
-          <div class="relative w-full">
-            <svg class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <!-- 中央〜右：PC用単一行ナビゲーション -->
+        <nav class="hidden lg:flex items-center gap-7">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Home</button>
+          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Drills</button>
+          <button data-tab="year" onclick="switchTab('year')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Seasons</button>
+          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Conditions</button>
+          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Weather</button>
+          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">GPS</button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">Blog</button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-tab text-[13px] tracking-wide font-light border-b pb-0.5 transition">About</button>
+        </nav>
+
+        <!-- 右：控えめなアクションアイコン -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="toggleHeaderSearch()"
+            class="p-2 text-white/60 hover:text-white transition"
+            title="検索"
+            aria-label="検索"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
+            </svg>
+          </button>
+          <button
+            id="syncSheetBtn"
+            onclick="fetchFromSheet(true)"
+            class="hidden p-2 text-white/60 hover:text-white transition"
+            title="Googleスプレッドシートから最新データを再取得"
+            aria-label="同期"
+          >
+            <svg id="syncBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0019 13M18.4 9A7 7 0 005 11"/>
+            </svg>
+          </button>
+          <!-- 管理者専用：動画追加ボタン -->
+          <button
+            data-admin-only
+            onclick="openVideoModal()"
+            class="hidden inline-flex items-center gap-1 px-3 py-1.5 bg-white text-obsidian hover:bg-nsblue hover:text-white text-[11px] tracking-wide font-medium transition rounded-none ml-1"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
+            <span>Add</span>
+          </button>
+          <button onclick="lockSite()" class="p-2 text-white/55 hover:text-white transition" title="ロック画面に戻る" aria-label="ロック">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 折りたたみ検索バー（検索アイコン押下時のみ展開） -->
+      <div id="headerSearchBar" class="hidden border-t border-white/[0.08] bg-black/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2.5">
+          <div class="relative max-w-md ml-auto">
+            <svg class="w-3.5 h-3.5 text-white/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
             </svg>
             <input
               id="searchInput"
               type="text"
-              placeholder="SEARCH: #強風 #タック #通し練習 メモ..."
+              placeholder="Search videos, tags, notes..."
               oninput="handleSearchInput(this.value)"
-              class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
+              class="w-full pl-9 pr-8 py-1.5 bg-white/[0.05] border border-white/15 text-xs font-light text-white placeholder-white/35 focus:outline-none focus:border-white/50 transition rounded-none"
             />
             <button
               id="clearSearchBtn"
@@ -347,91 +391,23 @@
               class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-white/50 hover:text-white p-1"
               title="検索をクリア"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
           </div>
         </div>
-
-        <!-- 右：アクションボタン -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="syncSheetBtn"
-            onclick="fetchFromSheet(true)"
-            class="hidden inline-flex items-center gap-1.5 px-3 py-2 border border-nsblue/60 text-white/90 hover:bg-nsblue hover:border-nsblue font-mono text-[11px] tracking-[0.12em] uppercase transition rounded-none"
-            title="Googleスプレッドシートから最新データを再取得"
-          >
-            <svg id="syncBtnIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="square" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0019 13M18.4 9A7 7 0 005 11"/>
-            </svg>
-            <span class="hidden sm:inline">SYNC</span>
-          </button>
-          <!-- 管理者専用：動画追加ボタン -->
-          <button
-            data-admin-only
-            onclick="openVideoModal()"
-            class="hidden inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-xs sm:text-sm tracking-[0.14em] uppercase font-bold transition rounded-none"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 4v16m8-8H4"/></svg>
-            <span>ADD VIDEO</span>
-          </button>
-          <button onclick="lockSite()" class="inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 text-white/80 hover:border-white hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase transition rounded-none" title="認証を解除してロック画面に戻る">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-            <span class="hidden sm:inline">LOCK</span>
-          </button>
-        </div>
       </div>
 
-      <!-- スマホ用検索バー -->
-      <div class="md:hidden px-4 pb-3">
-        <div class="relative w-full">
-          <svg class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/><path stroke-linecap="square" d="M20 20l-3.5-3.5"/>
-          </svg>
-          <input
-            id="searchInputMobile"
-            type="text"
-            placeholder="SEARCH: #強風 #タック #通し練習..."
-            oninput="handleSearchInput(this.value)"
-            class="w-full pl-9 pr-8 py-2 bg-carbon border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white transition rounded-none"
-          />
-        </div>
-      </div>
-
-      <!-- 下段：ナビゲーションバー -->
-      <nav class="bg-carbon border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar">
-          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>HOME</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">ホーム</span>
-          </button>
-          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>DRILLS</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">練習メニュー別</span>
-          </button>
-          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>SEASONS</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">年代・月別</span>
-          </button>
-          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>CONDITIONS</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">風域別</span>
-          </button>
-          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>WEATHER</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">気象分析</span>
-          </button>
-          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>GPS</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">航跡リプレイ</span>
-          </button>
-          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>BLOG</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">思考ログ</span>
-          </button>
-          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
-            <span>ABOUT</span>
-            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">WHO WE ARE</span>
-          </button>
+      <!-- スマホ・タブレット用ナビゲーションバー -->
+      <nav class="lg:hidden bg-black/95 border-t border-white/[0.08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Home</button>
+          <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Drills</button>
+          <button data-tab="year" onclick="switchTab('year')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Seasons</button>
+          <button data-tab="wind" onclick="switchTab('wind')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Conditions</button>
+          <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Weather</button>
+          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">GPS</button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">Blog</button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-tab whitespace-nowrap py-3 text-xs tracking-wide font-light border-b transition">About</button>
         </div>
       </nav>
     </header>
@@ -469,17 +445,17 @@
     <!-- ==================== フッター ==================== -->
     <footer class="bg-obsidian text-white border-t border-white/10 mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <div class="flex items-center gap-2.5">
-            <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none">
-              <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
-              <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+            <svg class="w-4 h-4 text-white/80 shrink-0" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 19.5C5.2 11.2 10.2 5.4 18.8 3.5C14.2 8.2 11.4 13.4 11.2 19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+              <path d="M12.2 20.5C13.5 14.8 16.8 10.8 21.5 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
               <rect x="3.5" y="18.8" width="2.2" height="2.2" fill="currentColor"/>
             </svg>
-            <span class="font-display text-lg tracking-[0.14em] font-bold">HOTARIKA.Log // SAILING ARCHIVE</span>
+            <span class="font-display text-base tracking-tight font-medium">HOTARIKA.Log</span>
           </div>
-          <p id="footerDataDesc" class="text-xs text-white/50 max-w-xl leading-relaxed">
-            HOTARIKA.Log // HORI × TAKAKI SAILING ARCHIVE — UNLISTED YOUTUBE &amp; JOURNAL COLLECTION.
+          <p id="footerDataDesc" class="text-xs font-light text-white/45 max-w-xl leading-relaxed">
+            Private Sailing Archive — SNIPE 31829
           </p>
         </div>
 
@@ -1210,17 +1186,11 @@
       const syncBtn = document.getElementById('syncSheetBtn');
       const footerDesc = document.getElementById('footerDataDesc');
       if (isSheetEnabled()) {
-        if (badge) {
-          badge.textContent = 'SHEETS SYNC';
-          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-nsblue text-nsblue';
-        }
+        if (badge) badge.textContent = 'SHEETS';
         if (syncBtn) syncBtn.classList.remove('hidden');
-        if (footerDesc) footerDesc.textContent = 'HOTARIKA.Log // GOOGLE SHEETS REALTIME ARCHIVE.';
+        if (footerDesc) footerDesc.textContent = 'Private Sailing Archive — SNIPE 31829';
       } else {
-        if (badge) {
-          badge.textContent = 'LOCAL';
-          badge.className = 'hidden md:inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-1.5 py-0.5 border border-white/25 text-white/75';
-        }
+        if (badge) badge.textContent = 'LOCAL';
         if (syncBtn) syncBtn.classList.add('hidden');
       }
     }
@@ -1917,17 +1887,17 @@
               src="${escapeHtml(normalizeImageUrl(imgUrl))}"
               alt="${escapeHtml(title)}"
               onerror="this.style.display='none'"
-              class="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
+              class="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none"
             />
           ` : ''}
-          <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/65 to-obsidian/45 pointer-events-none"></div>
-          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="space-y-1.5">
-              <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-nsblue">${escapeHtml(eyebrow)}</p>
-              <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-[0.06em] uppercase text-white leading-none hero-text-shadow">
+          <div class="absolute inset-0 bg-gradient-to-r from-obsidian/88 via-obsidian/60 to-obsidian/40 pointer-events-none"></div>
+          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-2">
+              <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-white/55">${escapeHtml(eyebrow)}</p>
+              <h2 class="font-display text-3xl sm:text-5xl font-extralight tracking-tight text-white leading-none hero-text-shadow">
                 ${escapeHtml(title)}
               </h2>
-              ${subtitle ? `<p class="text-xs sm:text-sm text-white/80 max-w-2xl pt-1">${escapeHtml(subtitle)}</p>` : ''}
+              ${subtitle ? `<p class="text-xs sm:text-sm font-light text-white/75 max-w-xl pt-1">${escapeHtml(subtitle)}</p>` : ''}
             </div>
             ${rightSlotHtml ? `<div class="shrink-0">${rightSlotHtml}</div>` : ''}
           </div>
@@ -2001,9 +1971,7 @@
     function handleSearchInput(val) {
       state.searchQuery = val;
       const pc = document.getElementById('searchInput');
-      const sp = document.getElementById('searchInputMobile');
       if (pc && pc.value !== val) pc.value = val;
-      if (sp && sp.value !== val) sp.value = val;
 
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) {
@@ -2012,97 +1980,16 @@
       render();
     }
 
-    function searchByTag(tag) {
-      handleSearchInput(tag);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function clearSearch() {
-      handleSearchInput('');
-    }
-
-    function getFilteredSearchVideos() {
-      const q = state.searchQuery.trim().toLowerCase();
-      if (!q) return [];
-      const terms = q.split(/\s+/).filter(Boolean);
-      return state.videos
-        .filter(v => {
-          const haystack = [
-            cleanTitle(v.title), v.memo, v.location, v.windDetail, v.year,
-            CATEGORY_META[v.category]?.label || '',
-            CATEGORY_META[v.category]?.en || '',
-            WIND_META[v.windRange]?.label || '',
-            WIND_META[v.windRange]?.code || '',
-            (v.timestamps || []).join(' '),
-            (v.tags || []).join(' ')
-          ].join(' ').toLowerCase();
-          return terms.every(t => haystack.includes(t));
-        })
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    }
-
-    // ==========================================
-    // 9. 動画カード HTML生成（管理者のみ編集・削除表示）
-    // ==========================================
-    function toggleVideoComments(videoId) {
-      state.openComments[videoId] = !state.openComments[videoId];
-      render();
-    }
-
-    async function submitVideoComment(event, videoId) {
-      event.preventDefault();
-      if (state.postingCommentVideoId) return;
-
-      const authorEl = document.getElementById(`vc-author-${videoId}`);
-      const tsEl = document.getElementById(`vc-ts-${videoId}`);
-      const bodyEl = document.getElementById(`vc-body-${videoId}`);
-      const comment = bodyEl ? bodyEl.value.trim() : '';
-      if (!comment) return;
-
-      const defaultAuthor = isAdmin() ? 'TAKA (ADMIN)' : 'MEMBER';
-      const author = (authorEl && authorEl.value.trim()) ? authorEl.value.trim() : defaultAuthor;
-      const timestampRef = tsEl ? tsEl.value.trim() : '';
-
-      state.chatAuthorName = authorEl ? authorEl.value.trim() : '';
-      try { localStorage.setItem(STORAGE_KEY_CHAT_AUTHOR, state.chatAuthorName); } catch (e) {}
-
-      state.postingCommentVideoId = videoId;
-      state.openComments[videoId] = true;
-      render();
-
-      try {
-        if (isSheetEnabled()) {
-          const result = await pushToSheet({
-            action: 'addVideoComment',
-            videoId,
-            author,
-            role: state.role || 'viewer',
-            timestampRef,
-            comment
-          }, 'POSTING COMMENT...', true);
-          if (result && result.comment) {
-            state.videoComments.push(result.comment);
-            persistData();
-            showToast('COMMENT POSTED', 'success');
-          }
-        } else {
-          const now = new Date();
-          const createdAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.videoComments.push({
-            id: `vc-${Date.now()}`,
-            videoId,
-            author,
-            role: state.role || 'viewer',
-            timestampRef,
-            comment,
-            createdAt
-          });
-          persistData();
-          showToast('COMMENT POSTED (LOCAL)', 'success');
-        }
-      } finally {
-        state.postingCommentVideoId = null;
-        render();
+    function toggleHeaderSearch() {
+      const bar = document.getElementById('headerSearchBar');
+      if (!bar) return;
+      const willShow = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden');
+      if (willShow) {
+        setTimeout(() => {
+          const input = document.getElementById('searchInput');
+          if (input) input.focus();
+        }, 40);
       }
     }
 
@@ -2242,8 +2129,8 @@
           <div class="grid grid-cols-1 lg:grid-cols-12">
             <div class="lg:col-span-5 bg-obsidian flex flex-col justify-between">
               ${mediaHtml}
-              <div class="px-4 py-2.5 bg-carbon text-white/60 font-mono text-[10px] tracking-[0.14em] uppercase flex items-center justify-between border-t border-white/10">
-                <span>LOC // ${escapeHtml(v.location || 'ENOSHIMA')}</span>
+              <div class="px-4 py-2 bg-carbon text-white/50 font-mono text-[10px] tracking-[0.12em] flex items-center justify-between border-t border-white/10">
+                <span>${escapeHtml(v.location || 'Enoshima')}</span>
                 <span>${escapeHtml(v.year)}</span>
               </div>
             </div>
@@ -2252,25 +2139,25 @@
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs font-semibold text-obsidian">${formatDateTech(v.date)}</span>
+                    <span class="font-mono text-xs text-obsidian">${formatDateTech(v.date)}</span>
                     <span class="text-slate-300">/</span>
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 border ${wind.accent}">
+                    <span class="font-mono text-[10px] tracking-[0.1em] uppercase px-2 py-0.5 border ${wind.accent}">
                       ${escapeHtml(wind.short)}${v.windDetail ? ' · ' + escapeHtml(v.windDetail) : ''}
                     </span>
-                    <span class="font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 bg-obsidian text-white">
+                    <span class="font-mono text-[10px] tracking-[0.08em] px-2 py-0.5 bg-obsidian text-white">
                       ${escapeHtml(cat.label)}
                     </span>
                   </div>
 
                   ${admin ? `
-                    <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.14em] uppercase">
-                      <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">EDIT</button>
-                      <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">DEL</button>
+                    <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.12em] uppercase">
+                      <button type="button" onclick="openVideoModal('${escapeHtml(v.id)}')" class="text-slate-500 hover:text-nsblue transition">Edit</button>
+                      <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(v.id)}')" class="text-slate-400 hover:text-signal transition">Del</button>
                     </div>
                   ` : ''}
                 </div>
 
-                <h3 class="text-base sm:text-lg font-bold text-obsidian leading-snug mt-3.5">
+                <h3 class="text-base sm:text-lg font-medium text-obsidian leading-snug mt-3.5">
                   ${escapeHtml(displayTitle)}
                 </h3>
 
@@ -2410,13 +2297,13 @@
 
       const indicatorsHtml = slides.length > 1
         ? `
-          <div id="heroSlideIndicators" class="flex items-center gap-2 pt-2">
+          <div id="heroSlideIndicators" class="flex items-center gap-2">
             ${slides.map((_, idx) => `
               <button
                 type="button"
                 onclick="goToSlide(${idx})"
                 aria-label="Slide ${idx + 1}"
-                class="h-1 transition-all duration-300 ${idx === state.currentSlideIndex ? 'bg-white w-8' : 'bg-white/40 hover:bg-white/75 w-4'}"
+                class="h-[2px] transition-all duration-300 ${idx === state.currentSlideIndex ? 'bg-white w-8' : 'bg-white/35 hover:bg-white/75 w-4'}"
               ></button>
             `).join('')}
           </div>
@@ -2424,75 +2311,50 @@
         : '';
 
       return `
-        <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
+        <section class="relative sail-grid-bg text-white overflow-hidden min-h-[70vh] sm:min-h-[80vh] flex items-end">
           <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
             ${slidesHtml}
           </div>
           <div class="absolute inset-0 hero-photo-overlay pointer-events-none"></div>
 
-          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <div class="lg:col-span-8 space-y-4">
-              <p class="font-mono text-xs tracking-[0.25em] uppercase text-white/90 hero-text-shadow">
-                ENOSHIMA SAILING LOG // HORI × TAKAKI
-              </p>
-              <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.98] hero-text-shadow">
-                ON THE WATER.<br>
-                SAILING ARCHIVE.
-              </h2>
-              <p class="text-xs sm:text-sm text-white/95 max-w-xl leading-relaxed pt-1 hero-text-shadow">
-                練習・レースのYouTube限定公開映像を、風域・メニュー・シーズン別に整理。<br>
-                相模湾の気象ログと思考ログを一つに集約し、いつでも振り返れるプライベートアーカイブ。
-              </p>
-              <div class="pt-3 flex flex-wrap items-center gap-3">
-                <button onclick="switchTab('menu')" class="px-6 py-3 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-                  EXPLORE DRILLS
-                </button>
-                <button onclick="switchTab('weather')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-                  WEATHER LOG
-                </button>
-                <button onclick="switchTab('blog')" class="px-6 py-3 bg-obsidian/40 backdrop-blur-sm border border-white/50 text-white hover:bg-white hover:text-obsidian font-display text-sm tracking-[0.18em] uppercase font-bold transition rounded-none">
-                  BLOG / JOURNAL
-                </button>
-              </div>
-              ${indicatorsHtml}
-            </div>
-
-            <div class="lg:col-span-4 border-l border-white/25 pl-0 lg:pl-7 space-y-5 bg-obsidian/30 backdrop-blur-[2px] p-5 lg:p-6">
-              <div class="grid grid-cols-2 gap-4 border-b border-white/20 pb-4">
-                <div>
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">TOTAL VIDEOS</p>
-                  <p class="font-display text-3xl font-bold mt-0.5">${String(state.videos.length).padStart(2, '0')}</p>
-                </div>
-                <div>
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">HOME BASE</p>
-                  <p class="font-display text-3xl font-bold mt-0.5">ENOSHIMA</p>
-                </div>
-              </div>
-              <div>
-                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75 mb-2.5">QUICK TAG SEARCH</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${['#通し練習', '#スナイプ', '#タック', '#強風', '#下りパンピング', '#スタート', '#コーチング'].map(tag => `
-                    <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 bg-obsidian/40 border border-white/35 hover:bg-white hover:text-obsidian text-white font-mono text-[11px] transition rounded-none">
-                      ${tag}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
+          <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-10 sm:pb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <h2 class="font-display text-5xl sm:text-7xl lg:text-[5.2rem] font-extralight tracking-tight leading-[1.02] text-white hero-text-shadow">
+              Sail clean. Think clear.
+            </h2>
+            ${indicatorsHtml}
           </div>
         </section>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-16">
+        <!-- クイックタグ＆サマリーバー -->
+        <div class="border-b border-slate-200 bg-canvas/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400 mr-1">TAGS</span>
+              ${['#通し練習', '#スナイプ', '#タック', '#強風', '#下りパンピング', '#スタート', '#コーチング'].map(tag => `
+                <button onclick="searchByTag('${tag}')" class="px-2.5 py-1 bg-white border border-slate-200 hover:border-obsidian hover:text-obsidian text-slate-600 font-mono text-[11px] font-light transition shrink-0 rounded-none">
+                  ${tag}
+                </button>
+              `).join('')}
+            </div>
+            <div class="hidden md:flex items-center gap-4 font-mono text-[10px] tracking-[0.14em] uppercase text-slate-400 shrink-0">
+              <span>${String(state.videos.length).padStart(2, '0')} Videos</span>
+              <span>·</span>
+              <span>Home Base: Enoshima</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-16">
           <section class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">01 // LATEST SESSIONS</p>
-                <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                <p class="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-400">LATEST</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-light tracking-tight text-obsidian mt-0.5">
                   最新動画ピックアップ
                 </h2>
               </div>
-              <button onclick="switchTab('year')" class="font-mono text-xs tracking-[0.14em] uppercase text-obsidian hover:text-nsblue transition flex items-center gap-1 self-start sm:self-auto">
-                VIEW ALL SEASONS →
+              <button onclick="switchTab('year')" class="font-mono text-[11px] tracking-[0.12em] uppercase text-slate-500 hover:text-obsidian transition flex items-center gap-1 self-start sm:self-auto">
+                All Seasons →
               </button>
             </div>
             <div class="space-y-6">
@@ -2501,15 +2363,15 @@
           </section>
 
           <section class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-obsidian pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // COACHING & REFERENCE</p>
-                <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
+                <p class="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-400">REFERENCE</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-light tracking-tight text-obsidian mt-0.5">
                   コーチング等・参考リスト
                 </h2>
               </div>
-              <button onclick="state.menuFilter='freshman'; switchTab('menu');" class="font-mono text-xs tracking-[0.14em] uppercase text-obsidian hover:text-nsblue transition self-start sm:self-auto">
-                ALL REFERENCES →
+              <button onclick="state.menuFilter='freshman'; switchTab('menu');" class="font-mono text-[11px] tracking-[0.12em] uppercase text-slate-500 hover:text-obsidian transition self-start sm:self-auto">
+                All References →
               </button>
             </div>
             <div class="space-y-6">
@@ -2538,7 +2400,7 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       return `
-        ${renderPageBanner('menu', 'TECHNICAL LIBRARY', 'DRILLS // 練習メニュー別', 'サークリング・基本動作・コース練習まで、目的（Why）と手段（How）ごとに映像を整理。')}
+        ${renderPageBanner('menu', 'ARCHIVE', 'Drills', '練習メニュー別の映像アーカイブ。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
 
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-l border-slate-200">
@@ -2647,7 +2509,7 @@
         : renderEmptyState(`${activeYear}の動画はまだ登録されていません。`);
 
       return `
-        ${renderPageBanner('year', 'CHRONOLOGICAL LOG', 'SEASONS // 年代・シーズン別', 'シーズン・月別の練習ログとYouTube限定公開再生リスト。')}
+        ${renderPageBanner('year', 'ARCHIVE', 'Seasons', '年度・月別の練習ログと再生リスト。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
 
           <div class="flex flex-wrap border-b border-slate-200">
@@ -2683,7 +2545,7 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       return `
-        ${renderPageBanner('wind', 'WEATHER & SEA STATE', 'CONDITIONS // 風域別アーカイブ', '微風・中風・強風のコンディション別でセッティングと走りを比較。')}
+        ${renderPageBanner('wind', 'ARCHIVE', 'Conditions', '微風・中風・強風のコンディション別アーカイブ。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
 
           <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-slate-200">
@@ -3259,7 +3121,7 @@
       `;
 
       return `
-        ${renderPageBanner('weather', 'SAGAMI BAY METEOROLOGY', 'WEATHER // 相模湾・気象分析ログ', '辻堂アメダス実測・気象庁天気図・『ウィンドストラテジー』理論による気象分析とQ&A。')}
+        ${renderPageBanner('weather', 'METEOROLOGY', 'Weather', '辻堂アメダス実測・天気図・AI気象分析。')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
 
           ${adminAnalyzerHtml}
@@ -3474,7 +3336,7 @@
       ` : '';
 
       return `
-        ${renderPageBanner('blog', 'JOURNAL & THOUGHTS', 'BLOG // HORI × TAKAKI 思考ログ', '出艇前の目的（Why）、海上の気づき、Know → Can → Do の振り返りを画像・動画付きで記録。', writeBtnHtml)}
+        ${renderPageBanner('blog', 'JOURNAL', 'Blog', '日々の気づきと振り返りの記録。', writeBtnHtml)}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
 
           <!-- 投稿者・カテゴリ フィルター -->
@@ -3654,48 +3516,45 @@
                 class="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none"
               />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/92 via-obsidian/75 to-obsidian/65 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/70 to-obsidian/55 pointer-events-none"></div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div class="lg:col-span-8 space-y-5">
-                <p class="font-mono text-xs tracking-[0.26em] uppercase text-nsblue">ABOUT // HOTARIKA.Log</p>
-                <h2 class="font-display text-5xl sm:text-7xl font-bold tracking-[0.06em] leading-[0.95] hero-text-shadow">
+                <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-white/55">ABOUT</p>
+                <h2 class="font-display text-5xl sm:text-6xl font-extralight tracking-tight leading-none hero-text-shadow">
                   HOTARIKA.Log
                 </h2>
-                <p class="font-mono text-sm tracking-[0.14em] text-white/80 uppercase">
-                  SNIPE 士郎 (#31829) — TAKAKI × HORI
-                </p>
-                <div class="border-l-4 border-nsblue pl-4 py-1 space-y-1">
-                  <p class="text-lg sm:text-2xl font-bold text-white tracking-wide">
+                <div class="border-l-2 border-nsblue pl-4 py-1 space-y-1">
+                  <p class="text-lg sm:text-xl font-normal text-white tracking-wide">
                     「ハートは熱く、頭はクールに。」
                   </p>
-                  <p class="text-xs sm:text-sm text-white/80">
-                    艇上は常に明るく・ポジティブに。サークリング一つからヨットを極限まできれいに走らせ、目的と手段を突き詰め、自主練を惜しまず誰よりも成長する。
+                  <p class="text-xs sm:text-sm font-light text-white/75">
+                    艇上は明るく、判断は冷静に。
                   </p>
                 </div>
               </div>
 
-              <div class="lg:col-span-4 border border-white/15 bg-carbon/85 backdrop-blur-sm p-6 space-y-4">
+              <div class="lg:col-span-4 border border-white/15 bg-carbon/80 backdrop-blur-sm p-6 space-y-4">
                 <div class="border-b border-white/10 pb-3">
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">BOAT &amp; ARCHIVE SPEC</p>
-                  <p class="font-display text-2xl tracking-[0.1em] font-bold mt-0.5">SNIPE 士郎 #31829</p>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/50">BOAT SPEC</p>
+                  <p class="font-display text-2xl font-light tracking-tight mt-0.5">SNIPE 士郎 #31829</p>
                 </div>
                 <dl class="space-y-2.5 font-mono text-xs">
                   <div class="flex justify-between border-b border-white/10 pb-2">
                     <dt class="text-white/50">CREW</dt>
-                    <dd class="text-white font-semibold">Takaki / Hori</dd>
+                    <dd class="text-white">Takaki / Hori</dd>
                   </div>
                   <div class="flex justify-between border-b border-white/10 pb-2">
                     <dt class="text-white/50">HOME BASE</dt>
-                    <dd class="text-white font-semibold">ENOSHIMA / SAGAMI BAY</dd>
+                    <dd class="text-white">Enoshima</dd>
                   </div>
                   <div class="flex justify-between border-b border-white/10 pb-2">
-                    <dt class="text-white/50">VIDEOS LOGGED</dt>
-                    <dd class="text-nsblue font-bold">${String(state.videos.length).padStart(2, '0')} SESSIONS</dd>
+                    <dt class="text-white/50">VIDEOS</dt>
+                    <dd class="text-nsblue">${String(state.videos.length).padStart(2, '0')}</dd>
                   </div>
                   <div class="flex justify-between">
-                    <dt class="text-white/50">JOURNAL POSTS</dt>
-                    <dd class="text-nsblue font-bold">${String(state.blogPosts.length).padStart(2, '0')} ENTRIES</dd>
+                    <dt class="text-white/50">JOURNAL</dt>
+                    <dd class="text-nsblue">${String(state.blogPosts.length).padStart(2, '0')}</dd>
                   </div>
                 </dl>
               </div>
@@ -3706,30 +3565,30 @@
             <!-- 01: WHO WE ARE（写真スロット付きエディトリアル構成） -->
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div class="lg:col-span-6 space-y-5">
-                <div class="border-b-2 border-obsidian pb-3">
-                  <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-nsblue">01 // WHO WE ARE</p>
-                  <h3 class="font-display text-3xl sm:text-5xl font-bold tracking-[0.06em] uppercase text-obsidian mt-1 leading-none">
-                    WHO WE ARE
+                <div class="border-b border-slate-200 pb-3">
+                  <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-slate-400">01</p>
+                  <h3 class="font-display text-3xl sm:text-4xl font-light tracking-tight text-obsidian mt-1 leading-none">
+                    Who we are
                   </h3>
                 </div>
 
-                <p class="font-mono text-xs tracking-[0.16em] uppercase text-slate-500">
-                  TAKAKI (HELMSMAN) &amp; HORI (CREW) — ENOSHIMA, SAGAMI BAY
+                <p class="font-mono text-[11px] tracking-[0.14em] uppercase text-slate-500">
+                  Takaki (Helmsman) &amp; Hori (Crew)
                 </p>
 
-                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-                  江の島・相模湾をベースに、スナイプ級 <strong>「士郎 (#31829)」</strong> で活動する <strong>Takaki（Helmsman）</strong> と <strong>Hori（Crew）</strong> によるセーリング・アーカイブ。
+                <p class="text-sm sm:text-base font-light text-slate-700 leading-relaxed">
+                  江の島・相模湾をベースに、スナイプ級 <strong class="font-medium text-obsidian">「士郎 (#31829)」</strong> で活動する <strong class="font-medium text-obsidian">Takaki（Helmsman）</strong> と <strong class="font-medium text-obsidian">Hori（Crew）</strong> のセーリングログ。
                 </p>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  「楽しく乗れている艇が一番速い」を軸に、海上の映像・相模湾の風・日々の気づきを一つに集約。感覚だけに頼らず、理屈（Know）を海上で再現（Can）し、レースの極限状態でも発揮できる（Do）まで磨き上げるための記録の場として運営しています。
+                <p class="text-xs sm:text-sm font-light text-slate-600 leading-relaxed">
+                  「楽しく乗れている艇が一番速い」を軸に、映像・気象・航跡・日々の気づきを一つに集約し、理屈を海上で再現できるまで磨き上げるための記録の場として運営しています。
                 </p>
 
                 <div class="pt-2">
                   <button
                     onclick="state.blogAuthorFilter='all'; state.blogCategoryFilter='all'; switchTab('blog');"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition rounded-none"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-obsidian hover:bg-nsblue text-white text-xs tracking-wide font-medium transition rounded-none"
                   >
-                    READ OUR JOURNAL →
+                    Read Journal →
                   </button>
                 </div>
               </div>
@@ -3737,9 +3596,9 @@
               <!-- 写真スロット（./about-pair.jpg を配置すると自動表示） -->
               <div class="lg:col-span-6">
                 <div class="relative aspect-[16/10] w-full sail-grid-bg border border-obsidian overflow-hidden">
-                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-white/45 pointer-events-none">
-                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-[0.14em] uppercase text-white/25">HORI × TAKAKI</p>
-                    <p class="font-mono text-[10px] tracking-[0.22em] uppercase mt-2">SNIPE 31829 "SHIRO" // PHOTO SLOT (about-pair.jpg)</p>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-white/40 pointer-events-none">
+                    <p class="font-display text-2xl sm:text-3xl font-extralight tracking-tight text-white/30">HOTARIKA.Log</p>
+                    <p class="font-mono text-[10px] tracking-[0.2em] uppercase mt-2">PHOTO SLOT (about-pair.jpg)</p>
                   </div>
                   ${aboutPhoto ? `
                     <img
@@ -3750,43 +3609,43 @@
                     />
                   ` : ''}
                 </div>
-                <div class="px-4 py-2.5 bg-obsidian text-white/70 font-mono text-[10px] tracking-[0.16em] uppercase flex items-center justify-between">
-                  <span>SNIPE 31829 "SHIRO"</span>
-                  <span>HOME BASE // ENOSHIMA</span>
+                <div class="px-4 py-2.5 bg-obsidian text-white/60 font-mono text-[10px] tracking-[0.16em] uppercase flex items-center justify-between">
+                  <span>SNIPE 31829</span>
+                  <span>HOME BASE: ENOSHIMA</span>
                 </div>
               </div>
             </section>
 
-            <!-- 02: 進化の軸（Know -> Can -> Do） -->
+            <!-- 02: 進化の軸 -->
             <section class="space-y-6">
-              <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // EVOLUTION FRAMEWORK</p>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  進化の軸 — KNOW → CAN → DO
+              <div class="border-b border-slate-200 pb-3">
+                <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-slate-400">02</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-light tracking-tight text-obsidian mt-1">
+                  進化の軸
                 </h3>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-slate-800 text-white font-bold">STEP 01 // KNOW</span>
-                  <h4 class="font-bold text-lg text-obsidian">知る（理屈の言語化）</h4>
-                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-slate-800 text-white">KNOW</span>
+                  <h4 class="font-medium text-base text-obsidian">知る（理屈の言語化）</h4>
+                  <p class="text-xs sm:text-sm font-light text-slate-600 leading-relaxed">
                     「なぜそう動かすのか？」「力学的にどうなっているか？」を言語化・理解する。頭で分かった気にならず、海上で Can になるまで反復する出発点。
                   </p>
                 </div>
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-nsblue text-white font-bold">STEP 02 // CAN</span>
-                  <h4 class="font-bold text-lg text-obsidian">できる（きれいな再現）</h4>
-                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-nsblue text-white">CAN</span>
+                  <h4 class="font-medium text-base text-obsidian">できる（きれいな再現）</h4>
+                  <p class="text-xs sm:text-sm font-light text-slate-600 leading-relaxed">
                     自主練やサークリングなどを通じ、落ち着いた状況で「きれいに」再現できるようにする。「できた！」で止めず、どんな海面でも発揮できる Do へ繋げる。
                   </p>
                 </div>
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
-                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-signal text-white font-bold">STEP 03 // DO</span>
-                  <h4 class="font-bold text-lg text-obsidian">実践できる（無意識の再現）</h4>
-                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-signal text-white">DO</span>
+                  <h4 class="font-medium text-base text-obsidian">実践できる（無意識の再現）</h4>
+                  <p class="text-xs sm:text-sm font-light text-slate-600 leading-relaxed">
                     レース本番や極限状態（強風・混戦）でも、考えずに身体が理想の動きをできる状態。伸び悩み時は Know / Can / Do のどこが不足か切り分けて対策を打つ。
                   </p>
                 </div>
@@ -3795,18 +3654,18 @@
 
             <!-- 03: マインドセット・思考プロセス・スキルアップ -->
             <section class="space-y-6">
-              <div class="border-b-2 border-obsidian pb-3">
-                <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">03 // TEAM COMMITMENT</p>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  SNIPE 士郎 (31829) チームコミットメント
+              <div class="border-b border-slate-200 pb-3">
+                <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-slate-400">03</p>
+                <h3 class="font-display text-2xl sm:text-3xl font-light tracking-tight text-obsidian mt-1">
+                  チームコミットメント
                 </h3>
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="border border-slate-200 bg-white p-6 space-y-3">
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">MINDSET</p>
-                  <h4 class="font-bold text-base text-obsidian">「楽しく乗れている艇が一番速い」</h4>
-                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">MINDSET</p>
+                  <h4 class="font-medium text-base text-obsidian">「楽しく乗れている艇が一番速い」</h4>
+                  <ul class="space-y-2 text-xs font-light text-slate-700 leading-relaxed list-disc pl-4">
                     <li>失敗・ミスが出たときこそ声を出して切り替える。「ナイスチャレンジ」「次こうしよう」の空気作りを徹底。</li>
                     <li>クローズホールドやリーチングの滑りは、雑談や歌を交えてリラックス。</li>
                     <li>身体の余計な力みを抜き、艇のトリムや波の音、風の変化を五感で捉える。</li>
@@ -3814,19 +3673,19 @@
                 </div>
 
                 <div class="border border-slate-200 bg-white p-6 space-y-3">
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">THINKING PROCESS</p>
-                  <h4 class="font-bold text-base text-obsidian">「目的（Why）」と「手段（How）」</h4>
-                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">THINKING PROCESS</p>
+                  <h4 class="font-medium text-base text-obsidian">「目的（Why）」と「手段（How）」</h4>
+                  <ul class="space-y-2 text-xs font-light text-slate-700 leading-relaxed list-disc pl-4">
                     <li>練習のための練習、走るだけのセーリングをゼロにする。</li>
-                    <li><strong>出艇前：</strong>今日の「目的（フォーカスする1つのテーマ）」を2人で1文に落とし込んで合意。</li>
-                    <li><strong>着艇後：</strong>目的が達成できたか、手段は適切だったかを振り返る。</li>
+                    <li><strong class="font-medium">出艇前：</strong>今日の「目的（フォーカスする1つのテーマ）」を2人で1文に落とし込んで合意。</li>
+                    <li><strong class="font-medium">着艇後：</strong>目的が達成できたか、手段は適切だったかを振り返る。</li>
                   </ul>
                 </div>
 
                 <div class="border border-slate-200 bg-white p-6 space-y-3">
-                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue font-bold">SKILL UP</p>
-                  <h4 class="font-bold text-base text-obsidian">繊細な制御・自主練・「一度やってみよう」</h4>
-                  <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">SKILL UP</p>
+                  <h4 class="font-medium text-base text-obsidian">繊細な制御・自主練・「一度やってみよう」</h4>
+                  <ul class="space-y-2 text-xs font-light text-slate-700 leading-relaxed list-disc pl-4">
                     <li>ラダーに頼らず、セイル・ヒールバランス・体重移動だけで「士郎」を滑らかに回す・止める・加速させる。</li>
                     <li>空き時間や出着艇前後にサークリング・ウェイティング・動作の自主練を積極的に仕掛ける。</li>
                     <li>ミスを否定せず、艇内で話し合ったことをまず実践して方向性を決める。</li>
@@ -5808,7 +5667,7 @@
     function renderGpsView() {
       const admin = isAdmin();
       return `
-        ${renderPageBanner('gps', 'MULTI-BOAT TELEMETRY & REPLAY', 'GPS // 複数艇GPX合成＆航跡リプレイ', '各自のスマホで記録したGPXファイルを自動時刻同期。艇速・角度・VMG・タック失速をマップ上で可視化。')}
+        ${renderPageBanner('gps', 'TELEMETRY', 'GPS', '航跡リプレイ・速度・タック分析')}
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
 
           <!-- 01: ファイル読み込み＆共有セッションバー -->
@@ -5954,19 +5813,19 @@
 
           <!-- 04: 各艇リアルタイム・テレメトリ（SOG / COG / TWA / VMG / 艇間距離） -->
           <section class="space-y-3">
-            <div class="border-b-2 border-obsidian pb-2">
-              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">01 // LIVE BOAT TELEMETRY</p>
-              <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">各艇ライブデータ（速度・角度・VMG）</h3>
+            <div class="border-b border-slate-200 pb-2">
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400">01</p>
+              <h3 class="font-display text-xl sm:text-2xl font-light tracking-tight text-obsidian">各艇ライブデータ</h3>
             </div>
             <div id="gpxTelemetryWrap"></div>
           </section>
 
           <!-- 05: 同期スピードグラフ（クリックで任意時刻へシーク） -->
           <section class="space-y-3">
-            <div class="flex items-center justify-between border-b-2 border-obsidian pb-2">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
               <div>
-                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">02 // SYNCHRONIZED SPEED CHART</p>
-                <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">艇速推移グラフ（クリックで頭出し）</h3>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400">02</p>
+                <h3 class="font-display text-xl sm:text-2xl font-light tracking-tight text-obsidian">艇速推移グラフ</h3>
               </div>
               <span class="font-mono text-[10px] text-slate-400">赤: &lt;2.2kt / 橙: &lt;3.5kt / 黄: &lt;4.8kt / 緑: &lt;6.0kt / 青: 6kt+</span>
             </div>
@@ -5977,9 +5836,9 @@
 
           <!-- 06: タック／ジャイブ自動検出＆失速分析 -->
           <section class="space-y-3">
-            <div class="border-b-2 border-obsidian pb-2">
-              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">03 // TACK &amp; GYBE STALL ANALYZER</p>
-              <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">タック・ジャイブ失速分析（クリックで5秒前再生）</h3>
+            <div class="border-b border-slate-200 pb-2">
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-400">03</p>
+              <h3 class="font-display text-xl sm:text-2xl font-light tracking-tight text-obsidian">タック・ジャイブ失速分析</h3>
             </div>
             <div id="gpxManeuverWrap"></div>
           </section>
