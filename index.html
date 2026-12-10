@@ -211,9 +211,9 @@
         <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-white/60">
           SAILING LOG
         </p>
-        <h1 class="font-display text-5xl sm:text-7xl font-extralight tracking-tight leading-[1.06] text-white hero-text-shadow">
-          Sail clean.<br>
-          Think clear.
+        <h1 class="font-display text-5xl sm:text-7xl font-extralight tracking-tight leading-[1.08] text-white hero-text-shadow">
+          Keep the head cool,<br>
+          keep the boat alive.
         </h1>
         <p class="text-sm text-white/75 max-w-md leading-relaxed font-light hero-text-shadow">
           映像・気象・航跡・思考を記録するプライベートアーカイブ。
@@ -1993,6 +1993,97 @@
       }
     }
 
+    function searchByTag(tag) {
+      handleSearchInput(tag);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearSearch() {
+      handleSearchInput('');
+    }
+
+    function getFilteredSearchVideos() {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return [];
+      const terms = q.split(/\s+/).filter(Boolean);
+      return state.videos
+        .filter(v => {
+          const haystack = [
+            cleanTitle(v.title), v.memo, v.location, v.windDetail, v.year,
+            CATEGORY_META[v.category]?.label || '',
+            CATEGORY_META[v.category]?.en || '',
+            WIND_META[v.windRange]?.label || '',
+            WIND_META[v.windRange]?.code || '',
+            (v.timestamps || []).join(' '),
+            (v.tags || []).join(' ')
+          ].join(' ').toLowerCase();
+          return terms.every(t => haystack.includes(t));
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function toggleVideoComments(videoId) {
+      state.openComments[videoId] = !state.openComments[videoId];
+      render();
+    }
+
+    async function submitVideoComment(event, videoId) {
+      event.preventDefault();
+      if (state.postingCommentVideoId) return;
+
+      const authorEl = document.getElementById(`vc-author-${videoId}`);
+      const tsEl = document.getElementById(`vc-ts-${videoId}`);
+      const bodyEl = document.getElementById(`vc-body-${videoId}`);
+      const comment = bodyEl ? bodyEl.value.trim() : '';
+      if (!comment) return;
+
+      const defaultAuthor = isAdmin() ? 'Takaki' : 'Member';
+      const author = (authorEl && authorEl.value.trim()) ? authorEl.value.trim() : defaultAuthor;
+      const timestampRef = tsEl ? tsEl.value.trim() : '';
+
+      state.chatAuthorName = authorEl ? authorEl.value.trim() : '';
+      try { localStorage.setItem(STORAGE_KEY_CHAT_AUTHOR, state.chatAuthorName); } catch (e) {}
+
+      state.postingCommentVideoId = videoId;
+      state.openComments[videoId] = true;
+      render();
+
+      try {
+        if (isSheetEnabled()) {
+          const result = await pushToSheet({
+            action: 'addVideoComment',
+            videoId,
+            author,
+            role: state.role || 'viewer',
+            timestampRef,
+            comment
+          }, 'POSTING COMMENT...', true);
+          if (result && result.comment) {
+            state.videoComments.push(result.comment);
+            persistData();
+            showToast('COMMENT POSTED', 'success');
+          }
+        } else {
+          const now = new Date();
+          const createdAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.videoComments.push({
+            id: `vc-${Date.now()}`,
+            videoId,
+            author,
+            role: state.role || 'viewer',
+            timestampRef,
+            comment,
+            createdAt
+          });
+          persistData();
+          showToast('COMMENT POSTED (LOCAL)', 'success');
+        }
+      } finally {
+        state.postingCommentVideoId = null;
+        render();
+      }
+    }
+
     function openDeleteVideoCommentModal(commentId) {
       if (!isAdmin()) return;
       showConfirmModal(
@@ -2318,8 +2409,8 @@
           <div class="absolute inset-0 hero-photo-overlay pointer-events-none"></div>
 
           <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-10 sm:pb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <h2 class="font-display text-5xl sm:text-7xl lg:text-[5.2rem] font-extralight tracking-tight leading-[1.02] text-white hero-text-shadow">
-              Sail clean. Think clear.
+            <h2 class="font-display text-4xl sm:text-6xl lg:text-[4.6rem] font-extralight tracking-tight leading-[1.04] text-white hero-text-shadow">
+              Turn knowing into doing.
             </h2>
             ${indicatorsHtml}
           </div>
