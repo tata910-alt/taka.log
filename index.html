@@ -205,14 +205,14 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
       <div class="lg:col-span-7 space-y-5">
         <p class="font-mono text-xs tracking-[0.25em] uppercase text-nsblue">
-          ENOSHIMA SAILING LOG
+          ENOSHIMA SAILING LOG // HORI × TAKAKI
         </p>
         <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white hero-text-shadow">
-          SESSION ARCHIVE.
+          ON THE WATER.<br>
+          PRIVATE ARCHIVE.
         </h1>
         <p class="text-sm sm:text-base text-white/85 max-w-lg leading-relaxed font-normal hero-text-shadow">
-          練習・レースを風域とメニュー別に整理。
-          相模湾の気象や思考ログを統合したアーカイブサイトです。
+          YouTube限定公開リンクを風域・メニュー・シーズン別に整理し、相模湾の気象ログ・思考ログとともにいつでも振り返れるプライベートアーカイブ。
         </p>
       </div>
 
@@ -709,8 +709,63 @@
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600 mb-1.5">CONTENT <span class="text-signal">*</span></label>
-              <textarea id="bContent" rows="8" required placeholder="出艇前の目的（Why）、試した手段（How）、着艇後の振り返りなど自由に書き残してください。&#10;&#10;※ 「### 見出し」や「- 箇条書き」も使えます。" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label class="block font-mono text-[11px] tracking-[0.14em] uppercase text-slate-600">CONTENT <span class="text-signal">*</span></label>
+                <div class="inline-flex border border-slate-300 bg-canvas">
+                  <button
+                    type="button"
+                    id="blogModeEditBtn"
+                    onclick="switchBlogEditorMode('edit')"
+                    class="px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase bg-obsidian text-white font-bold transition"
+                  >EDIT</button>
+                  <button
+                    type="button"
+                    id="blogModePreviewBtn"
+                    onclick="switchBlogEditorMode('preview')"
+                    class="px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-slate-600 hover:text-obsidian transition"
+                  >PREVIEW</button>
+                </div>
+              </div>
+
+              <!-- 本文カーソル位置への写真挿入ツールバー -->
+              <div class="bg-canvas border border-b-0 border-slate-300 p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-obsidian hover:bg-nsblue text-white font-mono text-[10px] tracking-[0.14em] uppercase font-semibold cursor-pointer transition shrink-0">
+                    <span>+ 本文に写真を挿入</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      class="hidden"
+                      onchange="handleBlogInlineImageUpload(this)"
+                    />
+                  </label>
+
+                  <select
+                    id="bInlineImgSize"
+                    class="px-2.5 py-1.5 border border-slate-300 bg-white font-mono text-[11px] text-obsidian focus:outline-none focus:border-obsidian rounded-none"
+                    title="挿入する写真のサイズ"
+                  >
+                    <option value="small">サイズ: 小 (35%)</option>
+                    <option value="medium" selected>サイズ: 中 (60%)</option>
+                    <option value="large">サイズ: 大 (85%)</option>
+                    <option value="full">サイズ: 全幅 (100%)</option>
+                  </select>
+
+                  <input
+                    id="bInlineImgCaption"
+                    type="text"
+                    placeholder="写真のキャプション（任意・後からも編集可）"
+                    class="flex-1 min-w-[160px] px-2.5 py-1.5 border border-slate-300 bg-white text-xs focus:outline-none focus:border-obsidian rounded-none"
+                  />
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500">
+                  <span id="blogInlineUploadStatus">カーソル位置に画像を挿入します。サイズ欄は <code class="bg-white px-1 border border-slate-200">50%</code> などの数値にも書き換え可能。</span>
+                </div>
+              </div>
+
+              <textarea id="bContent" rows="9" required placeholder="出艇前の目的（Why）、試した手段（How）、着艇後の振り返りなど自由に書き残してください。&#10;&#10;※ 「### 見出し」「- 箇条書き」や、上のボタンから文章の途中に写真を挿入できます。" class="w-full px-3.5 py-2.5 border border-slate-300 focus:outline-none focus:border-obsidian rounded-none text-xs leading-relaxed"></textarea>
+              <div id="bContentPreview" class="hidden w-full min-h-[13rem] max-h-[24rem] overflow-y-auto px-4 py-3 border border-slate-300 bg-white"></div>
             </div>
 
             <!-- 画像・動画・リンク添付エリア -->
@@ -2731,10 +2786,62 @@
         return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong class="text-obsidian font-semibold">$1</strong>');
       };
 
+      const renderInlineFigure = (rawMeta, rawUrl) => {
+        const imgUrl = normalizeImageUrl(rawUrl);
+        if (!imgUrl) return '';
+        let caption = rawMeta.trim();
+        let sizeToken = 'medium';
+
+        // 記法: ![キャプション|サイズ](URL) 例: ![江の島沖|large](url) または ![解説|50%](url)
+        const pipeIdx = rawMeta.lastIndexOf('|');
+        if (pipeIdx !== -1) {
+          const maybeSize = rawMeta.slice(pipeIdx + 1).trim().toLowerCase();
+          if (/^(small|s|medium|m|large|l|full|f|\d{1,3}%)$/.test(maybeSize)) {
+            caption = rawMeta.slice(0, pipeIdx).trim();
+            sizeToken = maybeSize;
+          }
+        }
+
+        let sizeClass = 'w-full sm:w-[60%]';
+        let customStyle = '';
+        if (sizeToken === 'small' || sizeToken === 's') {
+          sizeClass = 'w-full sm:w-[35%]';
+        } else if (sizeToken === 'medium' || sizeToken === 'm') {
+          sizeClass = 'w-full sm:w-[60%]';
+        } else if (sizeToken === 'large' || sizeToken === 'l') {
+          sizeClass = 'w-full sm:w-[85%]';
+        } else if (sizeToken === 'full' || sizeToken === 'f') {
+          sizeClass = 'w-full';
+        } else if (/^\d{1,3}%$/.test(sizeToken)) {
+          const pct = Math.max(15, Math.min(100, parseInt(sizeToken, 10)));
+          sizeClass = 'max-w-full';
+          customStyle = `width: ${pct}%;`;
+        }
+
+        return `
+          <figure class="my-5 ${sizeClass}" ${customStyle ? `style="${customStyle}"` : ''}>
+            <a href="${escapeHtml(rawUrl.trim())}" target="_blank" rel="noopener" class="group block border border-slate-200 hover:border-obsidian bg-canvas overflow-hidden transition">
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(caption || 'Blog Photo')}" class="w-full h-auto object-contain group-hover:opacity-95 transition" loading="lazy" />
+            </a>
+            ${caption ? `
+              <figcaption class="mt-2 pl-2.5 border-l-2 border-nsblue text-[11px] text-slate-500 leading-relaxed">
+                ${formatInline(caption)}
+              </figcaption>
+            ` : ''}
+          </figure>
+        `;
+      };
+
       for (const rawLine of lines) {
         const line = rawLine.trim();
         if (!line) {
           if (inList) { html += '</ul>'; inList = false; }
+          continue;
+        }
+        const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMatch) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += renderInlineFigure(imgMatch[1], imgMatch[2]);
           continue;
         }
         if (/^#{1,4}\s+/.test(line)) {
@@ -3192,6 +3299,14 @@
         statusEl.textContent = 'スマホ・PCから直接選択（自動でGoogleドライブへ保存されます）';
         statusEl.className = 'font-mono text-[11px] text-slate-500';
       }
+      const inlineStatusEl = document.getElementById('blogInlineUploadStatus');
+      if (inlineStatusEl) {
+        inlineStatusEl.innerHTML = 'カーソル位置に画像を挿入します。サイズ欄は <code class="bg-white px-1 border border-slate-200">50%</code> などの数値にも書き換え可能。';
+        inlineStatusEl.className = 'text-[10px] font-mono text-slate-500';
+      }
+      const capEl = document.getElementById('bInlineImgCaption');
+      if (capEl) capEl.value = '';
+      switchBlogEditorMode('edit');
 
       if (editId) {
         const post = state.blogPosts.find(p => p.id === editId);
@@ -3572,10 +3687,10 @@
                 </p>
 
                 <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-                  江の島・相模湾を拠点に、スナイプ級 <strong>「士郎 (#31829)」</strong> で活動する <strong>Takaki</strong> と <strong>Hori</strong> によるセーリング・アーカイブ。
+                  江の島・相模湾をベースに、スナイプ級 <strong>「士郎 (#31829)」</strong> で活動する <strong>Takaki（Helmsman）</strong> と <strong>Hori（Crew）</strong> によるセーリング・アーカイブ。
                 </p>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  「楽しく乗れている艇が一番速い」を軸に、海上の映像・相模湾の風・日々の気づきを一つに集約。感覚だけに頼らず、理屈を海上で再現し、どんな状況でも発揮できるまで磨き上げるための記録の場として運営しています。
+                  「楽しく乗れている艇が一番速い」を軸に、海上の映像・相模湾の風・日々の気づきを一つに集約。感覚だけに頼らず、理屈（Know）を海上で再現（Can）し、レースの極限状態でも発揮できる（Do）まで磨き上げるための記録の場として運営しています。
                 </p>
 
                 <div class="pt-2">
@@ -3611,19 +3726,19 @@
               </div>
             </section>
 
-            <!-- 02: 進化の軸 -->
+            <!-- 02: 進化の軸（Know -> Can -> Do） -->
             <section class="space-y-6">
               <div class="border-b-2 border-obsidian pb-3">
                 <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-nsblue">02 // EVOLUTION FRAMEWORK</p>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[0.06em] uppercase text-obsidian mt-0.5">
-                  進化の軸
+                  進化の軸 — KNOW → CAN → DO
                 </h3>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
                   <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-slate-800 text-white font-bold">STEP 01 // KNOW</span>
-                  <h4 class="font-bold text-lg text-obsidian">知る</h4>
+                  <h4 class="font-bold text-lg text-obsidian">知る（理屈の言語化）</h4>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     「なぜそう動かすのか？」「力学的にどうなっているか？」を言語化・理解する。頭で分かった気にならず、海上で Can になるまで反復する出発点。
                   </p>
@@ -3631,17 +3746,17 @@
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
                   <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-nsblue text-white font-bold">STEP 02 // CAN</span>
-                  <h4 class="font-bold text-lg text-obsidian">できる</h4>
+                  <h4 class="font-bold text-lg text-obsidian">できる（きれいな再現）</h4>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    練習などを通じ、落ち着いた状況で「きれいに」再現できるようにする。「できた！」で止めず、どんな状況でも発揮できる Do へ繋げる。
+                    自主練やサークリングなどを通じ、落ち着いた状況で「きれいに」再現できるようにする。「できた！」で止めず、どんな海面でも発揮できる Do へ繋げる。
                   </p>
                 </div>
 
                 <div class="p-6 border-r border-b border-slate-200 bg-white space-y-3">
                   <span class="inline-block font-mono text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-signal text-white font-bold">STEP 03 // DO</span>
-                  <h4 class="font-bold text-lg text-obsidian">実践できる</h4>
+                  <h4 class="font-bold text-lg text-obsidian">実践できる（無意識の再現）</h4>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    レース本番や極限状態（強風・混戦）でも、考えずに身体が理想の動きをできる状態。伸び悩み時は Know / Can / Do のどこが不足しているのか切り分けて対策を打つ。
+                    レース本番や極限状態（強風・混戦）でも、考えずに身体が理想の動きをできる状態。伸び悩み時は Know / Can / Do のどこが不足か切り分けて対策を打つ。
                   </p>
                 </div>
               </div>
@@ -4178,8 +4293,133 @@
             class="absolute top-1 right-1 w-6 h-6 bg-obsidian/85 hover:bg-signal text-white font-mono text-xs flex items-center justify-center"
             title="画像を削除"
           >×</button>
+          <button
+            type="button"
+            onclick="insertExistingImageToBlogBody(${idx})"
+            class="absolute bottom-1 left-1 right-1 py-1 bg-obsidian/85 hover:bg-nsblue text-white font-mono text-[9px] tracking-[0.1em] uppercase transition"
+            title="この画像を本文のカーソル位置へ挿入"
+          >+ 本文へ挿入</button>
         </div>
       `).join('');
+    }
+
+    function switchBlogEditorMode(mode) {
+      const textarea = document.getElementById('bContent');
+      const preview = document.getElementById('bContentPreview');
+      const editBtn = document.getElementById('blogModeEditBtn');
+      const previewBtn = document.getElementById('blogModePreviewBtn');
+      if (!textarea || !preview || !editBtn || !previewBtn) return;
+
+      if (mode === 'preview') {
+        const content = textarea.value.trim();
+        preview.innerHTML = content
+          ? formatWeatherMarkdown(content)
+          : '<p class="text-xs text-slate-400 font-mono">プレビューする本文がまだ入力されていません。</p>';
+        textarea.classList.add('hidden');
+        preview.classList.remove('hidden');
+        previewBtn.className = 'px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase bg-obsidian text-white font-bold transition';
+        editBtn.className = 'px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-slate-600 hover:text-obsidian transition';
+      } else {
+        preview.classList.add('hidden');
+        textarea.classList.remove('hidden');
+        editBtn.className = 'px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase bg-obsidian text-white font-bold transition';
+        previewBtn.className = 'px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-slate-600 hover:text-obsidian transition';
+      }
+    }
+
+    function insertTextAtBlogCursor(insertText) {
+      const textarea = document.getElementById('bContent');
+      if (!textarea) return;
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const before = textarea.value.slice(0, start);
+      const after = textarea.value.slice(end);
+      const prefix = before.length > 0 && !before.endsWith('\n') ? '\n\n' : (before.endsWith('\n') && !before.endsWith('\n\n') ? '\n' : '');
+      const suffix = after.length > 0 && !after.startsWith('\n') ? '\n\n' : '\n';
+      const chunk = `${prefix}${insertText}${suffix}`;
+
+      textarea.value = before + chunk + after;
+      const newPos = start + chunk.length;
+      textarea.focus();
+      textarea.setSelectionRange(newPos, newPos);
+
+      // プレビュー表示中だった場合は最新内容に即反映
+      const preview = document.getElementById('bContentPreview');
+      if (preview && !preview.classList.contains('hidden')) {
+        preview.innerHTML = formatWeatherMarkdown(textarea.value);
+      }
+    }
+
+    function insertExistingImageToBlogBody(index) {
+      const textarea = document.getElementById('bImages');
+      if (!textarea) return;
+      const urls = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const targetUrl = urls[index];
+      if (!targetUrl) return;
+      const size = (document.getElementById('bInlineImgSize')?.value || 'medium').trim();
+      const caption = (document.getElementById('bInlineImgCaption')?.value || '').trim().replace(/[\[\]]/g, '');
+      insertTextAtBlogCursor(`![${caption}|${size}](${targetUrl})`);
+      showToast('本文へ画像を挿入しました', 'success');
+    }
+
+    async function handleBlogInlineImageUpload(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      if (files.length === 0) return;
+
+      const statusEl = document.getElementById('blogInlineUploadStatus');
+      const size = (document.getElementById('bInlineImgSize')?.value || 'medium').trim();
+      const captionInput = document.getElementById('bInlineImgCaption');
+      const baseCaption = (captionInput?.value || '').trim().replace(/[\[\]]/g, '');
+
+      if (!isSheetEnabled()) {
+        showToast('GAS API URL（SHEET_API_URL）が設定されていません。', 'error');
+        inputEl.value = '';
+        return;
+      }
+
+      const tagsToInsert = [];
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (statusEl) {
+            statusEl.textContent = `本文用の画像をアップロード中 (${i + 1}/${files.length})...`;
+            statusEl.className = 'text-[10px] font-mono text-nsblue font-semibold';
+          }
+          const compressed = await compressImageFileToBase64(files[i]);
+          const res = await fetch(SHEET_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadImage',
+              base64Data: compressed.base64Data,
+              mimeType: compressed.mimeType,
+              fileName: compressed.fileName
+            })
+          });
+          const data = await res.json();
+          if (data.status !== 'ok' || !data.url) {
+            throw new Error(data.message || 'アップロードに失敗しました。');
+          }
+          const cap = files.length > 1 && baseCaption ? `${baseCaption} (${i + 1})` : baseCaption;
+          tagsToInsert.push(`![${cap}|${size}](${data.url})`);
+        }
+
+        insertTextAtBlogCursor(tagsToInsert.join('\n\n'));
+        if (captionInput) captionInput.value = '';
+
+        if (statusEl) {
+          statusEl.textContent = `✅ ${tagsToInsert.length}枚の画像を本文へ挿入しました！（右上の PREVIEW で確認できます）`;
+          statusEl.className = 'text-[10px] font-mono text-emerald-700 font-semibold';
+        }
+        showToast(`本文へ${tagsToInsert.length}枚の写真を挿入しました`, 'success');
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'アップロード失敗';
+          statusEl.className = 'text-[10px] font-mono text-signal font-semibold';
+        }
+        showToast(`画像アップロードエラー: ${err.message}`, 'error');
+      } finally {
+        inputEl.value = '';
+      }
     }
 
     function removeBlogPreviewImage(index) {
