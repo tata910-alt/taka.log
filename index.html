@@ -13,6 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Leaflet Map (for Multi-Boat GPX Replay) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -416,6 +419,10 @@
           <button data-tab="weather" onclick="switchTab('weather')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
             <span>WEATHER</span>
             <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">気象分析</span>
+          </button>
+          <button data-tab="gps" onclick="switchTab('gps')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
+            <span>GPS</span>
+            <span class="text-[10px] font-sans tracking-normal opacity-60 hidden sm:inline">航跡リプレイ</span>
           </button>
           <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab whitespace-nowrap py-3.5 font-display text-sm tracking-[0.16em] uppercase font-semibold border-b-2 transition flex items-center gap-2">
             <span>BLOG</span>
@@ -960,6 +967,7 @@
         year: './banner-seasons.jpg',
         wind: './banner-conditions.jpg',
         weather: './banner-weather.jpg',
+        gps: './banner-gps.jpg',
         blog: './banner-blog.jpg',
         about: './banner-about.jpg'
       },
@@ -1141,6 +1149,7 @@
       weatherChats: [],
       videoComments: [],
       blogPosts: [],
+      gpxSessions: [],
       blogAuthorFilter: 'all',
       blogCategoryFilter: 'all',
       openComments: {},
@@ -1268,6 +1277,9 @@
         }
         if (Array.isArray(data.blogPosts) && data.blogPosts.length > 0) {
           state.blogPosts = data.blogPosts;
+        }
+        if (Array.isArray(data.gpxSessions)) {
+          state.gpxSessions = data.gpxSessions;
         }
 
         const months = getUniqueMonthsForYear(state.yearFilter);
@@ -3081,9 +3093,9 @@
 
               <!-- 03: 天気図ギャラリー（6時・9時・12時・15時・18時） -->
               <div class="space-y-3 border-t border-slate-200 pt-6">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <p class="font-mono text-[11px] tracking-[0.18em] uppercase text-slate-500 font-semibold">03 // JMA SURFACE WEATHER MAPS (06:00 - 18:00 JST)</p>
-                  <span class="font-mono text-[10px] text-slate-400">クリックで拡大表示</span>
+                  <span class="font-mono text-[10px] text-slate-400">Googleドライブへ永久保存・クリックで拡大</span>
                 </div>
                 ${parsedMaps.length > 0 ? `
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -3101,9 +3113,28 @@
                   </div>
                 ` : `
                   <div class="border border-dashed border-slate-300 bg-canvas p-5 text-xs text-slate-500">
-                    この日の天気図データはありません（気象庁サーバーの公開期間外・または取得対象外の日付です）。
+                    この日の天気図データはありません（気象庁サーバーの公開期間外・または取得対象外の日付です）。下のボタンからダウンロード済みの天気図画像を直接アップロードして永久保存できます。
                   </div>
                 `}
+
+                ${admin ? `
+                  <div class="bg-canvas border border-slate-200 p-3.5 flex flex-wrap items-center gap-2.5">
+                    <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-obsidian font-bold">ADD MAP TO DRIVE:</span>
+                    <select id="manualMapLabelSelect" class="px-2.5 py-1.5 border border-slate-300 bg-white font-mono text-[11px] text-obsidian rounded-none focus:outline-none focus:border-obsidian">
+                      <option value="06:00 JST">06:00 JST</option>
+                      <option value="09:00 JST">09:00 JST</option>
+                      <option value="12:00 JST" selected>12:00 JST</option>
+                      <option value="15:00 JST">15:00 JST</option>
+                      <option value="18:00 JST">18:00 JST</option>
+                      <option value="SURFACE MAP">その他・天気図</option>
+                    </select>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-obsidian hover:bg-nsblue text-white font-mono text-[10px] tracking-[0.14em] uppercase font-bold cursor-pointer transition">
+                      <span>+ UPLOAD WEATHER MAP</span>
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleWeatherMapDirectUpload(this, '${escapeHtml(activeLog.date)}')" />
+                    </label>
+                    <span id="weatherMapUploadStatus" class="font-mono text-[10px] text-slate-500">天気図画像を選んでGoogleドライブへ永久保存</span>
+                  </div>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -3843,6 +3874,9 @@
       }
 
       bannerEl.classList.add('hidden');
+      if (state.activeTab !== 'gps') {
+        destroyGpxMap();
+      }
       if (state.activeTab === 'home') {
         contentEl.innerHTML = renderHomeView();
         startHeroSlideshow();
@@ -3854,6 +3888,9 @@
         contentEl.innerHTML = renderWindView();
       } else if (state.activeTab === 'weather') {
         contentEl.innerHTML = renderWeatherView();
+      } else if (state.activeTab === 'gps') {
+        contentEl.innerHTML = renderGpsView();
+        setTimeout(() => initGpxView(), 20);
       } else if (state.activeTab === 'blog') {
         contentEl.innerHTML = renderBlogView();
       } else if (state.activeTab === 'about') {
@@ -4486,6 +4523,1468 @@
       } finally {
         inputEl.value = '';
       }
+    }
+
+    // =========================================================================
+    // 15. 天気図の手動アップロード（過去日・公開期間外でもGoogleドライブへ永久保存）
+    // =========================================================================
+    async function handleWeatherMapDirectUpload(inputEl, targetDate) {
+      const files = Array.from(inputEl.files || []);
+      if (files.length === 0) return;
+      if (!isAdmin() || !isSheetEnabled()) {
+        showToast('管理者ログインとGAS連携が必要です', 'error');
+        inputEl.value = '';
+        return;
+      }
+
+      const labelSelect = document.getElementById('manualMapLabelSelect');
+      const baseLabel = labelSelect ? labelSelect.value : '12:00 JST';
+      const statusEl = document.getElementById('weatherMapUploadStatus');
+
+      try {
+        let latestLog = null;
+        for (let i = 0; i < files.length; i++) {
+          if (statusEl) {
+            statusEl.textContent = `Googleドライブへ保存中 (${i + 1}/${files.length})...`;
+            statusEl.className = 'font-mono text-[10px] text-nsblue font-semibold';
+          }
+          const compressed = await compressImageFileToBase64(files[i], 1800, 0.88);
+          const label = files.length > 1 ? `${baseLabel} (${i + 1})` : baseLabel;
+          const res = await fetch(SHEET_API_URL.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadWeatherMap',
+              date: targetDate,
+              label,
+              base64Data: compressed.base64Data,
+              mimeType: compressed.mimeType,
+              fileName: compressed.fileName
+            })
+          });
+          const data = await res.json();
+          if (data.status !== 'ok' || !data.weatherLog) {
+            throw new Error(data.message || '天気図の保存に失敗しました');
+          }
+          latestLog = data.weatherLog;
+        }
+
+        if (latestLog) {
+          const idx = state.weatherLogs.findIndex(w => w.id === latestLog.id || w.date === latestLog.date);
+          if (idx !== -1) state.weatherLogs[idx] = latestLog;
+          else state.weatherLogs.unshift(latestLog);
+          state.selectedWeatherId = latestLog.id;
+          persistData();
+          render();
+          showToast(`天気図を${files.length}枚 Googleドライブへ永久保存しました`, 'success');
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'アップロード失敗';
+          statusEl.className = 'font-mono text-[10px] text-signal font-semibold';
+        }
+        showToast(`天気図保存エラー: ${err.message}`, 'error');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    // =========================================================================
+    // 16. 複数艇 GPX 合成＆航跡リプレイ・タック失速分析エンジン（GPSタブ）
+    // =========================================================================
+    const BOAT_PALETTE = ['#0066CC', '#D92B2B', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
+
+    const gpxState = {
+      boats: [], // { id, name, color, visible, points: [{t, lat, lon, sog, cog}], maneuvers: [...] }
+      minTime: 0,
+      maxTime: 0,
+      currentTime: 0,
+      isPlaying: false,
+      speedMultiplier: 10,
+      twd: 210, // True Wind Direction (deg)
+      colorMode: 'boat', // 'boat' | 'speed'
+      tailSeconds: 0, // 0 = full track, 60, 180, 300
+      mapStyle: 'standard', // 'standard' | 'satellite'
+      markMode: null, // null | 'windward' | 'leeward'
+      marks: { windward: null, leeward: null },
+      selectedManeuverBoat: 'all',
+      rafId: null,
+      lastFrameTs: null,
+      map: null,
+      tileLayer: null,
+      trackLayerGroup: null,
+      boatLayerGroup: null,
+      markLayerGroup: null,
+      maneuverLayerGroup: null,
+      boatMarkers: {}
+    };
+
+    function toRad(d) { return (d * Math.PI) / 180; }
+    function toDeg(r) { return (r * 180) / Math.PI; }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function calcBearingDeg(lat1, lon1, lat2, lon2) {
+      const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+      const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function angleDiffSigned(a, b) {
+      let d = ((b - a + 540) % 360) - 180;
+      return d;
+    }
+
+    function calcTwaSigned(cog, twd) {
+      // Returns -180..+180 (positive = Starboard wind / Port tack or vice versa: + means wind from right/starboard -> Starboard tack)
+      return angleDiffSigned(cog, twd);
+    }
+
+    function formatClockJst(ms) {
+      if (!ms || isNaN(ms)) return '--:--:--';
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function speedToHeatColor(sogKt) {
+      if (sogKt < 2.2) return '#DC2626';      // 失速・微速 (赤)
+      if (sogKt < 3.5) return '#F97316';      // 低速 (橙)
+      if (sogKt < 4.8) return '#EAB308';      // 中速 (黄)
+      if (sogKt < 6.0) return '#10B981';      // 良好 (緑)
+      return '#0066CC';                       // 高速・プレーニング (青)
+    }
+
+    function parseGpxXml(xmlText, fallbackName) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'application/xml');
+      if (doc.querySelector('parsererror')) {
+        throw new Error(`${fallbackName}: XMLの解析に失敗しました`);
+      }
+
+      const nameEl = doc.querySelector('trk > name, metadata > name');
+      const boatName = (nameEl && nameEl.textContent.trim()) || fallbackName.replace(/\.gpx$/i, '');
+      const ptsNodes = Array.from(doc.querySelectorAll('trkpt, rtept'));
+      const raw = [];
+
+      ptsNodes.forEach(pt => {
+        const lat = parseFloat(pt.getAttribute('lat'));
+        const lon = parseFloat(pt.getAttribute('lon'));
+        const timeEl = pt.querySelector('time');
+        if (isNaN(lat) || isNaN(lon) || !timeEl) return;
+        const t = Date.parse(timeEl.textContent.trim());
+        if (isNaN(t)) return;
+        raw.push({ t, lat, lon });
+      });
+
+      if (raw.length < 2) {
+        throw new Error(`${fallbackName}: 時刻付きのGPSポイントが2点以上見つかりませんでした`);
+      }
+
+      raw.sort((a, b) => a.t - b.t);
+      // 重複タイムスタンプ除去＆1秒未満の間引き
+      const dedup = [raw[0]];
+      for (let i = 1; i < raw.length; i++) {
+        if (raw[i].t - dedup[dedup.length - 1].t >= 800) {
+          dedup.push(raw[i]);
+        }
+      }
+
+      return computeBoatKinematics({
+        id: `boat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: boatName,
+        color: BOAT_PALETTE[gpxState.boats.length % BOAT_PALETTE.length],
+        visible: true,
+        points: dedup
+      });
+    }
+
+    function computeBoatKinematics(boat) {
+      const pts = boat.points;
+      const rawSpeeds = new Array(pts.length).fill(0);
+      const rawCogs = new Array(pts.length).fill(0);
+
+      for (let i = 0; i < pts.length; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const dt = (next.t - prev.t) / 1000;
+        if (dt > 0) {
+          const dist = haversineMeters(prev.lat, prev.lon, next.lat, next.lon);
+          const ms = dist / dt;
+          rawSpeeds[i] = Math.min(25, ms * 1.943844); // m/s -> knots (cap GPS spike)
+          rawCogs[i] = calcBearingDeg(prev.lat, prev.lon, next.lat, next.lon);
+        }
+      }
+
+      // 3点移動平均でスマホGPSのノイズを軽減
+      const enriched = pts.map((p, i) => {
+        const i0 = Math.max(0, i - 1);
+        const i1 = Math.min(pts.length - 1, i + 1);
+        let sumSog = 0, cnt = 0, sinSum = 0, cosSum = 0;
+        for (let k = i0; k <= i1; k++) {
+          sumSog += rawSpeeds[k];
+          sinSum += Math.sin(toRad(rawCogs[k]));
+          cosSum += Math.cos(toRad(rawCogs[k]));
+          cnt++;
+        }
+        return {
+          t: p.t,
+          lat: p.lat,
+          lon: p.lon,
+          sog: Number((sumSog / cnt).toFixed(2)),
+          cog: Math.round((toDeg(Math.atan2(sinSum, cosSum)) + 360) % 360)
+        };
+      });
+
+      boat.points = enriched;
+      boat.maneuvers = detectBoatManeuvers(boat, gpxState.twd);
+      return boat;
+    }
+
+    // タック／ジャイブ自動検出＆失速分析
+    function detectBoatManeuvers(boat, twd) {
+      const pts = boat.points;
+      if (!pts || pts.length < 8) return [];
+      const maneuvers = [];
+      let lastDetectedTime = 0;
+
+      for (let i = 4; i < pts.length - 4; i++) {
+        const pCenter = pts[i];
+        if (pCenter.t - lastDetectedTime < 14000) continue; // 14秒以内の重複検出を防止
+
+        // 前後約6秒の平均方位を比較
+        const beforePt = findPointNearOffset(pts, i, -6000);
+        const afterPt = findPointNearOffset(pts, i, 6000);
+        if (!beforePt || !afterPt) continue;
+
+        const turnDeg = Math.abs(angleDiffSigned(beforePt.cog, afterPt.cog));
+        if (turnDeg < 52) continue;
+
+        const twaBefore = calcTwaSigned(beforePt.cog, twd);
+        const twaAfter = calcTwaSigned(afterPt.cog, twd);
+        // タック／ジャイブ（風軸を跨いだか）
+        const crossedWind = (twaBefore * twaAfter < 0);
+        if (!crossedWind) continue;
+
+        const avgAbsTwa = (Math.abs(twaBefore) + Math.abs(twaAfter)) / 2;
+        const type = avgAbsTwa <= 95 ? 'TACK' : 'GYBE';
+
+        // 進入速度（-8秒〜-3秒の平均）
+        const entryPts = pts.filter(p => p.t >= pCenter.t - 8000 && p.t <= pCenter.t - 3000);
+        const entrySog = entryPts.length > 0
+          ? entryPts.reduce((s, p) => s + p.sog, 0) / entryPts.length
+          : beforePt.sog;
+
+        if (entrySog < 1.2) continue; // 停止中・ウェイティング中は除外
+
+        // 最低速度（-3秒〜+8秒の最小値）
+        const stallPts = pts.filter(p => p.t >= pCenter.t - 3000 && p.t <= pCenter.t + 8000);
+        let minSog = entrySog;
+        let minTime = pCenter.t;
+        stallPts.forEach(p => {
+          if (p.sog < minSog) {
+            minSog = p.sog;
+            minTime = p.t;
+          }
+        });
+
+        const lossKt = Math.max(0, entrySog - minSog);
+        const lossPct = entrySog > 0 ? Math.round((lossKt / entrySog) * 100) : 0;
+
+        // 回復時間（最低速度時点から進入速度の90%に戻るまでの秒数、最大25秒）
+        const targetSog = entrySog * 0.9;
+        let recoverySec = null;
+        for (let k = i; k < pts.length; k++) {
+          if (pts[k].t < minTime) continue;
+          const elapsedSec = (pts[k].t - minTime) / 1000;
+          if (elapsedSec > 25) break;
+          if (pts[k].sog >= targetSog) {
+            recoverySec = Number(elapsedSec.toFixed(1));
+            break;
+          }
+        }
+
+        maneuvers.push({
+          id: `${boat.id}-m-${maneuvers.length}`,
+          boatId: boat.id,
+          boatName: boat.name,
+          boatColor: boat.color,
+          type,
+          t: pCenter.t,
+          lat: pCenter.lat,
+          lon: pCenter.lon,
+          turnAngle: Math.round(turnDeg),
+          entrySog: Number(entrySog.toFixed(2)),
+          minSog: Number(minSog.toFixed(2)),
+          lossKt: Number(lossKt.toFixed(2)),
+          lossPct,
+          recoverySec
+        });
+        lastDetectedTime = pCenter.t;
+      }
+
+      return maneuvers;
+    }
+
+    function findPointNearOffset(pts, idx, offsetMs) {
+      const target = pts[idx].t + offsetMs;
+      let best = null;
+      let bestDiff = Infinity;
+      const step = offsetMs < 0 ? -1 : 1;
+      for (let k = idx; k >= 0 && k < pts.length; k += step) {
+        const diff = Math.abs(pts[k].t - target);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = pts[k];
+        } else {
+          break;
+        }
+      }
+      return best;
+    }
+
+    function recomputeAllManeuvers() {
+      gpxState.boats.forEach(b => {
+        b.maneuvers = detectBoatManeuvers(b, gpxState.twd);
+      });
+    }
+
+    // 複数艇の現在時刻における補間位置・速度・方位を算出
+    function getBoatStateAtTime(boat, t) {
+      const pts = boat.points;
+      if (!pts || pts.length === 0) return null;
+      if (t <= pts[0].t) return { ...pts[0], active: t >= pts[0].t - 2000 };
+      if (t >= pts[pts.length - 1].t) return { ...pts[pts.length - 1], active: t <= pts[pts.length - 1].t + 2000 };
+
+      // 二分探索
+      let lo = 0, hi = pts.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (pts[mid].t <= t) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      const p0 = pts[Math.max(0, hi)];
+      const p1 = pts[Math.min(pts.length - 1, hi + 1)];
+      const span = p1.t - p0.t;
+      const ratio = span > 0 ? (t - p0.t) / span : 0;
+
+      const cogDiff = angleDiffSigned(p0.cog, p1.cog);
+      return {
+        t,
+        lat: p0.lat + (p1.lat - p0.lat) * ratio,
+        lon: p0.lon + (p1.lon - p0.lon) * ratio,
+        sog: Number((p0.sog + (p1.sog - p0.sog) * ratio).toFixed(2)),
+        cog: Math.round((p0.cog + cogDiff * ratio + 360) % 360),
+        active: true
+      };
+    }
+
+    function syncGpxTimeBounds() {
+      if (gpxState.boats.length === 0) {
+        gpxState.minTime = 0;
+        gpxState.maxTime = 0;
+        gpxState.currentTime = 0;
+        return;
+      }
+      let minT = Infinity;
+      let maxT = -Infinity;
+      gpxState.boats.forEach(b => {
+        if (b.points.length > 0) {
+          minT = Math.min(minT, b.points[0].t);
+          maxT = Math.max(maxT, b.points[b.points.length - 1].t);
+        }
+      });
+      gpxState.minTime = minT;
+      gpxState.maxTime = maxT;
+      if (gpxState.currentTime < minT || gpxState.currentTime > maxT) {
+        gpxState.currentTime = minT;
+      }
+    }
+
+    // 風向（TWD）自動推定（上り2方向の平均から推定）
+    function autoEstimateTwd() {
+      if (gpxState.boats.length === 0) return;
+      const bins = new Array(36).fill(0);
+      gpxState.boats.forEach(b => {
+        b.points.forEach(p => {
+          if (p.sog >= 2.2) {
+            const idx = Math.floor(((p.cog % 360) / 10)) % 36;
+            bins[idx]++;
+          }
+        });
+      });
+
+      // 最大ピークと、そこから70〜120度離れた第2ピークを探す
+      let peak1 = 0;
+      for (let i = 1; i < 36; i++) if (bins[i] > bins[peak1]) peak1 = i;
+      let peak2 = -1;
+      let bestScore = -1;
+      for (let i = 0; i < 36; i++) {
+        const diff = Math.abs(angleDiffSigned(peak1 * 10, i * 10));
+        if (diff >= 70 && diff <= 120 && bins[i] > bestScore) {
+          bestScore = bins[i];
+          peak2 = i;
+        }
+      }
+      if (peak2 !== -1) {
+        const a1 = peak1 * 10 + 5;
+        const a2 = peak2 * 10 + 5;
+        const diff = angleDiffSigned(a1, a2);
+        gpxState.twd = Math.round((a1 + diff / 2 + 360) % 360);
+      } else {
+        gpxState.twd = (peak1 * 10 + 45) % 360;
+      }
+      recomputeAllManeuvers();
+      refreshGpxUiAndMap();
+      showToast(`風向を ${gpxState.twd}° に自動推定しました`, 'success');
+    }
+
+    // 江の島沖 2艇デモデータ生成（すぐ試せるサンプル）
+    function loadDemoGpxRace() {
+      stopGpxPlayback();
+      const baseLat = 35.2915;
+      const baseLon = 139.4860;
+      const startMs = new Date('2026-11-16T13:00:00+09:00').getTime();
+      const twd = 205; // 南南西
+      gpxState.twd = twd;
+      gpxState.marks = {
+        windward: { lat: 35.2848, lon: 139.4820 },
+        leeward: { lat: 35.2930, lon: 139.4868 }
+      };
+
+      const buildBoat = (name, color, seedOffset, tackLossFactor) => {
+        const pts = [];
+        let lat = baseLat + (seedOffset * 0.00018);
+        let lon = baseLon + (seedOffset * 0.00022);
+        // 10分間（300ポイント・2秒刻み）：上り3タック → 回航 → 下り1ジャイブ
+        for (let i = 0; i <= 260; i++) {
+          const sec = i * 2;
+          let cog, sog;
+          if (sec < 90) {
+            cog = (twd - 44 + 360) % 360; // スタボ上り
+            sog = 4.9 + Math.sin(sec / 12 + seedOffset) * 0.35;
+          } else if (sec < 104) {
+            const r = (sec - 90) / 14;
+            cog = (twd - 44 + 88 * r + 360) % 360; // タック1
+            sog = 4.9 - Math.sin(r * Math.PI) * (2.1 * tackLossFactor);
+          } else if (sec < 210) {
+            cog = (twd + 44) % 360; // ポート上り
+            sog = 5.0 + Math.cos(sec / 15 + seedOffset) * 0.35;
+          } else if (sec < 224) {
+            const r = (sec - 210) / 14;
+            cog = (twd + 44 - 88 * r + 360) % 360; // タック2
+            sog = 5.0 - Math.sin(r * Math.PI) * (1.8 * tackLossFactor);
+          } else if (sec < 310) {
+            cog = (twd - 42 + 360) % 360; // 上マークアプローチ
+            sog = 5.1 + Math.sin(sec / 10) * 0.25;
+          } else if (sec < 330) {
+            const r = (sec - 310) / 20;
+            cog = (twd - 42 - 140 * r + 360) % 360; // 上マーク回航
+            sog = 5.2 + r * 0.8;
+          } else if (sec < 420) {
+            cog = (twd + 162) % 360; // 下り1
+            sog = 6.2 + Math.sin(sec / 9 + seedOffset) * 0.55;
+          } else if (sec < 432) {
+            const r = (sec - 420) / 12;
+            cog = (twd + 162 + 38 * r) % 360; // ジャイブ
+            sog = 6.1 - Math.sin(r * Math.PI) * (1.1 * tackLossFactor);
+          } else {
+            cog = (twd + 200) % 360; // 下り2
+            sog = 6.4 + Math.cos(sec / 8) * 0.5;
+          }
+
+          if (i > 0) {
+            const distM = (sog / 1.943844) * 2;
+            const dLat = (distM * Math.cos(toRad(cog))) / 111320;
+            const dLon = (distM * Math.sin(toRad(cog))) / (111320 * Math.cos(toRad(lat)));
+            lat += dLat;
+            lon += dLon;
+          }
+          pts.push({ t: startMs + sec * 1000, lat, lon });
+        }
+
+        return computeBoatKinematics({
+          id: `demo-${name.replace(/\s+/g, '')}`,
+          name,
+          color,
+          visible: true,
+          points: pts
+        });
+      };
+
+      gpxState.boats = [
+        buildBoat('SHIRO #31829', BOAT_PALETTE[0], 0, 0.85),
+        buildBoat('PARTNER #31502', BOAT_PALETTE[1], 1.1, 1.25)
+      ];
+      syncGpxTimeBounds();
+      gpxState.currentTime = gpxState.minTime;
+      refreshGpxUiAndMap(true);
+      showToast('江の島沖 2艇デモレースを読み込みました', 'success');
+    }
+
+    async function handleGpxFilesSelect(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      if (files.length === 0) return;
+
+      let added = 0;
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const boat = parseGpxXml(text, file.name);
+          gpxState.boats.push(boat);
+          added++;
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      if (added > 0) {
+        syncGpxTimeBounds();
+        recomputeAllManeuvers();
+        refreshGpxUiAndMap(true);
+        showToast(`${added}艇のGPXデータを時刻同期しました`, 'success');
+      }
+      inputEl.value = '';
+    }
+
+    function clearAllGpxBoats() {
+      stopGpxPlayback();
+      gpxState.boats = [];
+      gpxState.marks = { windward: null, leeward: null };
+      syncGpxTimeBounds();
+      refreshGpxUiAndMap(false);
+    }
+
+    function removeGpxBoat(boatId) {
+      gpxState.boats = gpxState.boats.filter(b => b.id !== boatId);
+      syncGpxTimeBounds();
+      refreshGpxUiAndMap(false);
+    }
+
+    function toggleGpxBoatVisibility(boatId) {
+      const b = gpxState.boats.find(item => item.id === boatId);
+      if (!b) return;
+      b.visible = !b.visible;
+      refreshGpxUiAndMap(false);
+    }
+
+    function renameGpxBoat(boatId, newName) {
+      const b = gpxState.boats.find(item => item.id === boatId);
+      if (!b || !newName.trim()) return;
+      b.name = newName.trim();
+      b.maneuvers.forEach(m => { m.boatName = b.name; });
+      renderGpxManeuverPanel();
+    }
+
+    function setGpxTwd(val) {
+      const n = ((parseInt(val, 10) || 0) % 360 + 360) % 360;
+      gpxState.twd = n;
+      recomputeAllManeuvers();
+      refreshGpxUiAndMap(false);
+    }
+
+    function setGpxColorMode(mode) {
+      gpxState.colorMode = mode;
+      drawGpxTracksAndMarks();
+      updateGpxToolbarHighlight();
+    }
+
+    function setGpxTailSeconds(sec) {
+      gpxState.tailSeconds = Number(sec) || 0;
+      drawGpxTracksAndMarks();
+    }
+
+    function setGpxMapStyle(style) {
+      gpxState.mapStyle = style;
+      updateGpxTileLayer();
+      updateGpxToolbarHighlight();
+    }
+
+    function toggleGpxMarkPlacement(mode) {
+      gpxState.markMode = gpxState.markMode === mode ? null : mode;
+      updateGpxToolbarHighlight();
+      if (gpxState.markMode) {
+        showToast(mode === 'windward' ? 'マップ上をクリックして「上マーク」を配置' : 'マップ上をクリックして「下マーク」を配置', 'info');
+      }
+    }
+
+    function clearGpxMarks() {
+      gpxState.marks = { windward: null, leeward: null };
+      gpxState.markMode = null;
+      drawGpxTracksAndMarks();
+      updateGpxToolbarHighlight();
+    }
+
+    function setGpxPlaybackSpeed(mult) {
+      gpxState.speedMultiplier = Number(mult) || 10;
+      updateGpxToolbarHighlight();
+    }
+
+    function toggleGpxPlayback() {
+      if (gpxState.boats.length === 0) {
+        showToast('先にGPXファイルを読み込むか、デモレースを押してください', 'info');
+        return;
+      }
+      if (gpxState.isPlaying) {
+        stopGpxPlayback();
+      } else {
+        if (gpxState.currentTime >= gpxState.maxTime) {
+          gpxState.currentTime = gpxState.minTime;
+        }
+        gpxState.isPlaying = true;
+        gpxState.lastFrameTs = null;
+        updateGpxPlayButton();
+        gpxState.rafId = requestAnimationFrame(gpxTick);
+      }
+    }
+
+    function stopGpxPlayback() {
+      gpxState.isPlaying = false;
+      if (gpxState.rafId) {
+        cancelAnimationFrame(gpxState.rafId);
+        gpxState.rafId = null;
+      }
+      updateGpxPlayButton();
+    }
+
+    function gpxTick(now) {
+      if (!gpxState.isPlaying) return;
+      if (gpxState.lastFrameTs === null) gpxState.lastFrameTs = now;
+      const dtMs = Math.min(100, now - gpxState.lastFrameTs);
+      gpxState.lastFrameTs = now;
+
+      gpxState.currentTime += dtMs * gpxState.speedMultiplier;
+      if (gpxState.currentTime >= gpxState.maxTime) {
+        gpxState.currentTime = gpxState.maxTime;
+        stopGpxPlayback();
+      }
+
+      updateGpxFrameVisuals();
+      if (gpxState.isPlaying) {
+        gpxState.rafId = requestAnimationFrame(gpxTick);
+      }
+    }
+
+    function scrubGpxTimeline(ratioVal) {
+      if (gpxState.maxTime <= gpxState.minTime) return;
+      const ratio = Math.max(0, Math.min(1, parseFloat(ratioVal) / 1000));
+      gpxState.currentTime = gpxState.minTime + (gpxState.maxTime - gpxState.minTime) * ratio;
+      updateGpxFrameVisuals();
+    }
+
+    function jumpToGpxManeuver(timeMs, lat, lon) {
+      gpxState.currentTime = Math.max(gpxState.minTime, timeMs - 5000);
+      updateGpxFrameVisuals();
+      if (gpxState.map && lat && lon) {
+        gpxState.map.setView([lat, lon], Math.max(gpxState.map.getZoom(), 16), { animate: true });
+      }
+      showToast(`タック／ジャイブ 5秒前 (${formatClockJst(gpxState.currentTime)}) へ移動`, 'info');
+    }
+
+    // クラウド保存＆読み込み（Googleドライブ＋スプレッドシート）
+    async function saveCurrentGpxSessionToCloud() {
+      if (!isAdmin() || !isSheetEnabled()) {
+        showToast('管理者ログインとGAS連携が必要です', 'error');
+        return;
+      }
+      if (gpxState.boats.length === 0) {
+        showToast('保存するGPXデータがありません', 'info');
+        return;
+      }
+      const titleInput = document.getElementById('gpxSessionTitleInput');
+      const dateStr = new Date(gpxState.minTime || Date.now()).toISOString().slice(0, 10);
+      const title = (titleInput && titleInput.value.trim()) || `${dateStr} 練習ログ (${gpxState.boats.length}艇)`;
+
+      // 軽量化のため各艇最大1500ポイントに間引いて保存
+      const compactBoats = gpxState.boats.map(b => {
+        const step = Math.max(1, Math.ceil(b.points.length / 1500));
+        const sampled = b.points.filter((_, idx) => idx % step === 0 || idx === b.points.length - 1);
+        return {
+          id: b.id,
+          name: b.name,
+          color: b.color,
+          visible: b.visible,
+          points: sampled.map(p => ({ t: p.t, lat: Number(p.lat.toFixed(6)), lon: Number(p.lon.toFixed(6)) }))
+        };
+      });
+
+      const result = await pushToSheet({
+        action: 'saveGpxSession',
+        date: dateStr,
+        title,
+        sessionData: {
+          twd: gpxState.twd,
+          marks: gpxState.marks,
+          boats: compactBoats
+        }
+      }, 'SAVING GPX SESSION TO GOOGLE DRIVE...', true);
+
+      if (result && result.sessionMeta) {
+        state.gpxSessions.unshift(result.sessionMeta);
+        persistData();
+        renderGpxSavedSessionsList();
+        showToast('GPXセッションをチーム共有保存しました', 'success');
+      }
+    }
+
+    async function loadCloudGpxSession(fileId) {
+      if (!fileId || !isSheetEnabled()) return;
+      stopGpxPlayback();
+      const result = await pushToSheet({
+        action: 'getGpxSession',
+        fileId
+      }, 'LOADING GPX SESSION FROM DRIVE...', true);
+
+      if (result && result.sessionData && Array.isArray(result.sessionData.boats)) {
+        gpxState.twd = Number(result.sessionData.twd || 210);
+        gpxState.marks = result.sessionData.marks || { windward: null, leeward: null };
+        gpxState.boats = result.sessionData.boats.map((b, idx) => computeBoatKinematics({
+          id: b.id || `boat-${idx}`,
+          name: b.name || `Boat ${idx + 1}`,
+          color: b.color || BOAT_PALETTE[idx % BOAT_PALETTE.length],
+          visible: b.visible !== false,
+          points: b.points || []
+        }));
+        syncGpxTimeBounds();
+        gpxState.currentTime = gpxState.minTime;
+        refreshGpxUiAndMap(true);
+        showToast(`共有GPXセッション（${gpxState.boats.length}艇）を読み込みました`, 'success');
+      }
+    }
+
+    function openDeleteGpxSessionModal(sessionId, title) {
+      if (!isAdmin()) return;
+      showConfirmModal(
+        'GPXセッションを削除しますか？',
+        `「${title}」をスプレッドシートとGoogleドライブから削除します。`,
+        async () => {
+          state.gpxSessions = state.gpxSessions.filter(s => s.id !== sessionId);
+          persistData();
+          renderGpxSavedSessionsList();
+          if (isSheetEnabled()) {
+            const ok = await pushToSheet({ action: 'deleteGpxSession', id: sessionId }, 'DELETING GPX SESSION...');
+            if (ok) showToast('GPX SESSION DELETED', 'info');
+          }
+        }
+      );
+    }
+
+    // Leafletマップ初期化＆描画
+    function destroyGpxMap() {
+      stopGpxPlayback();
+      if (gpxState.map) {
+        gpxState.map.remove();
+        gpxState.map = null;
+      }
+      gpxState.tileLayer = null;
+      gpxState.trackLayerGroup = null;
+      gpxState.boatLayerGroup = null;
+      gpxState.markLayerGroup = null;
+      gpxState.maneuverLayerGroup = null;
+      gpxState.boatMarkers = {};
+    }
+
+    function updateGpxTileLayer() {
+      if (!gpxState.map || typeof L === 'undefined') return;
+      if (gpxState.tileLayer) {
+        gpxState.map.removeLayer(gpxState.tileLayer);
+      }
+      if (gpxState.mapStyle === 'satellite') {
+        gpxState.tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        }).addTo(gpxState.map);
+      } else {
+        gpxState.tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(gpxState.map);
+      }
+    }
+
+    function initGpxView() {
+      const mapEl = document.getElementById('gpxMapContainer');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      destroyGpxMap();
+      gpxState.map = L.map('gpxMapContainer', { zoomControl: true }).setView([35.291, 139.486], 15);
+      updateGpxTileLayer();
+
+      gpxState.trackLayerGroup = L.layerGroup().addTo(gpxState.map);
+      gpxState.markLayerGroup = L.layerGroup().addTo(gpxState.map);
+      gpxState.maneuverLayerGroup = L.layerGroup().addTo(gpxState.map);
+      gpxState.boatLayerGroup = L.layerGroup().addTo(gpxState.map);
+
+      gpxState.map.on('click', (e) => {
+        if (!gpxState.markMode) return;
+        gpxState.marks[gpxState.markMode] = { lat: e.latlng.lat, lon: e.latlng.lng };
+        const placed = gpxState.markMode;
+        gpxState.markMode = null;
+        drawGpxTracksAndMarks();
+        updateGpxToolbarHighlight();
+        showToast(placed === 'windward' ? '上マークを配置しました' : '下マークを配置しました', 'success');
+      });
+
+      refreshGpxUiAndMap(gpxState.boats.length > 0);
+    }
+
+    function buildBoatIcon(color, cog, name) {
+      return L.divIcon({
+        className: 'gpx-boat-icon',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        html: `
+          <div style="position:relative; width:32px; height:32px; display:flex; align-items:center; justify-content:center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" style="transform: rotate(${cog}deg); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));">
+              <path d="M12 2 C15.5 7.5 16.5 14 15.5 21 L8.5 21 C7.5 14 8.5 7.5 12 2 Z" fill="${color}" stroke="#ffffff" stroke-width="1.8"/>
+              <line x1="12" y1="5" x2="12" y2="19" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.7"/>
+            </svg>
+            <span style="position:absolute; top:-15px; left:50%; transform:translateX(-50%); background:#080C12; color:#fff; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; padding:1px 5px; white-space:nowrap; border:1px solid ${color};">
+              ${escapeHtml(name)}
+            </span>
+          </div>
+        `
+      });
+    }
+
+    function drawGpxTracksAndMarks() {
+      if (!gpxState.map || !gpxState.trackLayerGroup) return;
+      gpxState.trackLayerGroup.clearLayers();
+      gpxState.markLayerGroup.clearLayers();
+      gpxState.maneuverLayerGroup.clearLayers();
+
+      // 1. 航跡描画
+      gpxState.boats.forEach(boat => {
+        if (!boat.visible || boat.points.length < 2) return;
+        const pts = gpxState.tailSeconds > 0
+          ? boat.points.filter(p => p.t <= gpxState.currentTime && p.t >= gpxState.currentTime - gpxState.tailSeconds * 1000)
+          : boat.points;
+
+        if (pts.length < 2) return;
+
+        if (gpxState.colorMode === 'speed') {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p0 = pts[i], p1 = pts[i + 1];
+            L.polyline([[p0.lat, p0.lon], [p1.lat, p1.lon]], {
+              color: speedToHeatColor((p0.sog + p1.sog) / 2),
+              weight: 3.5,
+              opacity: 0.9
+            }).addTo(gpxState.trackLayerGroup);
+          }
+        } else {
+          L.polyline(pts.map(p => [p.lat, p.lon]), {
+            color: boat.color,
+            weight: 3,
+            opacity: 0.85
+          }).addTo(gpxState.trackLayerGroup);
+        }
+
+        // タック／ジャイブピン
+        boat.maneuvers.forEach(m => {
+          const pin = L.circleMarker([m.lat, m.lon], {
+            radius: 4.5,
+            color: '#ffffff',
+            weight: 1.5,
+            fillColor: m.type === 'TACK' ? boat.color : '#F59E0B',
+            fillOpacity: 0.95
+          });
+          pin.bindTooltip(
+            `<div style="font-family:'JetBrains Mono',monospace;font-size:10px;"><strong>${escapeHtml(m.boatName)}</strong> ${m.type}<br>失速: -${m.lossKt}kt (${m.lossPct}%) / 角度: ${m.turnAngle}°</div>`,
+            { direction: 'top' }
+          );
+          pin.on('click', () => jumpToGpxManeuver(m.t, m.lat, m.lon));
+          pin.addTo(gpxState.maneuverLayerGroup);
+        });
+      });
+
+      // 2. マーク＆レイライン描画
+      const drawMark = (pos, label, bgColor) => {
+        const icon = L.divIcon({
+          className: 'gpx-mark-icon',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          html: `<div style="width:18px;height:18px;border-radius:999px;background:${bgColor};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;">${label}</div>`
+        });
+        L.marker([pos.lat, pos.lon], { icon }).addTo(gpxState.markLayerGroup);
+      };
+
+      if (gpxState.marks.windward) {
+        const wm = gpxState.marks.windward;
+        drawMark(wm, 'W', '#F97316');
+        // 上マークから45度のレイライン（風下方向へ約600m）を描画
+        const downwind = (gpxState.twd + 180) % 360;
+        [downwind - 45, downwind + 45].forEach(ang => {
+          const distM = 650;
+          const endLat = wm.lat + (distM * Math.cos(toRad(ang))) / 111320;
+          const endLon = wm.lon + (distM * Math.sin(toRad(ang))) / (111320 * Math.cos(toRad(wm.lat)));
+          L.polyline([[wm.lat, wm.lon], [endLat, endLon]], {
+            color: '#F97316',
+            weight: 1.5,
+            dashArray: '6, 6',
+            opacity: 0.75
+          }).addTo(gpxState.markLayerGroup);
+        });
+      }
+
+      if (gpxState.marks.leeward) {
+        drawMark(gpxState.marks.leeward, 'L', '#0EA5E9');
+      }
+
+      if (gpxState.marks.windward && gpxState.marks.leeward) {
+        L.polyline(
+          [[gpxState.marks.windward.lat, gpxState.marks.windward.lon], [gpxState.marks.leeward.lat, gpxState.marks.leeward.lon]],
+          { color: '#080C12', weight: 1.5, dashArray: '4, 8', opacity: 0.5 }
+        ).addTo(gpxState.markLayerGroup);
+      }
+    }
+
+    function updateGpxFrameVisuals() {
+      // タイムラインスライダー＆時刻表示
+      const slider = document.getElementById('gpxTimelineSlider');
+      const clockEl = document.getElementById('gpxClockDisplay');
+      if (clockEl) clockEl.textContent = formatClockJst(gpxState.currentTime);
+      if (slider && gpxState.maxTime > gpxState.minTime) {
+        const ratio = (gpxState.currentTime - gpxState.minTime) / (gpxState.maxTime - gpxState.minTime);
+        slider.value = Math.round(ratio * 1000);
+      }
+
+      // テール制限モード時は航跡も更新
+      if (gpxState.tailSeconds > 0) {
+        drawGpxTracksAndMarks();
+      }
+
+      // 船マーカー位置＆テレメトリ更新
+      const statesNow = [];
+      if (gpxState.map && gpxState.boatLayerGroup) {
+        gpxState.boatLayerGroup.clearLayers();
+      }
+
+      gpxState.boats.forEach(boat => {
+        const st = getBoatStateAtTime(boat, gpxState.currentTime);
+        statesNow.push({ boat, st });
+        if (st && boat.visible && gpxState.map && gpxState.boatLayerGroup) {
+          L.marker([st.lat, st.lon], {
+            icon: buildBoatIcon(boat.color, st.cog, boat.name),
+            zIndexOffset: 500
+          }).addTo(gpxState.boatLayerGroup);
+        }
+      });
+
+      renderGpxTelemetryCards(statesNow);
+      drawGpxSpeedChart();
+    }
+
+    function renderGpxTelemetryCards(statesNow) {
+      const wrap = document.getElementById('gpxTelemetryWrap');
+      if (!wrap) return;
+      if (gpxState.boats.length === 0) {
+        wrap.innerHTML = `
+          <div class="border border-dashed border-slate-300 bg-canvas p-8 text-center space-y-2">
+            <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO GPX TRACKS LOADED</p>
+            <p class="text-xs text-slate-600">上の「+ ADD GPX FILES」から複数艇のGPXファイルを選ぶか、「DEMO RACE」を押して試してみてください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const refBoat = statesNow[0] && statesNow[0].st ? statesNow[0] : null;
+
+      wrap.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${statesNow.map(({ boat, st }, idx) => {
+            const twaSigned = st ? calcTwaSigned(st.cog, gpxState.twd) : 0;
+            const twaAbs = Math.round(Math.abs(twaSigned));
+            const tackSide = twaSigned >= 0 ? 'STBD' : 'PORT';
+            const tackBadgeCls = twaSigned >= 0 ? 'bg-emerald-600 text-white' : 'bg-signal text-white';
+            const vmgKt = st ? Number((st.sog * Math.cos(toRad(twaAbs))).toFixed(2)) : 0;
+            const legLabel = twaAbs <= 75 ? 'UPWIND' : (twaAbs >= 120 ? 'DOWNWIND' : 'REACH');
+            const sogMs = st ? (st.sog / 1.943844).toFixed(1) : '0.0';
+            const sepM = (idx > 0 && refBoat && st)
+              ? Math.round(haversineMeters(refBoat.st.lat, refBoat.st.lon, st.lat, st.lon))
+              : null;
+
+            return `
+              <div class="bg-white border border-slate-200 border-t-4 p-4 space-y-3" style="border-top-color: ${boat.color};">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="w-3 h-3 shrink-0" style="background:${boat.color};"></span>
+                    <input
+                      type="text"
+                      value="${escapeHtml(boat.name)}"
+                      onchange="renameGpxBoat('${escapeHtml(boat.id)}', this.value)"
+                      class="font-display text-lg font-bold tracking-[0.06em] text-obsidian bg-transparent border-b border-transparent hover:border-slate-300 focus:border-obsidian focus:outline-none w-full min-w-0"
+                    />
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
+                    <button type="button" onclick="toggleGpxBoatVisibility('${escapeHtml(boat.id)}')" class="px-1.5 py-0.5 border border-slate-300 ${boat.visible ? 'bg-obsidian text-white' : 'text-slate-400'}">
+                      ${boat.visible ? 'ON' : 'OFF'}
+                    </button>
+                    <button type="button" onclick="removeGpxBoat('${escapeHtml(boat.id)}')" class="px-1.5 py-0.5 text-slate-400 hover:text-signal">×</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 text-center">
+                  <div class="bg-canvas p-2">
+                    <p class="font-mono text-[9px] text-slate-400 uppercase">SOG</p>
+                    <p class="font-mono text-base font-bold text-obsidian">${st ? st.sog.toFixed(1) : '-'}<span class="text-[9px] font-normal ml-0.5">kt</span></p>
+                    <p class="font-mono text-[9px] text-slate-400">${sogMs} m/s</p>
+                  </div>
+                  <div class="bg-canvas p-2">
+                    <p class="font-mono text-[9px] text-slate-400 uppercase">COG</p>
+                    <p class="font-mono text-base font-bold text-obsidian">${st ? st.cog : '-'}°</p>
+                    <p class="font-mono text-[9px] text-slate-500">${legLabel}</p>
+                  </div>
+                  <div class="bg-canvas p-2">
+                    <p class="font-mono text-[9px] text-slate-400 uppercase">TWA</p>
+                    <p class="font-mono text-base font-bold text-obsidian">${twaAbs}°</p>
+                    <span class="inline-block font-mono text-[8px] px-1 py-0.5 ${tackBadgeCls}">${tackSide}</span>
+                  </div>
+                  <div class="bg-canvas p-2">
+                    <p class="font-mono text-[9px] text-slate-400 uppercase">VMG</p>
+                    <p class="font-mono text-base font-bold ${vmgKt >= 0 ? 'text-nsblue' : 'text-slate-600'}">${vmgKt.toFixed(1)}<span class="text-[9px] font-normal ml-0.5">kt</span></p>
+                    <p class="font-mono text-[9px] text-slate-400">${sepM !== null ? `差 ${sepM}m` : 'REF'}</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderGpxManeuverPanel() {
+      const wrap = document.getElementById('gpxManeuverWrap');
+      if (!wrap) return;
+
+      const allManeuvers = gpxState.boats
+        .flatMap(b => b.maneuvers || [])
+        .sort((a, b) => a.t - b.t);
+
+      const filtered = gpxState.selectedManeuverBoat === 'all'
+        ? allManeuvers
+        : allManeuvers.filter(m => m.boatId === gpxState.selectedManeuverBoat);
+
+      // 艇別サマリー（平均失速率・平均回復時間・平均タック角）
+      const summaryHtml = gpxState.boats.length > 0 ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+          ${gpxState.boats.map(b => {
+            const tacks = (b.maneuvers || []).filter(m => m.type === 'TACK');
+            const avgLoss = tacks.length > 0 ? Math.round(tacks.reduce((s, m) => s + m.lossPct, 0) / tacks.length) : 0;
+            const validRec = tacks.filter(m => m.recoverySec !== null);
+            const avgRec = validRec.length > 0 ? (validRec.reduce((s, m) => s + m.recoverySec, 0) / validRec.length).toFixed(1) : '-';
+            const avgAng = tacks.length > 0 ? Math.round(tacks.reduce((s, m) => s + m.turnAngle, 0) / tacks.length) : '-';
+            return `
+              <div class="bg-canvas border border-slate-200 p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-xs text-obsidian flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 inline-block" style="background:${b.color};"></span>
+                    ${escapeHtml(b.name)}
+                  </span>
+                  <span class="font-mono text-[10px] text-slate-500">TACK ${tacks.length}回</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+                  <div><span class="block text-[9px] text-slate-400">平均失速</span><strong class="${avgLoss >= 35 ? 'text-signal' : 'text-nsblue'}">-${avgLoss}%</strong></div>
+                  <div><span class="block text-[9px] text-slate-400">平均回復</span><strong>${avgRec}s</strong></div>
+                  <div><span class="block text-[9px] text-slate-400">平均タック角</span><strong>${avgAng}°</strong></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      wrap.innerHTML = `
+        ${summaryHtml}
+        ${filtered.length > 0 ? `
+          <div class="overflow-x-auto border border-slate-200">
+            <table class="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr class="bg-obsidian text-white text-[10px] tracking-[0.14em] uppercase">
+                  <th class="px-3.5 py-2.5">TIME</th>
+                  <th class="px-3.5 py-2.5">BOAT</th>
+                  <th class="px-3.5 py-2.5">TYPE</th>
+                  <th class="px-3.5 py-2.5">進入 → 最低</th>
+                  <th class="px-3.5 py-2.5">失速幅</th>
+                  <th class="px-3.5 py-2.5">回復時間</th>
+                  <th class="px-3.5 py-2.5">旋回角</th>
+                  <th class="px-3.5 py-2.5">PLAY</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                ${filtered.map(m => `
+                  <tr class="hover:bg-canvas transition">
+                    <td class="px-3.5 py-2 font-semibold text-obsidian">${formatClockJst(m.t)}</td>
+                    <td class="px-3.5 py-2 font-sans font-semibold text-obsidian">
+                      <span class="inline-block w-2 h-2 mr-1.5" style="background:${m.boatColor};"></span>${escapeHtml(m.boatName)}
+                    </td>
+                    <td class="px-3.5 py-2">
+                      <span class="px-1.5 py-0.5 text-[10px] font-bold ${m.type === 'TACK' ? 'bg-obsidian text-white' : 'bg-amber-500 text-white'}">${m.type}</span>
+                    </td>
+                    <td class="px-3.5 py-2 text-slate-700">${m.entrySog.toFixed(1)} → <strong class="text-obsidian">${m.minSog.toFixed(1)} kt</strong></td>
+                    <td class="px-3.5 py-2 font-bold ${m.lossPct >= 35 ? 'text-signal' : 'text-nsblue'}">-${m.lossKt.toFixed(1)} kt (-${m.lossPct}%)</td>
+                    <td class="px-3.5 py-2 text-slate-700">${m.recoverySec !== null ? `${m.recoverySec} sec` : '25s+'}</td>
+                    <td class="px-3.5 py-2 text-slate-700">${m.turnAngle}°</td>
+                    <td class="px-3.5 py-2">
+                      <button
+                        type="button"
+                        onclick="jumpToGpxManeuver(${m.t}, ${m.lat}, ${m.lon})"
+                        class="px-2.5 py-1 bg-obsidian hover:bg-nsblue text-white text-[10px] tracking-[0.12em] uppercase transition"
+                      >REPLAY ▸</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="border border-dashed border-slate-300 bg-canvas p-6 text-center text-xs text-slate-500">
+            検出されたタック／ジャイブはありません（上の風向 TWD を実際の風向に合わせると正確に検出されます）。
+          </div>
+        `}
+      `;
+    }
+
+    function drawGpxSpeedChart() {
+      const canvas = document.getElementById('gpxSpeedChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 34, padR = 12, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // グリッド線（0, 3, 6, 9 kt）
+      const maxKt = 9;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      [0, 3, 6, 9].forEach(kt => {
+        const y = padT + plotH - (kt / maxKt) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${kt}kt`, 4, y + 3);
+      });
+
+      if (gpxState.boats.length === 0 || gpxState.maxTime <= gpxState.minTime) return;
+      const span = gpxState.maxTime - gpxState.minTime;
+
+      gpxState.boats.forEach(boat => {
+        if (!boat.visible || boat.points.length < 2) return;
+        ctx.strokeStyle = boat.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        boat.points.forEach((p, idx) => {
+          const x = padL + ((p.t - gpxState.minTime) / span) * plotW;
+          const y = padT + plotH - (Math.min(maxKt, p.sog) / maxKt) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+
+      // 現在時刻のプレイヘッド線
+      const curX = padL + ((gpxState.currentTime - gpxState.minTime) / span) * plotW;
+      ctx.strokeStyle = '#080C12';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(curX, padT);
+      ctx.lineTo(curX, H - padB);
+      ctx.stroke();
+    }
+
+    function handleGpxChartClick(event) {
+      if (gpxState.maxTime <= gpxState.minTime) return;
+      const canvas = document.getElementById('gpxSpeedChartCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const padL = 34, padR = 12;
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left - padL) / (rect.width - padL - padR)));
+      gpxState.currentTime = gpxState.minTime + (gpxState.maxTime - gpxState.minTime) * ratio;
+      updateGpxFrameVisuals();
+    }
+
+    function updateGpxPlayButton() {
+      const btn = document.getElementById('gpxPlayBtn');
+      if (btn) btn.textContent = gpxState.isPlaying ? 'PAUSE ❚❚' : 'PLAY ▶';
+    }
+
+    function updateGpxToolbarHighlight() {
+      const twdSlider = document.getElementById('gpxTwdSlider');
+      const twdDisp = document.getElementById('gpxTwdValue');
+      const windArrow = document.getElementById('gpxWindArrowSvg');
+      if (twdSlider) twdSlider.value = gpxState.twd;
+      if (twdDisp) twdDisp.textContent = `${gpxState.twd}°`;
+      if (windArrow) windArrow.style.transform = `rotate(${(gpxState.twd + 180) % 360}deg)`;
+
+      ['boat', 'speed'].forEach(m => {
+        const el = document.getElementById(`gpxColorBtn-${m}`);
+        if (el) el.className = `px-2.5 py-1 font-mono text-[10px] uppercase transition ${gpxState.colorMode === m ? 'bg-obsidian text-white font-bold' : 'bg-white text-slate-600 hover:text-obsidian'}`;
+      });
+      ['standard', 'satellite'].forEach(m => {
+        const el = document.getElementById(`gpxMapStyleBtn-${m}`);
+        if (el) el.className = `px-2.5 py-1 font-mono text-[10px] uppercase transition ${gpxState.mapStyle === m ? 'bg-obsidian text-white font-bold' : 'bg-white text-slate-600 hover:text-obsidian'}`;
+      });
+      ['windward', 'leeward'].forEach(m => {
+        const el = document.getElementById(`gpxMarkBtn-${m}`);
+        if (el) el.className = `px-2.5 py-1 font-mono text-[10px] uppercase border transition ${gpxState.markMode === m ? 'bg-nsblue text-white border-nsblue font-bold' : 'bg-white text-obsidian border-slate-300 hover:border-obsidian'}`;
+      });
+      [1, 5, 10, 20, 40].forEach(sp => {
+        const el = document.getElementById(`gpxSpeedBtn-${sp}`);
+        if (el) el.className = `px-2 py-1 font-mono text-[10px] transition ${gpxState.speedMultiplier === sp ? 'bg-nsblue text-white font-bold' : 'bg-white/10 text-white/70 hover:text-white'}`;
+      });
+    }
+
+    function renderGpxSavedSessionsList() {
+      const wrap = document.getElementById('gpxCloudSessionsWrap');
+      if (!wrap) return;
+      const sessions = [...(state.gpxSessions || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (sessions.length === 0) {
+        wrap.innerHTML = '<p class="text-xs text-slate-500">まだ共有保存されたGPXセッションはありません。</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="flex flex-wrap gap-2">
+          ${sessions.map(s => `
+            <div class="inline-flex items-center border border-slate-300 bg-white">
+              <button
+                type="button"
+                onclick="loadCloudGpxSession('${escapeHtml(s.fileId)}')"
+                class="px-3 py-1.5 text-left hover:bg-canvas transition"
+              >
+                <span class="font-mono text-[10px] text-nsblue font-bold">${formatDateTech(s.date)}</span>
+                <span class="text-xs font-semibold text-obsidian ml-1.5">${escapeHtml(s.title)}</span>
+                <span class="font-mono text-[10px] text-slate-400 ml-1">(${s.boatCount}艇)</span>
+              </button>
+              ${isAdmin() ? `
+                <button
+                  type="button"
+                  onclick="openDeleteGpxSessionModal('${escapeHtml(s.id)}', '${escapeHtml(s.title)}')"
+                  class="px-2 py-1.5 border-l border-slate-200 font-mono text-[10px] text-slate-400 hover:text-signal"
+                  title="削除"
+                >×</button>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function refreshGpxUiAndMap(fitBounds = false) {
+      drawGpxTracksAndMarks();
+      updateGpxFrameVisuals();
+      renderGpxManeuverPanel();
+      updateGpxToolbarHighlight();
+      renderGpxSavedSessionsList();
+
+      if (fitBounds && gpxState.map && gpxState.boats.length > 0) {
+        const allCoords = gpxState.boats.flatMap(b => b.points.map(p => [p.lat, p.lon]));
+        if (allCoords.length > 0) {
+          gpxState.map.fitBounds(L.latLngBounds(allCoords), { padding: [36, 36] });
+        }
+      }
+    }
+
+    function renderGpsView() {
+      const admin = isAdmin();
+      return `
+        ${renderPageBanner('gps', 'MULTI-BOAT TELEMETRY & REPLAY', 'GPS // 複数艇GPX合成＆航跡リプレイ', '各自のスマホで記録したGPXファイルを自動時刻同期。艇速・角度・VMG・タック失速をマップ上で可視化。')}
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+
+          <!-- 01: ファイル読み込み＆共有セッションバー -->
+          <div class="bg-canvas border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.14em] uppercase font-bold cursor-pointer transition">
+                  <span>+ ADD GPX FILES (複数選択OK)</span>
+                  <input type="file" accept=".gpx,application/gpx+xml,text/xml" multiple class="hidden" onchange="handleGpxFilesSelect(this)" />
+                </label>
+                <button
+                  type="button"
+                  onclick="loadDemoGpxRace()"
+                  class="px-4 py-2.5 border border-obsidian bg-white text-obsidian hover:bg-obsidian hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase font-bold transition"
+                >
+                  LOAD DEMO (江の島2艇)
+                </button>
+                <button
+                  type="button"
+                  onclick="clearAllGpxBoats()"
+                  class="px-3 py-2.5 border border-slate-300 bg-white text-slate-500 hover:border-signal hover:text-signal font-mono text-[11px] tracking-[0.12em] uppercase transition"
+                >
+                  CLEAR
+                </button>
+              </div>
+
+              ${admin ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    id="gpxSessionTitleInput"
+                    type="text"
+                    placeholder="保存名（例：11/16 午後コース練）"
+                    class="px-3 py-2 border border-slate-300 bg-white text-xs focus:outline-none focus:border-obsidian rounded-none"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveCurrentGpxSessionToCloud()"
+                    class="px-4 py-2 bg-nsblue hover:bg-obsidian text-white font-mono text-[11px] tracking-[0.12em] uppercase font-bold transition"
+                  >
+                    SAVE TO CLOUD
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 共有保存済みセッション一覧 -->
+            <div class="border-t border-slate-200 pt-3 space-y-1.5">
+              <p class="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-500 font-semibold">SHARED CLOUD SESSIONS</p>
+              <div id="gpxCloudSessionsWrap"></div>
+            </div>
+          </div>
+
+          <!-- 02: タクティカル設定バー（風向TWD・航跡カラー・マーク配置・地図切替） -->
+          <div class="bg-white border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+            <!-- 風向 TWD -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-500 font-bold">WIND (TWD)</span>
+                <svg id="gpxWindArrowSvg" class="w-5 h-5 text-nsblue transition-transform" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 4v16m0 0l-5-5m5 5l5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+                </svg>
+                <span id="gpxTwdValue" class="font-mono text-sm font-bold text-obsidian w-10">${gpxState.twd}°</span>
+              </div>
+              <input
+                id="gpxTwdSlider"
+                type="range"
+                min="0"
+                max="359"
+                value="${gpxState.twd}"
+                oninput="setGpxTwd(this.value)"
+                class="w-28 sm:w-36 accent-nsblue cursor-pointer"
+              />
+              <button
+                type="button"
+                onclick="autoEstimateTwd()"
+                class="px-2.5 py-1 bg-canvas border border-slate-300 hover:border-obsidian font-mono text-[10px] tracking-[0.12em] uppercase text-obsidian font-semibold transition"
+              >
+                AUTO TWD
+              </button>
+            </div>
+
+            <!-- 表示切替＆マーク配置 -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="inline-flex border border-slate-300">
+                <button id="gpxColorBtn-boat" type="button" onclick="setGpxColorMode('boat')">艇別カラー</button>
+                <button id="gpxColorBtn-speed" type="button" onclick="setGpxColorMode('speed')">速度ヒートマップ</button>
+              </div>
+
+              <select onchange="setGpxTailSeconds(this.value)" class="px-2 py-1 border border-slate-300 bg-white font-mono text-[10px] text-obsidian rounded-none">
+                <option value="0" ${gpxState.tailSeconds === 0 ? 'selected' : ''}>航跡: 全体</option>
+                <option value="300" ${gpxState.tailSeconds === 300 ? 'selected' : ''}>航跡: 5分</option>
+                <option value="180" ${gpxState.tailSeconds === 180 ? 'selected' : ''}>航跡: 3分</option>
+                <option value="60" ${gpxState.tailSeconds === 60 ? 'selected' : ''}>航跡: 1分</option>
+              </select>
+
+              <div class="inline-flex items-center gap-1">
+                <button id="gpxMarkBtn-windward" type="button" onclick="toggleGpxMarkPlacement('windward')">+ 上マーク</button>
+                <button id="gpxMarkBtn-leeward" type="button" onclick="toggleGpxMarkPlacement('leeward')">+ 下マーク</button>
+                <button type="button" onclick="clearGpxMarks()" class="px-2 py-1 font-mono text-[10px] text-slate-400 hover:text-signal">消去</button>
+              </div>
+
+              <div class="inline-flex border border-slate-300">
+                <button id="gpxMapStyleBtn-standard" type="button" onclick="setGpxMapStyle('standard')">地図</button>
+                <button id="gpxMapStyleBtn-satellite" type="button" onclick="setGpxMapStyle('satellite')">衛星</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03: インタラクティブ・リプレイマップ＋再生コントロール -->
+          <div class="border border-slate-300 bg-obsidian">
+            <div id="gpxMapContainer" class="w-full h-[420px] sm:h-[520px] z-10"></div>
+
+            <!-- 再生コントロールバー -->
+            <div class="px-4 py-3 bg-obsidian text-white flex flex-wrap items-center gap-3 sm:gap-4 border-t border-white/15">
+              <button
+                id="gpxPlayBtn"
+                type="button"
+                onclick="toggleGpxPlayback()"
+                class="px-5 py-2 bg-white text-obsidian hover:bg-nsblue hover:text-white font-display text-sm tracking-[0.16em] uppercase font-bold transition shrink-0"
+              >
+                PLAY ▶
+              </button>
+
+              <span id="gpxClockDisplay" class="font-mono text-sm font-bold text-nsblue w-20 shrink-0">--:--:--</span>
+
+              <input
+                id="gpxTimelineSlider"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                oninput="scrubGpxTimeline(this.value)"
+                class="flex-1 min-w-[140px] accent-nsblue cursor-pointer"
+              />
+
+              <div class="flex items-center gap-1 shrink-0">
+                ${[1, 5, 10, 20, 40].map(sp => `
+                  <button id="gpxSpeedBtn-${sp}" type="button" onclick="setGpxPlaybackSpeed(${sp})">${sp}x</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 04: 各艇リアルタイム・テレメトリ（SOG / COG / TWA / VMG / 艇間距離） -->
+          <section class="space-y-3">
+            <div class="border-b-2 border-obsidian pb-2">
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">01 // LIVE BOAT TELEMETRY</p>
+              <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">各艇ライブデータ（速度・角度・VMG）</h3>
+            </div>
+            <div id="gpxTelemetryWrap"></div>
+          </section>
+
+          <!-- 05: 同期スピードグラフ（クリックで任意時刻へシーク） -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-obsidian pb-2">
+              <div>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">02 // SYNCHRONIZED SPEED CHART</p>
+                <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">艇速推移グラフ（クリックで頭出し）</h3>
+              </div>
+              <span class="font-mono text-[10px] text-slate-400">赤: &lt;2.2kt / 橙: &lt;3.5kt / 黄: &lt;4.8kt / 緑: &lt;6.0kt / 青: 6kt+</span>
+            </div>
+            <div class="border border-slate-200 bg-white p-2">
+              <canvas id="gpxSpeedChartCanvas" onclick="handleGpxChartClick(event)" class="w-full h-36 sm:h-44 cursor-crosshair block"></canvas>
+            </div>
+          </section>
+
+          <!-- 06: タック／ジャイブ自動検出＆失速分析 -->
+          <section class="space-y-3">
+            <div class="border-b-2 border-obsidian pb-2">
+              <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-nsblue">03 // TACK &amp; GYBE STALL ANALYZER</p>
+              <h3 class="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] uppercase text-obsidian">タック・ジャイブ失速分析（クリックで5秒前再生）</h3>
+            </div>
+            <div id="gpxManeuverWrap"></div>
+          </section>
+        </div>
+      `;
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
