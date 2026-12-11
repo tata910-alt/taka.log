@@ -204,16 +204,16 @@
       </span>
     </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in">
-      <div class="lg:col-span-7 space-y-5">
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-10 py-8 sm:py-12 my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center fade-in">
+      <div class="lg:col-span-7 space-y-3.5 sm:space-y-5">
         <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-white/60">
           SAILING LOG
         </p>
-        <h1 class="font-display text-5xl sm:text-7xl font-extralight tracking-tight leading-[1.08] text-white hero-text-shadow">
-          Keep the head cool,<br>
-          keep the boat alive.
+        <h1 class="font-display text-[clamp(1.65rem,7.2vw,4.5rem)] font-extralight tracking-tight leading-[1.12] text-white hero-text-shadow">
+          <span class="whitespace-nowrap">Keep the head cool,</span><br>
+          <span class="whitespace-nowrap">keep the boat alive.</span>
         </h1>
-        <p class="text-sm text-white/75 max-w-md leading-relaxed font-light hero-text-shadow">
+        <p class="text-xs sm:text-sm text-white/75 max-w-md leading-relaxed font-light hero-text-shadow">
           映像・気象・航跡・思考を記録するプライベートアーカイブ。
         </p>
       </div>
@@ -2401,7 +2401,7 @@
       });
       return items
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-        .slice(0, 2);
+        .slice(0, 3);
     }
 
     function renderHomeView() {
@@ -2436,7 +2436,7 @@
         : '';
 
       return `
-        <section class="relative sail-grid-bg text-white overflow-hidden min-h-[76vh] sm:min-h-[84vh] flex flex-col justify-between">
+        <section class="relative sail-grid-bg text-white overflow-hidden min-h-[70vh] sm:min-h-[84vh] flex flex-col justify-between">
           <div id="heroSlideContainer" class="absolute inset-0 overflow-hidden pointer-events-none">
             ${slidesHtml}
           </div>
@@ -2445,16 +2445,16 @@
           <!-- 上部バランス用の余白 -->
           <div class="relative z-10 h-6 sm:h-10"></div>
 
-          <!-- 中央配置：極細サンセリフ体の1行メインコピー -->
-          <div class="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 my-auto text-center">
-            <h2 class="font-display text-4xl sm:text-6xl lg:text-[4.5rem] font-extralight tracking-tight leading-tight text-white hero-text-shadow">
+          <!-- 中央配置：極細サンセリフ体の1行メインコピー（スマホでも1行維持） -->
+          <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-10 my-auto py-8 sm:py-0 text-center">
+            <h2 class="font-display text-[clamp(1.5rem,6.8vw,4.5rem)] font-extralight tracking-tight leading-tight text-white hero-text-shadow whitespace-nowrap">
               Turn knowing into doing.
             </h2>
           </div>
 
-          <!-- 下端：左にスライドインジケーター、右下に密着した「最新情報」パネル -->
-          <div class="relative z-10 w-full flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-4">
-            <div class="px-6 sm:px-10 pb-2 lg:pb-6 flex items-center gap-4">
+          <!-- 下端：左にスライドインジケーター、右下に密着した「最新情報」パネル（3件表示） -->
+          <div class="relative z-10 w-full flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 lg:gap-4">
+            <div class="px-5 sm:px-10 pb-1 lg:pb-6 flex items-center gap-4">
               <span id="heroSlideCounter" class="font-mono text-[10px] tracking-[0.2em] text-white/60">
                 ${slides.length > 0 ? `${String(state.currentSlideIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}` : ''}
               </span>
@@ -2462,19 +2462,20 @@
             </div>
 
             <!-- 右下：半透明ダークパネル「最新情報」（全体のフォント・デザインに統一） -->
-            <div class="w-full lg:w-[54%] xl:w-[48%] bg-obsidian/78 backdrop-blur-md border-t lg:border-l border-white/15 px-6 sm:px-10 py-5 sm:py-6">
-              <div class="flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-7">
-                <div class="sm:w-24 shrink-0 flex items-end sm:border-r border-white/30 sm:pr-6 pb-0.5">
-                  <p class="text-xs sm:text-sm font-medium tracking-[0.14em] text-white">最新情報</p>
+            <div class="w-full lg:w-[54%] xl:w-[48%] bg-obsidian/80 backdrop-blur-md border-t lg:border-l border-white/15 px-5 sm:px-10 py-4 sm:py-6">
+              <div class="flex flex-col sm:flex-row sm:items-stretch gap-2.5 sm:gap-7">
+                <div class="sm:w-24 shrink-0 flex items-center sm:items-end justify-between sm:justify-start border-b sm:border-b-0 sm:border-r border-white/20 sm:border-white/30 pb-2 sm:pb-0.5 sm:pr-6">
+                  <p class="text-[11px] sm:text-sm font-medium tracking-[0.14em] text-white">最新情報</p>
+                  <span class="sm:hidden font-mono text-[9px] tracking-[0.16em] uppercase text-white/45">LATEST 03</span>
                 </div>
-                <div class="flex-1 space-y-2.5 min-w-0">
+                <div class="flex-1 space-y-2 sm:space-y-2.5 min-w-0">
                   ${latestUpdates.length > 0 ? latestUpdates.map(item => `
                     <button
                       type="button"
                       onclick="${item.action}"
-                      class="w-full flex items-baseline gap-5 text-left group"
+                      class="w-full flex items-baseline gap-3 sm:gap-5 text-left group"
                     >
-                      <span class="font-mono text-[11px] sm:text-xs text-white/65 shrink-0">${formatDateTech(item.date)}</span>
+                      <span class="font-mono text-[10px] sm:text-xs text-white/65 shrink-0">${formatDateTech(item.date)}</span>
                       <span class="text-xs sm:text-[13px] font-light text-white/95 group-hover:text-nsblue transition truncate">${escapeHtml(item.title)}</span>
                     </button>
                   `).join('') : `
