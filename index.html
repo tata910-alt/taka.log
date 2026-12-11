@@ -941,15 +941,15 @@
         './slide-5.jpg'
       ],
       slideIntervalMs: 6000,
-      // 各ページのトップバナー写真（空欄のままなら各ページ専用のスナイプ設計図面SVGを自動表示。写真を使いたいページだけ './banner-xxx.jpg' 等を指定）
+      // 各ページのトップバナー写真（GitHubに同名の画像を置くと自動表示／未配置なら自動でダークグリッド背景）
       pageBanners: {
-        menu: '',
-        year: '',
-        wind: '',
-        weather: '',
-        gps: '',
-        blog: '',
-        about: ''
+        menu: './banner-drills.jpg',
+        year: './banner-seasons.jpg',
+        wind: './banner-conditions.jpg',
+        weather: './banner-weather.jpg',
+        gps: './banner-gps.jpg',
+        blog: './banner-blog.jpg',
+        about: './banner-about.jpg'
       },
       // ABOUTページ「WHO WE ARE」のメイン写真（GitHubに同名の画像を置くと自動表示）
       aboutPhoto: './about-pair.jpg'
@@ -2105,225 +2105,20 @@
       return s || 'Takaki';
     }
 
-    // 各ページ専用の「スナイプ設計図面・テクニカルダイアグラム」SVGヘッダーアートワーク
-    function getBannerBlueprintSvg(bannerKey) {
-      const commonGrid = `
-        <defs>
-          <pattern id="bpGrid-${bannerKey}" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="0.7"/>
-          </pattern>
-          <linearGradient id="bpFade-${bannerKey}" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#080C12" stop-opacity="0.92"/>
-            <stop offset="42%" stop-color="#080C12" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#080C12" stop-opacity="0.08"/>
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="280" fill="url(#bpGrid-${bannerKey})"/>
-      `;
-
-      let art = '';
-      if (bannerKey === 'menu') {
-        // DRILLS: スナイプ級 側面セイルプランCAD図面（LOA 4.72m / マスト・メイン・ジブ・ハル）
-        art = `
-          <g stroke="rgba(255,255,255,0.34)" fill="none" stroke-width="1" stroke-linecap="square">
-            <!-- 水線 (WL) -->
-            <line x1="540" y1="226" x2="1140" y2="226" stroke="rgba(0,102,204,0.55)" stroke-dasharray="6 4"/>
-            <text x="546" y="220" fill="rgba(0,102,204,0.8)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">WL 0.00</text>
-            <!-- スナイプ船体 (ハードチャイン・側面) -->
-            <path d="M 650 206 L 1030 212 L 1022 232 L 700 232 Q 666 230 650 206 Z" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
-            <path d="M 664 218 L 1026 221" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 3"/>
-            <!-- センターボード & ラダー -->
-            <path d="M 818 232 L 808 268 L 844 268 L 850 232" stroke="rgba(0,102,204,0.75)" stroke-width="1.1"/>
-            <path d="M 1024 214 L 1044 214 L 1040 264 L 1022 258 Z" stroke="rgba(255,255,255,0.45)"/>
-            <!-- マスト & ブーム -->
-            <line x1="826" y1="24" x2="826" y2="210" stroke="rgba(255,255,255,0.7)" stroke-width="1.4"/>
-            <line x1="826" y1="184" x2="1018" y2="188" stroke="rgba(255,255,255,0.65)" stroke-width="1.3"/>
-            <!-- ジブセイル -->
-            <path d="M 656 206 L 826 52 L 826 190 L 656 206 Z" fill="rgba(0,102,204,0.08)" stroke="rgba(255,255,255,0.48)"/>
-            <!-- メインセイル & バテン -->
-            <path d="M 826 28 Q 935 76 1018 188 L 826 184 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.58)"/>
-            <line x1="898" y1="74" x2="854" y2="78" stroke="rgba(0,102,204,0.85)" stroke-width="1.1"/>
-            <line x1="946" y1="110" x2="884" y2="115" stroke="rgba(0,102,204,0.85)" stroke-width="1.1"/>
-            <line x1="984" y1="146" x2="922" y2="150" stroke="rgba(0,102,204,0.85)" stroke-width="1.1"/>
-            <!-- 寸法補助線 -->
-            <line x1="650" y1="248" x2="1030" y2="248" stroke="rgba(255,255,255,0.22)"/>
-            <line x1="650" y1="242" x2="650" y2="254" stroke="rgba(255,255,255,0.35)"/>
-            <line x1="1030" y1="242" x2="1030" y2="254" stroke="rgba(255,255,255,0.35)"/>
-            <text x="805" y="261" fill="rgba(255,255,255,0.42)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">LOA 4.72M // SNIPE CLASS</text>
-            <!-- セイル番号 -->
-            <text x="854" y="138" fill="rgba(255,255,255,0.22)" font-family="JetBrains Mono, monospace" font-size="14" letter-spacing="3">31829</text>
-            <!-- 右上図面スタンプ -->
-            <text x="1045" y="42" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 01 // SAIL PLAN</text>
-            <text x="1045" y="56" fill="rgba(0,102,204,0.75)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">BEAM 1.52M / 172.8KG</text>
-          </g>
-        `;
-      } else if (bannerKey === 'year') {
-        // SEASONS: セイル翼断面（ドラフトカーブ）の重なり＋年間タイムライン目盛り
-        art = `
-          <g fill="none" stroke-linecap="square">
-            <!-- 複数のドラフト曲線（シーズンごとの進化の重なり） -->
-            <path d="M 520 220 Q 740 40 1120 110" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-            <path d="M 520 220 Q 760 72 1120 135" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
-            <path d="M 520 220 Q 780 105 1120 160" stroke="rgba(0,102,204,0.75)" stroke-width="1.4"/>
-            <path d="M 520 220 Q 800 138 1120 185" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
-            <!-- キャンバー深度の基準線 -->
-            <line x1="770" y1="88" x2="770" y2="220" stroke="rgba(0,102,204,0.45)" stroke-dasharray="3 3"/>
-            <circle cx="770" cy="128" r="3.5" fill="#0066CC"/>
-            <circle cx="940" cy="144" r="3" stroke="rgba(255,255,255,0.65)" fill="#080C12"/>
-            <!-- タイムライン・ルーラー -->
-            <line x1="520" y1="220" x2="1140" y2="220" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
-            <path d="M 560 214 v12 M 640 214 v12 M 720 214 v12 M 800 214 v12 M 880 214 v12 M 960 214 v12 M 1040 214 v12 M 1120 214 v12" stroke="rgba(255,255,255,0.35)"/>
-            <text x="552" y="242" fill="rgba(255,255,255,0.38)" font-family="JetBrains Mono, monospace" font-size="9">2024</text>
-            <text x="792" y="242" fill="rgba(255,255,255,0.48)" font-family="JetBrains Mono, monospace" font-size="9">2025</text>
-            <text x="1032" y="242" fill="rgba(0,102,204,0.9)" font-family="JetBrains Mono, monospace" font-size="9">2026</text>
-            <text x="980" y="42" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 02 // DRAFT EVOLUTION</text>
-          </g>
-        `;
-      } else if (bannerKey === 'wind') {
-        // CONDITIONS: ポーラーダイアグラム（風域別ターゲット速度曲線）
-        art = `
-          <g fill="none">
-            <!-- 同心円（速度リング: 3kt / 5kt / 7kt） -->
-            <circle cx="900" cy="140" r="45" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3"/>
-            <circle cx="900" cy="140" r="85" stroke="rgba(255,255,255,0.2)"/>
-            <circle cx="900" cy="140" r="125" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
-            <!-- 方位軸 & 角度線 -->
-            <line x1="900" y1="8" x2="900" y2="272" stroke="rgba(255,255,255,0.25)"/>
-            <line x1="760" y1="140" x2="1040" y2="140" stroke="rgba(255,255,255,0.18)"/>
-            <line x1="900" y1="140" x2="995" y2="45" stroke="rgba(0,102,204,0.45)" stroke-dasharray="3 3"/>
-            <line x1="900" y1="140" x2="805" y2="45" stroke="rgba(0,102,204,0.45)" stroke-dasharray="3 3"/>
-            <!-- ポーラー曲線（右舷：Light / Medium / Strong） -->
-            <path d="M 900 140 C 928 95, 962 110, 960 155 C 958 190, 932 212, 900 205" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
-            <path d="M 900 140 C 945 70, 995 95, 992 158 C 988 212, 945 238, 900 226" stroke="rgba(0,102,204,0.85)" stroke-width="1.5"/>
-            <path d="M 900 140 C 962 46, 1025 82, 1022 162 C 1018 232, 956 260, 900 248" stroke="rgba(217,43,43,0.65)" stroke-width="1.1" stroke-dasharray="5 3"/>
-            <!-- 対称ポーラー（左舷・薄め） -->
-            <path d="M 900 140 C 855 70, 805 95, 808 158 C 812 212, 855 238, 900 226" stroke="rgba(0,102,204,0.42)" stroke-width="1.2"/>
-            <!-- ラベル -->
-            <text x="906" y="24" fill="rgba(255,255,255,0.55)" font-family="JetBrains Mono, monospace" font-size="9">TWD 000°</text>
-            <text x="1032" y="136" fill="rgba(255,255,255,0.4)" font-family="JetBrains Mono, monospace" font-size="9">090°</text>
-            <text x="1038" y="42" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 03 // POLAR CURVE</text>
-            <text x="1038" y="56" fill="rgba(0,102,204,0.8)" font-family="JetBrains Mono, monospace" font-size="9">LIGHT / MED / STRONG</text>
-          </g>
-        `;
-      } else if (bannerKey === 'weather') {
-        // WEATHER: 相模湾 等圧線天気図（Isobars + High Pressure + Wind Barbs）
-        art = `
-          <g fill="none">
-            <!-- 等圧線（Isobars） -->
-            <path d="M 520 260 C 660 210, 720 120, 860 95 C 990 72, 1080 120, 1180 70" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-            <path d="M 560 280 C 700 230, 770 145, 900 128 C 1020 112, 1100 160, 1190 120" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
-            <path d="M 620 290 C 760 248, 830 185, 955 170 C 1055 158, 1120 205, 1195 175" stroke="rgba(0,102,204,0.75)" stroke-width="1.3"/>
-            <ellipse cx="970" cy="118" rx="95" ry="52" transform="rotate(-12 970 118)" stroke="rgba(255,255,255,0.36)" stroke-width="1.1"/>
-            <ellipse cx="970" cy="118" rx="48" ry="24" transform="rotate(-12 970 118)" stroke="rgba(0,102,204,0.8)" stroke-width="1.2"/>
-            <!-- 高気圧 H & 気圧値 -->
-            <text x="963" y="123" fill="rgba(255,255,255,0.75)" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">H</text>
-            <text x="996" y="106" fill="rgba(0,102,204,0.85)" font-family="JetBrains Mono, monospace" font-size="9">1020</text>
-            <text x="862" y="124" fill="rgba(255,255,255,0.45)" font-family="JetBrains Mono, monospace" font-size="9">1016</text>
-            <text x="745" y="176" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9">1012 hPa</text>
-            <!-- 風向ベクトル（摩擦角・シーブリーズ） -->
-            <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
-              <line x1="780" y1="210" x2="818" y2="188"/>
-              <path d="M 811 187 L 818 188 L 815 195"/>
-              <line x1="870" y1="226" x2="912" y2="206"/>
-              <path d="M 905 204 L 912 206 L 908 213"/>
-            </g>
-            <text x="1015" y="38" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 04 // ISOBAR CHART</text>
-            <text x="1015" y="52" fill="rgba(0,102,204,0.75)" font-family="JetBrains Mono, monospace" font-size="9">SAGAMI BAY 35.30N 139.48E</text>
-          </g>
-        `;
-      } else if (bannerKey === 'gps') {
-        // GPS: 上マーク・45°レイライン・2艇タッキング航跡・コンパスローズ
-        art = `
-          <g fill="none">
-            <!-- コンパスローズ（右端） -->
-            <circle cx="1085" cy="140" r="68" stroke="rgba(255,255,255,0.14)"/>
-            <circle cx="1085" cy="140" r="56" stroke="rgba(255,255,255,0.2)" stroke-dasharray="2 6"/>
-            <line x1="1085" y1="62" x2="1085" y2="218" stroke="rgba(255,255,255,0.18)"/>
-            <line x1="1007" y1="140" x2="1163" y2="140" stroke="rgba(255,255,255,0.18)"/>
-            <text x="1081" y="56" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono, monospace" font-size="9">N</text>
-            <!-- 上マーク W & 45度レイライン -->
-            <circle cx="880" cy="48" r="6" stroke="#F97316" stroke-width="1.4" fill="rgba(249,115,22,0.2)"/>
-            <text x="892" y="51" fill="rgba(249,115,22,0.9)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5">MARK W</text>
-            <line x1="880" y1="48" x2="670" y2="258" stroke="rgba(249,115,22,0.35)" stroke-dasharray="5 5"/>
-            <line x1="880" y1="48" x2="1090" y2="258" stroke="rgba(249,115,22,0.35)" stroke-dasharray="5 5"/>
-            <!-- 艇A（青・SHIRO）タッキング航跡 -->
-            <polyline points="720,250 830,175 785,120 880,48" stroke="#0066CC" stroke-width="1.8"/>
-            <!-- 艇B（白破線・比較艇）タッキング航跡 -->
-            <polyline points="748,254 862,186 812,132 894,68" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-dasharray="4 3"/>
-            <!-- タック検出ノード -->
-            <circle cx="830" cy="175" r="3.5" fill="#080C12" stroke="#0066CC" stroke-width="1.5"/>
-            <circle cx="785" cy="120" r="3.5" fill="#080C12" stroke="#0066CC" stroke-width="1.5"/>
-            <text x="840" y="177" fill="rgba(0,102,204,0.85)" font-family="JetBrains Mono, monospace" font-size="8">TACK -18%</text>
-            <text x="580" y="42" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 05 // TRACK TELEMETRY</text>
-          </g>
-        `;
-      } else if (bannerKey === 'blog') {
-        // BLOG: 俯瞰セイルスロット気流（流体ストリームライン）＆思考グリッド
-        art = `
-          <g fill="none">
-            <!-- 気流ライン（Streamlines） -->
-            <path d="M 520 75 C 680 72, 770 46, 890 66 C 980 82, 1060 94, 1160 96" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-            <path d="M 520 112 C 680 108, 775 78, 895 102 C 985 120, 1065 130, 1160 132" stroke="rgba(0,102,204,0.68)" stroke-width="1.3"/>
-            <path d="M 520 148 C 680 148, 790 120, 910 144 C 1000 162, 1075 168, 1160 168" stroke="rgba(0,102,204,0.45)" stroke-width="1.1"/>
-            <path d="M 520 186 C 690 192, 810 176, 930 196 C 1020 210, 1090 212, 1160 212" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-            <!-- 俯瞰のジブ＆メイン翼断面（スロット構造） -->
-            <path d="M 695 152 Q 765 102 848 118" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
-            <path d="M 818 164 Q 905 112 1038 148" stroke="rgba(255,255,255,0.85)" stroke-width="2.2"/>
-            <circle cx="818" cy="164" r="4" fill="#0066CC"/>
-            <!-- スロット注釈 -->
-            <line x1="836" y1="120" x2="836" y2="152" stroke="rgba(0,102,204,0.9)" stroke-dasharray="2 2"/>
-            <text x="844" y="140" fill="rgba(0,102,204,0.9)" font-family="JetBrains Mono, monospace" font-size="9">SLOT FLOW</text>
-            <text x="975" y="42" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">FIG 06 // AIRFOIL NOTES</text>
-          </g>
-        `;
-      } else {
-        // ABOUT: SNIPE #31829 ハル・ラインズ（船体フレーム断面・ボディプラン＆ハーフブレッド）
-        art = `
-          <g fill="none">
-            <!-- 中心線 (CL) & 基準水線 -->
-            <line x1="880" y1="24" x2="880" y2="256" stroke="rgba(255,255,255,0.28)" stroke-dasharray="6 4"/>
-            <line x1="640" y1="165" x2="1120" y2="165" stroke="rgba(0,102,204,0.5)" stroke-dasharray="4 4"/>
-            <!-- ハードチャイン・ボディプラン（複数フレームの左右対称断面） -->
-            <path d="M 730 92 L 748 188 L 880 218 L 1012 188 L 1030 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.3"/>
-            <path d="M 762 96 L 778 182 L 880 212 L 982 182 L 998 96" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
-            <path d="M 796 102 L 810 174 L 880 204 L 950 174 L 964 102" stroke="rgba(0,102,204,0.75)" stroke-width="1.2"/>
-            <path d="M 832 108 L 842 164 L 880 192 L 918 164 L 928 108" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
-            <!-- デッキキャンバー -->
-            <path d="M 730 92 Q 880 72 1030 92" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/>
-            <!-- センターボード断面 -->
-            <line x1="880" y1="218" x2="880" y2="262" stroke="#0066CC" stroke-width="2"/>
-            <!-- 寸法テキスト -->
-            <text x="646" y="159" fill="rgba(0,102,204,0.8)" font-family="JetBrains Mono, monospace" font-size="9">DWL</text>
-            <text x="888" y="38" fill="rgba(255,255,255,0.45)" font-family="JetBrains Mono, monospace" font-size="9">CL // STATION 0-5</text>
-            <text x="980" y="246" fill="rgba(255,255,255,0.35)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">SNIPE #31829 BODY PLAN</text>
-          </g>
-        `;
-      }
-
-      return `
-        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          ${commonGrid}
-          ${art}
-          <rect width="1200" height="280" fill="url(#bpFade-${bannerKey})"/>
-        </svg>
-      `;
-    }
-
-    // 各ページのトップバナー（専用スナイプ設計図面SVG＋任意でカスタム写真上書き可）
+    // 各ページのトップバナー（GitHubに同名の画像を入れると自動表示／未配置なら自動でダークグリッド背景）
     function renderPageBanner(bannerKey, eyebrow, title, subtitle = '', rightSlotHtml = '') {
       const imgUrl = (SITE_MEDIA.pageBanners && SITE_MEDIA.pageBanners[bannerKey]) || '';
       return `
-        <section class="relative bg-obsidian text-white border-b border-white/10 overflow-hidden">
-          ${getBannerBlueprintSvg(bannerKey)}
+        <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
           ${imgUrl ? `
             <img
               src="${escapeHtml(normalizeImageUrl(imgUrl))}"
               alt="${escapeHtml(title)}"
               onerror="this.style.display='none'"
-              class="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none"
+              class="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
             />
-            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/88 via-obsidian/60 to-obsidian/40 pointer-events-none"></div>
           ` : ''}
+          <div class="absolute inset-0 bg-gradient-to-r from-obsidian/88 via-obsidian/60 to-obsidian/40 pointer-events-none"></div>
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="space-y-2">
               <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-white/55">${escapeHtml(eyebrow)}</p>
@@ -4139,17 +3934,16 @@
       return `
         <div class="fade-in">
           <!-- トップ・ステートメント＆艇情報 -->
-          <section class="relative bg-obsidian text-white border-b border-white/10 overflow-hidden">
-            ${getBannerBlueprintSvg('about')}
+          <section class="relative sail-grid-bg text-white border-b border-white/10 overflow-hidden">
             ${aboutBanner ? `
               <img
                 src="${escapeHtml(normalizeImageUrl(aboutBanner))}"
                 alt="HOTARIKA.Log Banner"
                 onerror="this.style.display='none'"
-                class="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-45 pointer-events-none"
               />
-              <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/70 to-obsidian/55 pointer-events-none"></div>
             ` : ''}
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/70 to-obsidian/55 pointer-events-none"></div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div class="lg:col-span-8 space-y-5">
