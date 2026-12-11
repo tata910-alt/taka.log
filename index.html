@@ -72,12 +72,7 @@
       animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
     }
 
-    ::selection {
-      background: #0066CC;
-      color: #ffffff;
-    }
-
-    /* ログイン画面：背景ドローン動画 */
+    /* ログイン画面：背景ドローン動画（複数本のクロスフェード対応） */
     .bg-video-layer {
       position: absolute;
       inset: 0;
@@ -86,6 +81,11 @@
       object-fit: cover;
       object-position: 50% 58%;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    .bg-video-layer.is-active {
+      opacity: 1;
     }
 
     /* ホーム画面：写真スライドショー */
@@ -183,10 +183,10 @@
       </p>
     </div>
   </div>
-
-  <!-- ==================== 認証前ロック画面（ドローン動画ループ再生） ==================== -->
+  <!-- ==================== 認証前ロック画面（複数ドローン動画クロスフェード再生） ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 sail-grid-bg text-white flex flex-col justify-between overflow-y-auto bg-cover bg-center">
-    <video id="lockBgVideo" class="bg-video-layer hidden" autoplay loop muted playsinline preload="auto"></video>
+    <video id="lockBgVideoA" class="bg-video-layer hidden" muted playsinline preload="auto"></video>
+    <video id="lockBgVideoB" class="bg-video-layer hidden" muted playsinline preload="auto"></video>
     <div class="fixed inset-0 lock-smoke-overlay pointer-events-none"></div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 py-6 flex items-center justify-between border-b border-white/10">
@@ -924,7 +924,13 @@
 
     // 3. メディア設定（GitHubにアップしたファイル名と完全一致させること・大文字小文字も区別）
     const SITE_MEDIA = {
-      lockVideoUrl: './bg-drone.mp4',
+      // ログイン画面の背景動画（複数並べるとフェードで繋いで順番にループ再生します）
+      lockVideos: [
+        './bg-drone.mp4',
+        './bg-drone-2.mp4',
+        './bg-drone-3.mp4'
+      ],
+      lockVideoFadeSec: 1.5,
       heroSlides: [
         './slide-1.jpg',
         './slide-2.jpg',
@@ -1138,7 +1144,13 @@
       searchQuery: '',
       openAccordions: {},
       confirmCallback: null,
-      activeLockVideoSrc: SITE_MEDIA.lockVideoUrl || '',
+      lockVideos: Array.isArray(SITE_MEDIA.lockVideos) && SITE_MEDIA.lockVideos.length > 0
+        ? [...SITE_MEDIA.lockVideos]
+        : (SITE_MEDIA.lockVideoUrl ? [SITE_MEDIA.lockVideoUrl] : []),
+      lockVideoBroken: new Set(),
+      lockVideoIndex: 0,
+      lockVideoActiveSlot: 'A',
+      lockVideoTransitioning: false,
       heroSlides: [...(SITE_MEDIA.heroSlides || [])],
       currentSlideIndex: 0,
       slideTimerId: null,
@@ -1292,36 +1304,179 @@
     }
 
     // ==========================================
-    // 4. 背景動画（ロック画面）＆スライドショー（ホーム画面）
+    // 4. 背景動画（ロック画面・複数動画クロスフェード）＆スライドショー（ホーム画面）
     // ==========================================
-    function applyLockBackgroundVideo() {
-      const videoEl = document.getElementById('lockBgVideo');
-      if (!videoEl) return;
-      const src = state.activeLockVideoSrc;
-      if (src) {
-        videoEl.muted = true;
-        videoEl.defaultMuted = true;
-        videoEl.playsInline = true;
-        videoEl.loop = true;
+    function getValidLockVideos() {
+      return (state.lockVideos || []).filter(src => src && !state.lockVideoBroken.has(src));
+    }
 
-        videoEl.onerror = () => {
-          console.warn('Lock background video failed to load or unsupported codec:', src);
-          videoEl.classList.add('hidden');
+    function stopLockBackgroundVideo() {
+      ['lockBgVideoA', 'lockBgVideoB'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.pause();
+        el.ontimeupdate = null;
+        el.onended = null;
+      });
+      state.lockVideoTransitioning = false;
+    }
+
+    function applyLockBackgroundVideo() {
+      const vidA = document.getElementById('lockBgVideoA');
+      const vidB = document.getElementById('lockBgVideoB');
+      if (!vidA || !vidB) return;
+
+      const valid = getValidLockVideos();
+      if (valid.length === 0) {
+        vidA.classList.add('hidden');
+        vidB.classList.add('hidden');
+        return;
+      }
+
+      state.lockVideoIndex = state.lockVideoIndex % valid.length;
+      state.lockVideoActiveSlot = 'A';
+      state.lockVideoTransitioning = false;
+
+      vidB.classList.remove('is-active');
+      vidB.classList.add('hidden');
+      vidB.pause();
+
+      playLockVideoOnSlot(vidA, valid[state.lockVideoIndex], valid.length === 1);
+    }
+
+    function playLockVideoOnSlot(videoEl, src, singleLoop) {
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+      videoEl.playsInline = true;
+      videoEl.loop = singleLoop;
+      videoEl.ontimeupdate = null;
+      videoEl.onended = null;
+
+      videoEl.onerror = () => {
+        console.warn('Lock background video failed to load:', src);
+        state.lockVideoBroken.add(src);
+        videoEl.classList.remove('is-active');
+        videoEl.classList.add('hidden');
+        state.lockVideoTransitioning = false;
+        const remaining = getValidLockVideos();
+        if (remaining.length > 0) {
+          state.lockVideoIndex = state.lockVideoIndex % remaining.length;
+          applyLockBackgroundVideo();
+        }
+      };
+
+      if (videoEl.getAttribute('src') !== src) {
+        videoEl.setAttribute('src', src);
+        videoEl.load();
+      } else {
+        try { videoEl.currentTime = 0; } catch (e) {}
+      }
+
+      videoEl.classList.remove('hidden');
+      requestAnimationFrame(() => videoEl.classList.add('is-active'));
+
+      const p = videoEl.play();
+      if (p !== undefined) {
+        p.catch(err => console.warn('Autoplay blocked or video decode error:', err));
+      }
+
+      if (!singleLoop) {
+        const fadeSec = SITE_MEDIA.lockVideoFadeSec || 1.5;
+        videoEl.ontimeupdate = () => {
+          if (state.lockVideoTransitioning) return;
+          if (videoEl.duration && isFinite(videoEl.duration) && (videoEl.duration - videoEl.currentTime) <= fadeSec) {
+            crossfadeToNextLockVideo();
+          }
+        };
+        videoEl.onended = () => {
+          if (!state.lockVideoTransitioning) crossfadeToNextLockVideo();
+        };
+      }
+    }
+
+    function crossfadeToNextLockVideo() {
+      const valid = getValidLockVideos();
+      if (valid.length <= 1) {
+        applyLockBackgroundVideo();
+        return;
+      }
+
+      state.lockVideoTransitioning = true;
+      const curId = state.lockVideoActiveSlot === 'A' ? 'lockBgVideoA' : 'lockBgVideoB';
+      const nextSlot = state.lockVideoActiveSlot === 'A' ? 'B' : 'A';
+      const nextId = nextSlot === 'A' ? 'lockBgVideoA' : 'lockBgVideoB';
+
+      const curEl = document.getElementById(curId);
+      const nextEl = document.getElementById(nextId);
+      if (!curEl || !nextEl) return;
+
+      const nextIndex = (state.lockVideoIndex + 1) % valid.length;
+      const nextSrc = valid[nextIndex];
+
+      nextEl.muted = true;
+      nextEl.defaultMuted = true;
+      nextEl.playsInline = true;
+      nextEl.loop = false;
+      nextEl.ontimeupdate = null;
+      nextEl.onended = null;
+
+      nextEl.onerror = () => {
+        console.warn('Skipping unavailable lock video:', nextSrc);
+        state.lockVideoBroken.add(nextSrc);
+        state.lockVideoTransitioning = false;
+        const remaining = getValidLockVideos();
+        if (remaining.length <= 1) {
+          curEl.loop = true;
+          curEl.ontimeupdate = null;
+          curEl.onended = null;
+        } else {
+          crossfadeToNextLockVideo();
+        }
+      };
+
+      const startCrossfade = () => {
+        nextEl.oncanplay = null;
+        nextEl.classList.remove('hidden');
+        const playPromise = nextEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+
+        requestAnimationFrame(() => {
+          nextEl.classList.add('is-active');
+          curEl.classList.remove('is-active');
+        });
+
+        state.lockVideoIndex = nextIndex;
+        state.lockVideoActiveSlot = nextSlot;
+
+        const fadeSec = SITE_MEDIA.lockVideoFadeSec || 1.5;
+        nextEl.ontimeupdate = () => {
+          if (state.lockVideoTransitioning) return;
+          if (nextEl.duration && isFinite(nextEl.duration) && (nextEl.duration - nextEl.currentTime) <= fadeSec) {
+            crossfadeToNextLockVideo();
+          }
+        };
+        nextEl.onended = () => {
+          if (!state.lockVideoTransitioning) crossfadeToNextLockVideo();
         };
 
-        if (videoEl.getAttribute('src') !== src) {
-          videoEl.setAttribute('src', src);
-          videoEl.load();
-        }
-        videoEl.classList.remove('hidden');
-        const p = videoEl.play();
-        if (p !== undefined) {
-          p.catch((err) => {
-            console.warn('Autoplay blocked or video decode error:', err);
-          });
-        }
+        setTimeout(() => {
+          curEl.pause();
+          curEl.classList.add('hidden');
+          curEl.ontimeupdate = null;
+          curEl.onended = null;
+          state.lockVideoTransitioning = false;
+        }, Math.round(fadeSec * 1000) + 120);
+      };
+
+      nextEl.oncanplay = startCrossfade;
+      if (nextEl.getAttribute('src') !== nextSrc) {
+        nextEl.setAttribute('src', nextSrc);
+        nextEl.load();
       } else {
-        videoEl.classList.add('hidden');
+        try { nextEl.currentTime = 0; } catch (e) {}
+        startCrossfade();
       }
     }
 
@@ -1505,6 +1660,7 @@
       if (state.role) {
         lockScreen.style.display = 'none';
         appWrapper.style.display = 'flex';
+        stopLockBackgroundVideo();
         applyRoleUI();
         return true;
       } else {
@@ -1554,6 +1710,7 @@
         }
         document.getElementById('lockScreen').style.display = 'none';
         document.getElementById('appWrapper').style.display = 'flex';
+        stopLockBackgroundVideo();
         applyRoleUI();
         render();
         playWelcomeSplash(matchedRole);
@@ -3343,6 +3500,12 @@
       render();
     }
 
+    function scrollToBlogPost(postId) {
+      const target = document.getElementById(`blog-post-${postId}`);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function openBlogModal(editId = null) {
       if (!isAdmin()) return;
       const modal = document.getElementById('blogModal');
@@ -3534,6 +3697,39 @@
             </div>
           </div>
 
+          <!-- 記事見出し一覧（クリックで該当記事へジャンプ） -->
+          ${filtered.length > 0 ? `
+            <section class="border border-slate-200 bg-white">
+              <div class="px-5 py-3 bg-obsidian text-white flex items-center justify-between">
+                <span class="font-mono text-[10px] tracking-[0.2em] uppercase">INDEX // 記事一覧</span>
+                <span class="font-mono text-[10px] text-white/60">${String(filtered.length).padStart(2, '0')} POSTS</span>
+              </div>
+              <div class="divide-y divide-slate-200 max-h-72 overflow-y-auto">
+                ${filtered.map(p => {
+                  const authorDisp = normalizeAuthorName(p.author);
+                  const cat = BLOG_CATEGORY_META[p.category] || { label: 'メモ' };
+                  return `
+                    <button
+                      type="button"
+                      onclick="scrollToBlogPost('${escapeHtml(p.id)}')"
+                      class="w-full px-5 py-3 text-left hover:bg-canvas transition flex items-center justify-between gap-4 group"
+                    >
+                      <div class="flex flex-wrap sm:flex-nowrap items-baseline gap-2.5 sm:gap-4 min-w-0">
+                        <span class="font-mono text-[11px] text-slate-400 shrink-0">${formatDateTech(p.date)}</span>
+                        <span class="font-mono text-[10px] tracking-[0.1em] uppercase text-nsblue shrink-0">${escapeHtml(authorDisp)}</span>
+                        <span class="text-xs sm:text-sm font-normal text-obsidian group-hover:text-nsblue transition truncate">${escapeHtml(p.title)}</span>
+                      </div>
+                      <div class="flex items-center gap-3 shrink-0">
+                        <span class="hidden md:inline font-mono text-[10px] text-slate-400">${escapeHtml(cat.label)}</span>
+                        <span class="font-mono text-xs text-slate-300 group-hover:text-obsidian transition">↓</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          ` : ''}
+
           <!-- 記事一覧 -->
           <div class="space-y-6">
             ${filtered.length > 0 ? filtered.map(p => {
@@ -3549,7 +3745,7 @@
               const blogImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
 
               return `
-                <article class="bg-white border border-slate-200 hover:border-obsidian/40 transition fade-in">
+                <article id="blog-post-${escapeHtml(p.id)}" class="scroll-mt-24 bg-white border border-slate-200 hover:border-obsidian/40 transition fade-in">
                   <div class="px-6 py-4 bg-canvas border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2.5">
                       <span class="font-mono text-xs font-bold text-obsidian">${formatDateTech(p.date)}</span>
@@ -5049,6 +5245,10 @@
     }
 
     async function handleGpxFilesSelect(inputEl) {
+      if (!isAdmin()) {
+        inputEl.value = '';
+        return;
+      }
       const files = Array.from(inputEl.files || []);
       if (files.length === 0) return;
 
@@ -5321,10 +5521,23 @@
           maxZoom: 19
         }).addTo(gpxState.map);
       } else {
-        gpxState.tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          maxZoom: 19
-        }).addTo(gpxState.map);
+        // 国土地理院 淡色地図（日本海域・江の島周辺が高速・鮮明に表示され、航跡も見やすい）
+        const gsiLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>',
+          maxZoom: 18
+        });
+        // 万一タイル読み込みエラーが発生した場合は OpenStreetMap へ自動フォールバック
+        let fallbackTriggered = false;
+        gsiLayer.on('tileerror', () => {
+          if (fallbackTriggered || gpxState.mapStyle !== 'standard' || !gpxState.map) return;
+          fallbackTriggered = true;
+          gpxState.map.removeLayer(gsiLayer);
+          gpxState.tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+          }).addTo(gpxState.map);
+        });
+        gpxState.tileLayer = gsiLayer.addTo(gpxState.map);
       }
     }
 
@@ -5507,7 +5720,7 @@
         wrap.innerHTML = `
           <div class="border border-dashed border-slate-300 bg-canvas p-8 text-center space-y-2">
             <p class="font-mono text-xs tracking-[0.2em] uppercase text-slate-400">NO GPX TRACKS LOADED</p>
-            <p class="text-xs text-slate-600">上の「+ ADD GPX FILES」から複数艇のGPXファイルを選ぶか、「DEMO RACE」を押して試してみてください。</p>
+            <p class="text-xs text-slate-600">${isAdmin() ? '上の「+ ADD GPX FILES」から複数艇のGPXファイルを選ぶか、共有セッション・デモレースを選択してください。' : '上の「SHARED CLOUD SESSIONS」から共有ログを選ぶか、「LOAD DEMO」を押してリプレイを確認できます。'}</p>
           </div>
         `;
         return;
@@ -5836,10 +6049,12 @@
           <div class="bg-canvas border border-slate-200 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2.5">
-                <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.14em] uppercase font-bold cursor-pointer transition">
-                  <span>+ ADD GPX FILES (複数選択OK)</span>
-                  <input type="file" accept=".gpx,application/gpx+xml,text/xml" multiple class="hidden" onchange="handleGpxFilesSelect(this)" />
-                </label>
+                ${admin ? `
+                  <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian hover:bg-nsblue text-white font-display text-sm tracking-[0.14em] uppercase font-bold cursor-pointer transition">
+                    <span>+ ADD GPX FILES (複数選択OK)</span>
+                    <input type="file" accept=".gpx,application/gpx+xml,text/xml" multiple class="hidden" onchange="handleGpxFilesSelect(this)" />
+                  </label>
+                ` : ''}
                 <button
                   type="button"
                   onclick="loadDemoGpxRace()"
