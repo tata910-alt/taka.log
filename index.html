@@ -82,10 +82,12 @@
       object-position: 50% 58%;
       pointer-events: none;
       opacity: 0;
+      z-index: 0;
       transition: opacity 1.5s ease-in-out;
     }
     .bg-video-layer.is-active {
       opacity: 1;
+      z-index: 1;
     }
 
     /* ホーム画面：写真スライドショー */
@@ -1151,6 +1153,7 @@
       lockVideoIndex: 0,
       lockVideoActiveSlot: 'A',
       lockVideoTransitioning: false,
+      lockVideoFadeTimer: null,
       heroSlides: [...(SITE_MEDIA.heroSlides || [])],
       currentSlideIndex: 0,
       slideTimerId: null,
@@ -1311,17 +1314,84 @@
     }
 
     function stopLockBackgroundVideo() {
+      if (state.lockVideoFadeTimer) {
+        clearTimeout(state.lockVideoFadeTimer);
+        state.lockVideoFadeTimer = null;
+      }
       ['lockBgVideoA', 'lockBgVideoB'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.pause();
         el.ontimeupdate = null;
         el.onended = null;
+        el.oncanplay = null;
       });
       state.lockVideoTransitioning = false;
     }
 
+    function attachLockVideoFadeWatcher(videoEl) {
+      const fadeSec = SITE_MEDIA.lockVideoFadeSec || 1.5;
+      videoEl.ontimeupdate = () => {
+        if (state.lockVideoTransitioning) return;
+        if (videoEl.duration && isFinite(videoEl.duration) && (videoEl.duration - videoEl.currentTime) <= fadeSec) {
+          crossfadeToNextLockVideo();
+        }
+      };
+      videoEl.onended = () => {
+        if (!state.lockVideoTransitioning) crossfadeToNextLockVideo();
+      };
+    }
+
+    function preloadNextLockVideo(inactiveEl, targetIndex) {
+      const valid = getValidLockVideos();
+      if (valid.length <= 1) {
+        inactiveEl.classList.remove('is-active');
+        inactiveEl.classList.add('hidden');
+        const activeId = state.lockVideoActiveSlot === 'A' ? 'lockBgVideoA' : 'lockBgVideoB';
+        const activeEl = document.getElementById(activeId);
+        if (activeEl) {
+          activeEl.loop = true;
+          activeEl.ontimeupdate = null;
+          activeEl.onended = null;
+        }
+        return;
+      }
+
+      const idx = targetIndex % valid.length;
+      const nextSrc = valid[idx];
+
+      inactiveEl.muted = true;
+      inactiveEl.defaultMuted = true;
+      inactiveEl.playsInline = true;
+      inactiveEl.loop = false;
+      inactiveEl.preload = 'auto';
+      inactiveEl.ontimeupdate = null;
+      inactiveEl.onended = null;
+      inactiveEl.oncanplay = null;
+
+      inactiveEl.onerror = () => {
+        console.warn('Preload skipped unavailable lock video:', nextSrc);
+        state.lockVideoBroken.add(nextSrc);
+        const remaining = getValidLockVideos();
+        if (remaining.length <= 1) {
+          preloadNextLockVideo(inactiveEl, 0);
+        } else {
+          preloadNextLockVideo(inactiveEl, idx);
+        }
+      };
+
+      // display:none にせず opacity:0 のまま裏で先読み・デコードさせておく
+      inactiveEl.classList.remove('is-active', 'hidden');
+      if (inactiveEl.getAttribute('src') !== nextSrc) {
+        inactiveEl.setAttribute('src', nextSrc);
+        inactiveEl.load();
+      } else {
+        try { inactiveEl.currentTime = 0; } catch (e) {}
+      }
+    }
+
     function applyLockBackgroundVideo() {
+      stopLockBackgroundVideo();
       const vidA = document.getElementById('lockBgVideoA');
       const vidB = document.getElementById('lockBgVideoB');
       if (!vidA || !vidB) return;
@@ -1337,11 +1407,15 @@
       state.lockVideoActiveSlot = 'A';
       state.lockVideoTransitioning = false;
 
-      vidB.classList.remove('is-active');
-      vidB.classList.add('hidden');
-      vidB.pause();
-
       playLockVideoOnSlot(vidA, valid[state.lockVideoIndex], valid.length === 1);
+
+      if (valid.length > 1) {
+        preloadNextLockVideo(vidB, (state.lockVideoIndex + 1) % valid.length);
+      } else {
+        vidB.classList.remove('is-active');
+        vidB.classList.add('hidden');
+        vidB.pause();
+      }
     }
 
     function playLockVideoOnSlot(videoEl, src, singleLoop) {
@@ -1349,8 +1423,10 @@
       videoEl.defaultMuted = true;
       videoEl.playsInline = true;
       videoEl.loop = singleLoop;
+      videoEl.preload = 'auto';
       videoEl.ontimeupdate = null;
       videoEl.onended = null;
+      videoEl.oncanplay = null;
 
       videoEl.onerror = () => {
         console.warn('Lock background video failed to load:', src);
@@ -1381,16 +1457,7 @@
       }
 
       if (!singleLoop) {
-        const fadeSec = SITE_MEDIA.lockVideoFadeSec || 1.5;
-        videoEl.ontimeupdate = () => {
-          if (state.lockVideoTransitioning) return;
-          if (videoEl.duration && isFinite(videoEl.duration) && (videoEl.duration - videoEl.currentTime) <= fadeSec) {
-            crossfadeToNextLockVideo();
-          }
-        };
-        videoEl.onended = () => {
-          if (!state.lockVideoTransitioning) crossfadeToNextLockVideo();
-        };
+        attachLockVideoFadeWatcher(videoEl);
       }
     }
 
@@ -1437,6 +1504,8 @@
       const startCrossfade = () => {
         nextEl.oncanplay = null;
         nextEl.classList.remove('hidden');
+        try { nextEl.currentTime = 0; } catch (e) {}
+
         const playPromise = nextEl.play();
         if (playPromise !== undefined) {
           playPromise.catch(() => {});
@@ -1447,36 +1516,36 @@
           curEl.classList.remove('is-active');
         });
 
+        curEl.ontimeupdate = null;
+        curEl.onended = null;
+
         state.lockVideoIndex = nextIndex;
         state.lockVideoActiveSlot = nextSlot;
+        attachLockVideoFadeWatcher(nextEl);
 
         const fadeSec = SITE_MEDIA.lockVideoFadeSec || 1.5;
-        nextEl.ontimeupdate = () => {
-          if (state.lockVideoTransitioning) return;
-          if (nextEl.duration && isFinite(nextEl.duration) && (nextEl.duration - nextEl.currentTime) <= fadeSec) {
-            crossfadeToNextLockVideo();
-          }
-        };
-        nextEl.onended = () => {
-          if (!state.lockVideoTransitioning) crossfadeToNextLockVideo();
-        };
-
-        setTimeout(() => {
+        if (state.lockVideoFadeTimer) clearTimeout(state.lockVideoFadeTimer);
+        state.lockVideoFadeTimer = setTimeout(() => {
+          state.lockVideoFadeTimer = null;
           curEl.pause();
-          curEl.classList.add('hidden');
-          curEl.ontimeupdate = null;
-          curEl.onended = null;
           state.lockVideoTransitioning = false;
+          // 再生が終わった側のスロットへ、さらに次の動画を事前プリロードしておく
+          const latestValid = getValidLockVideos();
+          if (latestValid.length > 1) {
+            preloadNextLockVideo(curEl, (state.lockVideoIndex + 1) % latestValid.length);
+          }
         }, Math.round(fadeSec * 1000) + 120);
       };
 
-      nextEl.oncanplay = startCrossfade;
-      if (nextEl.getAttribute('src') !== nextSrc) {
-        nextEl.setAttribute('src', nextSrc);
-        nextEl.load();
-      } else {
-        try { nextEl.currentTime = 0; } catch (e) {}
+      // すでに事前プリロードが完了していれば待ち時間ゼロで即クロスフェード開始
+      if (nextEl.getAttribute('src') === nextSrc && nextEl.readyState >= 2) {
         startCrossfade();
+      } else {
+        nextEl.oncanplay = startCrossfade;
+        if (nextEl.getAttribute('src') !== nextSrc) {
+          nextEl.setAttribute('src', nextSrc);
+          nextEl.load();
+        }
       }
     }
 
